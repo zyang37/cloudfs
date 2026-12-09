@@ -1,0 +1,151 @@
+"""The public startup options, including options the parser accepts but help could hide."""
+
+import json
+
+import pytest
+from typer.main import get_command
+from typer.testing import CliRunner
+
+from cloudfs.cli import app
+
+
+@pytest.mark.parametrize(("command", "specific"), [
+    ("exec", {"--text", "--session"}),
+    ("shell", {"--json", "--prefetch", "--prefetch-rate"}),
+    ("serve", {"--json", "--prefetch", "--prefetch-rate", "--session", "--socket"}),
+])
+def test_public_options(command, specific):
+    common = {"--profile", "--region", "--aws-emu", "--service-apis", "--ttl", "--budget",
+              "--debug", "--write", "--action-state"}
+    parser = get_command(app).commands[command]
+    options = {name for param in parser.params for name in param.opts if name.startswith("--")}
+    assert options == common | specific
+
+    help_result = CliRunner().invoke(app, [command, "--help"], color=False, terminal_width=200)
+    assert help_result.exit_code == 0
+    for option in options | {"--help"}:
+        assert option in help_result.stdout
+
+
+@pytest.mark.parametrize("command", ["shell", "serve"])
+@pytest.mark.parametrize("policy", [None, "heat", "learned", "invalid"])
+def test_prefetch_selection(command, policy, tmp_path, monkeypatch):
+    from cloudfs import cli
+    from cloudfs.serve import Server
+    from fakes import FakeFactory
+
+    monkeypatch.setattr(cli, "default_index_path", lambda *_: ":memory:")
+    monkeypatch.setattr(cli, "Boto3Factory", lambda guard, **kwargs: FakeFactory(guard))
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path))
+    observed = []
+
+    def check(sh):
+        observed.append((sh.lookahead.policy, sh.lookahead.enabled))
+
+    def serve(server, open_shell, greeting):
+        with open_shell() as sh:
+            check(sh)
+
+    monkeypatch.setattr(cli, "repl", check)
+    monkeypatch.setattr(Server, "run", serve)
+    args = [command, "--region", "us-east-1", "--prefetch-rate", "0"]
+    if command == "serve":
+        monkeypatch.chdir(tmp_path)
+        args.extend(["--socket", "cfs.sock"])
+    if policy is not None:
+        args.extend(["--prefetch", policy])
+    result = CliRunner().invoke(app, args)
+    if policy == "invalid":
+        assert result.exit_code == 2
+        assert "heat" in result.output and "learned" in result.output
+        assert not observed
+    else:
+        assert result.exit_code == 0, result.exception
+        assert observed == [(policy or "heat", False)]
+
+
+@pytest.mark.parametrize("text", [False, True], ids=["json", "text"])
+def test_exec_stops_on_startup_error(monkeypatch, tmp_path, text):
+    from botocore.exceptions import NoCredentialsError
+    from cloudfs import cli
+    from fakes import FakeFactory
+
+    def missing_credentials(region, params):
+        raise NoCredentialsError()
+
+    def factory(guard, **kwargs):
+        fake = FakeFactory(guard)
+        fake.on("sts", "GetCallerIdentity", missing_credentials)
+        return fake
+
+    monkeypatch.setattr(cli, "Boto3Factory", factory)
+    args = ["exec", "--region", "us-east-1"]
+    if text:
+        args.append("--text")
+    result = CliRunner().invoke(app, [*args, "pwd", "help"])
+
+    assert result.exit_code == 2
+    assert not (tmp_path / "xdg-cache/cloudfs/identities").exists()
+    message = "cannot identify the account: Unable to locate credentials"
+    if text:
+        assert result.stdout.strip() == f"cfs: {message}"
+    else:
+        startup = json.loads(result.stdout)
+        assert startup["command"] == "startup" and startup["ok"] is False
+        assert startup["error"] == message
+
+
+def test_exec_cache_follows_aws_identity_across_profile_switches(monkeypatch, tmp_path):
+    import os
+
+    from cloudfs import cli
+    from fakes import FakeFactory
+
+    profiles = {
+        "dev": ("111111111111", "reader", "first"),
+        "dev-alias": ("111111111111", "reader", "renewed"),
+        "prod": ("222222222222", "reader", "first"),
+        "audit": ("111111111111", "auditor", "first"),
+    }
+
+    config = tmp_path / "config"
+    config.write_text("".join(f"[profile {name}]\nregion=us-east-1\n" for name in profiles))
+    monkeypatch.setenv("AWS_CONFIG_FILE", str(config))
+
+    def factory(guard, profile, **kwargs):
+        selected = profile or os.environ["AWS_PROFILE"]
+        account, role, session = profiles[selected]
+        fake = FakeFactory(guard)
+        fake.on("sts", "GetCallerIdentity", lambda r, p: {
+            "Account": account, "Arn": f"arn:aws:sts::{account}:assumed-role/{role}/{session}",
+            "UserId": f"{role}:{session}",
+        })
+        fake.on("sqs", "ListQueues", lambda r, p: {
+            "QueueUrls": [f"https://sqs.{r}.amazonaws.com/{account}/{selected}"],
+        })
+        return fake
+
+    monkeypatch.setattr(cli, "Boto3Factory", factory)
+
+    def invoke(*args):
+        return CliRunner().invoke(app, ["exec", "--region", "us-east-1", "--ttl", "3600",
+                                        "--service-apis", "off", *args, "ls sqs"])
+
+    def listing(*args):
+        result = invoke(*args)
+        assert result.exit_code == 0, result.output
+        startup, output = map(json.loads, result.stdout.splitlines())
+        names = [entry["name"] for entry in output["output"]["entries"]]
+        return startup["output"]["session_id"], names
+
+    monkeypatch.setenv("AWS_PROFILE", "dev")
+    session_id, queues = listing()
+    assert queues == ["dev"]
+    monkeypatch.setenv("AWS_PROFILE", "prod")
+    assert listing()[1] == ["prod"]
+    assert listing("--profile", "audit")[1] == ["audit"]
+    assert listing("--profile", "dev-alias")[1] == ["dev"]
+
+    wrong_identity = invoke("--session", session_id)
+    assert wrong_identity.exit_code == 2
+    assert "current AWS identity" in json.loads(wrong_identity.stdout)["error"]

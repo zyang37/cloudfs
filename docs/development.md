@@ -1,0 +1,33 @@
+# Developing CloudFS
+
+From the repository root, run `uv sync` to install CloudFS and its test
+dependencies. The project pins Python 3.13 for development and supports
+Python 3.12 or later.
+
+## Tests
+
+Run `uv run pytest -q` for the offline suite. Unit tests use fake AWS clients.
+Integration tests use small AWS response fixtures to exercise browsing, output, session
+restore, and the Unix socket client. Run the cross-region queue and S3 browsing tests with
+`uv run pytest -q tests/test_cli_browsing.py`.
+
+The optional read-only AWS checks use the configured AWS credentials and region.
+Run them with `uv run pytest --online -m online`. The emulator undo test
+starts its own local emulator if `aws-emulator` is on `PATH` or
+`AWS_EMULATOR_BIN` points to the executable. Pytest skips that test when the
+binary is unavailable.
+
+## Code layout
+
+| Change | Start here | Verification |
+|---|---|---|
+| CLI options and session startup | `src/cloudfs/cli.py` | `tests/test_cli.py`, `tests/test_serve.py` |
+| Browsing commands | `src/cloudfs/commands/`, `src/cloudfs/shell.py` | `tests/test_commands.py` |
+| Resource types and relationships | `src/cloudfs/services/`, `src/cloudfs/nodes.py` | `tests/test_services.py` and the service-specific tests |
+| Cache and read-ahead | `src/cloudfs/reader.py`, `src/cloudfs/index.py`, `src/cloudfs/prefetch.py`, `src/cloudfs/scheduler.py`, `src/cloudfs/learned.py` | `tests/test_reader.py`, `tests/test_prefetch.py`, `tests/test_heat_prefetch.py` |
+| Staging, applying and undoing writes | `src/cloudfs/write/` | `tests/test_write_*.py` |
+
+Register each read operation on its service definition. Keep all mutations in
+the write package and send them through the Cloud Control client during
+`push`. Run `tests/test_write_isolation.py` when changing the guard or write
+path. See the [architecture guide](architecture.md) for the request flow.

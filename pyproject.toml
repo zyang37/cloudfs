@@ -1,0 +1,36 @@
+[project]
+name = "cloudfs"
+version = "0.1.0"
+description = "Browse AWS resources like a read-only filesystem"
+requires-python = ">=3.12"
+dependencies = [
+    "boto3>=1.35",
+    "typer>=0.27.3",
+    # Write mode (src/cloudfs/write/); imported only in a session started with --write.
+    "pyyaml>=6",       # the action files are YAML
+    "jsonschema>=4",   # the CloudFormation type schemas are JSON Schema
+    "jsonpatch>=1.33", # Cloud Control's UpdateResource takes an RFC 6902 patch
+    "regex",           # AWS writes Java-style patterns (\p{L}) that `re` rejects
+]
+
+[project.scripts]
+cloudfs = "cloudfs.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.sdist]
+include = ["/src/cloudfs", "/tests", "/docs", "/README.md", "/LICENSE", "/pyproject.toml", "/uv.lock"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cloudfs"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["online: read-only AWS checks enabled with --online"]

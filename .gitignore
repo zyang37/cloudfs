@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# CloudFS local metadata index
+*.sqlite
+*.sqlite3
+
+# A write session's plan (cloudfs --write started here)
+action-state/
+
+# Local-only settings
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+.DS_Store
+
+# Agent worktrees
+.claude/worktrees/

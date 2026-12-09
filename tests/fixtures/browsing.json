@@ -1,0 +1,225 @@
+[
+  {
+    "service": "sts",
+    "region": "us-east-1",
+    "operation": "GetCallerIdentity",
+    "params": {},
+    "response": {
+      "UserId": "AIDAEXAMPLE",
+      "Account": "123456789012",
+      "Arn": "arn:aws:iam::123456789012:user/example"
+    }
+  },
+  {
+    "service": "ec2",
+    "region": "us-east-1",
+    "operation": "DescribeRegions",
+    "params": {},
+    "response": {
+      "Regions": [
+        {
+          "RegionName": "us-east-1"
+        },
+        {
+          "RegionName": "us-west-2"
+        }
+      ]
+    }
+  },
+  {
+    "service": "sqs",
+    "region": "us-east-1",
+    "operation": "ListQueues",
+    "params": {
+      "MaxResults": 1000
+    },
+    "response": {
+      "QueueUrls": [
+        "https://sqs.us-east-1.amazonaws.com/123456789012/orders"
+      ]
+    }
+  },
+  {
+    "service": "sqs",
+    "region": "us-east-1",
+    "operation": "GetQueueAttributes",
+    "params": {
+      "QueueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/orders",
+      "AttributeNames": [
+        "All"
+      ]
+    },
+    "response": {
+      "Attributes": {
+        "QueueArn": "arn:aws:sqs:us-east-1:123456789012:orders"
+      }
+    }
+  },
+  {
+    "service": "sqs",
+    "region": "us-west-2",
+    "operation": "ListQueues",
+    "params": {
+      "MaxResults": 1000
+    },
+    "response": {
+      "QueueUrls": [
+        "https://sqs.us-west-2.amazonaws.com/123456789012/orders"
+      ]
+    }
+  },
+  {
+    "service": "sqs",
+    "region": "us-west-2",
+    "operation": "GetQueueAttributes",
+    "params": {
+      "QueueUrl": "https://sqs.us-west-2.amazonaws.com/123456789012/orders",
+      "AttributeNames": [
+        "All"
+      ]
+    },
+    "response": {
+      "Attributes": {
+        "QueueArn": "arn:aws:sqs:us-west-2:123456789012:orders"
+      }
+    }
+  },
+  {
+    "service": "sns",
+    "region": "us-east-1",
+    "operation": "ListTopics",
+    "params": {},
+    "response": {
+      "Topics": []
+    }
+  },
+  {
+    "service": "s3",
+    "region": "us-east-1",
+    "operation": "ListBuckets",
+    "params": {
+      "BucketRegion": "us-east-1",
+      "MaxBuckets": 1000
+    },
+    "response": {
+      "Buckets": [
+        {
+          "Name": "example-documents",
+          "BucketRegion": "us-east-1"
+        }
+      ]
+    }
+  },
+  {
+    "service": "s3",
+    "region": "us-east-1",
+    "operation": "ListDirectoryBuckets",
+    "params": {},
+    "response": {
+      "Buckets": []
+    }
+  },
+  {
+    "service": "s3tables",
+    "region": "us-east-1",
+    "operation": "ListTableBuckets",
+    "params": {},
+    "response": {
+      "tableBuckets": []
+    }
+  },
+  {
+    "service": "s3",
+    "region": "us-east-1",
+    "operation": "HeadBucket",
+    "params": {
+      "Bucket": "example-documents"
+    },
+    "response": {
+      "BucketRegion": "us-east-1"
+    }
+  },
+  {
+    "service": "s3",
+    "region": "us-east-1",
+    "operation": "ListObjectsV2",
+    "params": {
+      "Bucket": "example-documents",
+      "Prefix": "reports/",
+      "Delimiter": "/",
+      "MaxKeys": 1000
+    },
+    "response": {
+      "IsTruncated": false,
+      "Contents": [
+        {
+          "Key": "reports/daily.csv",
+          "Size": 24
+        }
+      ]
+    }
+  },
+  {
+    "service": "s3",
+    "region": "us-east-1",
+    "operation": "HeadObject",
+    "params": {
+      "Bucket": "example-documents",
+      "Key": "reports/daily.csv"
+    },
+    "response": {
+      "ContentLength": 24,
+      "ContentType": "text/csv"
+    }
+  },
+  {
+    "service": "s3",
+    "region": "us-east-1",
+    "operation": "ListMultipartUploads",
+    "params": {
+      "Bucket": "example-documents",
+      "Prefix": "reports/",
+      "Delimiter": "/",
+      "MaxUploads": 1000
+    },
+    "response": {
+      "IsTruncated": false,
+      "Uploads": [
+        {
+          "Key": "reports/next.csv",
+          "UploadId": "example-upload"
+        }
+      ]
+    }
+  },
+  {
+    "service": "cloudformation",
+    "region": "us-east-1",
+    "operation": "DescribeType",
+    "params": {
+      "Type": "RESOURCE",
+      "TypeName": "AWS::EC2::Instance"
+    },
+    "response": {
+      "TypeName": "AWS::EC2::Instance",
+      "ProvisioningType": "FULLY_MUTABLE",
+      "Schema": "{\"typeName\":\"AWS::EC2::Instance\",\"primaryIdentifier\":[\"/properties/InstanceId\"],\"properties\":{\"InstanceId\":{\"type\":\"string\"},\"SubnetId\":{\"type\":\"string\"}}}"
+    }
+  },
+  {
+    "service": "cloudcontrol",
+    "region": "us-east-1",
+    "operation": "GetResource",
+    "params": {
+      "TypeName": "AWS::EC2::Instance",
+      "Identifier": "i-0123456789abcdef0"
+    },
+    "response": {
+      "TypeName": "AWS::EC2::Instance",
+      "ResourceDescription": {
+        "Identifier": "i-0123456789abcdef0",
+        "Properties": "{\"InstanceId\":\"i-0123456789abcdef0\",\"SubnetId\":\"subnet-0123456789abcdef0\",\"Volumes\":[],\"SecurityGroupIds\":[]}"
+      }
+    }
+  }
+]
