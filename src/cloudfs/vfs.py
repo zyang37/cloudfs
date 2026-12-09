@@ -352,10 +352,15 @@ class VFS:
 
     # --- resolution -------------------------------------------------------
     def resolve(self, logical: str, want: str = "any", follow_last: bool = True) -> Node:
-        """Walk a normalized logical path segment by segment. Only the last
-        segment gets `want`; links to canonical paths are followed (the last one
-        only if `follow_last`). Walking is structural: it does not scan the
-        intermediate directories."""
+        """Resolve a normalized path without listing intermediate directories.
+
+        Pass "dir" to child() for each intermediate segment so the walk can
+        continue. For the final segment, pass the caller's `want` value instead.
+        Follow links to absolute paths along the way. If the final segment is
+        such a link, return its target when `follow_last` is true or the link
+        itself when false.
+        """
+
         node: Node = self.root
         segs = paths.split(logical)
         for i, seg in enumerate(segs):
