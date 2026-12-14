@@ -8,12 +8,14 @@ import re
 import botocore.session
 import pytest
 
+from cloudfs.explorer import DISCOVERY
 from cloudfs.guard import CORE_OPERATIONS, allowlist, default_allowlist
 from cloudfs.nodes import CustomCategory, DirDef, FileDef, LinkDef, LinksDef, ResourceDef
 from cloudfs.services import all_services
 from cloudfs.services.metrics import OPERATIONS as METRIC_OPERATIONS
 
 SERVICES = all_services()
+READERS = [*SERVICES, DISCOVERY]
 BOTO = botocore.session.get_session()
 # Operation names that read bodies, receive messages or change anything.
 FORBIDDEN = re.compile(r"^(Put|Create|Delete|Update|Send|Receive|Set|Modify|Terminate|Start|Stop|Reboot|Attach|"
@@ -34,7 +36,7 @@ def cloud_control_only(service) -> bool:
                for c in service.categories)
 
 
-@pytest.mark.parametrize("service", SERVICES, ids=ids(SERVICES))
+@pytest.mark.parametrize("service", READERS, ids=ids(READERS))
 def test_declares_the_operations_it_calls_and_they_exist(service):
     if not service.operations:
         # Only the catalog's services get by on the core allowlist alone.
@@ -44,7 +46,7 @@ def test_declares_the_operations_it_calls_and_they_exist(service):
         assert op in model.operation_names, f"{boto_service} has no operation {op}"
 
 
-@pytest.mark.parametrize("service", SERVICES, ids=ids(SERVICES))
+@pytest.mark.parametrize("service", READERS, ids=ids(READERS))
 def test_declares_only_reads(service):
     bad = [op for _, op in service.operations if FORBIDDEN.match(op) and op != "CreateSession"]
     assert not bad, bad

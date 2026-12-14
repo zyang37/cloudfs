@@ -42,9 +42,11 @@ def refreshable(node: Node) -> bool:
 def child_directories(ctx: "Ctx", node: Node, listing: Listing) -> Iterator[Node]:
     """The child directories of `listing` worth a first-page scan: not yet
     counted, not freshly scanned, not static, marked `lookahead` by their
-    node (a whole-region metrics page is not look-ahead work)."""
+    node (a whole-region metrics page is not look-ahead work), and not known
+    empty from the Resource Explorer index (nothing to cache there)."""
+    explorer = getattr(ctx, "explorer", None)
     for e in listing.entries:
-        if e.kind != Kind.DIR or e.count is not None or e.hidden:
+        if e.kind != Kind.DIR or e.count is not None or e.hidden:  # hidden: empty or not indexed
             continue
         path = paths.child(node.path, e.name)
         if ctx.reader.fresh_scan(path) is not None:
@@ -54,6 +56,8 @@ def child_directories(ctx: "Ctx", node: Node, listing: Listing) -> Iterator[Node
         except (NodeError, GuardError):
             continue
         if not scannable(child):
+            continue
+        if explorer is not None and explorer.state(child, fetch=False) is True:
             continue
         yield child
 

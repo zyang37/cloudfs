@@ -222,10 +222,21 @@ refuses a delete that would break one.
 
 ## Reading `ls`
 
-Empty services and resource types are hidden. Use `ls -a` to include them or
-`ls -l -a` to see which ones were confirmed empty. A literal path still works.
+A regional `ls` uses an existing AWS Resource Explorer index to avoid
+listing each resource type. CloudFS checks for indexes with
+`resource-explorer-2:ListIndexes` and reads them with
+`resource-explorer-2:ListResources`. If the region has no index or the
+request fails, CloudFS checks directories directly. The emulator always
+uses direct checks.
 
-Counts come from listings. `at least 4 items` indicates a partial listing.
+Use `ls -la` to see hidden directories and why they were hidden. An
+`empty (index)` label means the index reported no resources. A
+`not indexed` label means the index does not cover that type. Both can
+hide resources, especially after a change or with a filtered AWS view.
+Use `ls --refresh` to bypass the index or name a resource type directly,
+for example `ls /us-east-1/ec2/instances`. Fresh listings take precedence.
+
+Counts marked `(index)` come from Resource Explorer. `at least 4 items` indicates a partial count.
 `not checked` means the command exhausted its budget. An unchecked directory stays visible.
 
 A last `…` line flags a listing that is incomplete or not current:
@@ -278,7 +289,8 @@ empty segment.
 ## How it loads
 
 - Commands read metadata on demand and reuse fresh results within `--ttl`. CloudFS checks the AWS caller identity before opening the cache. Profiles and role sessions share cached data only when they identify the same account and principal. Each emulator run has its own cache.
-- On a cold regional listing, CloudFS checks resource types concurrently. Fresh cached listings answer subsequent checks. After a successful create, CloudFS keeps the parent visible while AWS listings catch up.
+- Entering a region loads its Resource Explorer counts and global counts when available. CloudFS caches them for five minutes, independently of `--ttl`. With prefetch enabled, `shell` and `serve` also fetch counts for other enabled regions in the background. Use `clear` to discard cached counts and listings.
+- After a successful create, CloudFS keeps the parent visible while AWS listings catch up.
 - A directory can be too large to list to its end (`ls` loads ten pages; `ls --next` loads more). A glob, `find` or `grep -r` over it never answers "none" from the part it saw: a glob says `no match in the first 100 entries ..., and it has more`, `find` and `grep -r` say `only its first 100 entries were searched; it has more ...`, and all exit 2. For log groups a pattern with a literal start is answered by the service's own name search instead, whole.
 - When a command's request budget runs out, it says so and stops; `find`, `grep -r`, `ls -R` and `tree` say how far they got (`stopped early: ...`, with a `-maxdepth` to rerun with). A directory they cannot list for another reason (denied, a failed API) is named and skipped, and they go on.
 

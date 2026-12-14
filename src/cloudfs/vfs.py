@@ -31,6 +31,7 @@ from typing import Any, Callable, Iterable, Iterator, TypeVar
 from . import paths
 from .cloudcontrol import CloudControl
 from .errors import classify
+from .explorer import DISCOVERY, Explorer
 from .guard import Budget, BudgetExceeded, Cancelled, Guard, GuardError
 
 from .index import Index
@@ -54,7 +55,7 @@ R = TypeVar("R")
 class Ctx:
     def __init__(self, aws, index: Index, guard: Guard, services: list[ServiceDef], *, ttl: float = 60.0,
                  doc_ttl: float = 60.0, parallel: int = 1, service_apis: str = "off",
-                 cache_namespace: str | None = None):
+                 cache_namespace: str | None = None, explorer: bool = False):
         self.aws = aws
         self.index = index
         self.cache_namespace = cache_namespace
@@ -75,6 +76,9 @@ class Ctx:
         # guard then allows. Write mode uses `cc`, the client itself.
         self.reads = Reads(self, service_apis)
         guard.allowlist = guard.allowlist | self.reads.operations()
+        self.explorer = Explorer(self) if explorer else None
+        if self.explorer is not None:
+            guard.allowlist = guard.allowlist | DISCOVERY.operations
         self.reader = ReadEngine(self)
         self._regions: list[str] | None = None
         self._known_regions: frozenset[str] | None = None
@@ -375,12 +379,13 @@ class VFS:
         return node
 
     # --- listings ------------------------------------------------------------
-    def listing(self, node: Node, mode: str = "visit", pages: int = 1, prune: bool = True) -> Listing:
-        """Hide empty service and resource-type directories when pruning."""
+    def listing(self, node: Node, mode: str = "visit", pages: int = 1, prune: bool = True,
+                settle: bool = False) -> Listing:
+        """With settle, check unindexed types directly when pruning."""
         if node.kind not in (Kind.DIR, Kind.RESOURCE):
             raise NotADirectory(f"not a directory: {node.path}")
         if node.static:
-            return self.discovery.static_listings([node], mode, prune)[0]
+            return self.discovery.static_listings([node], mode, prune, settle)[0]
         return self.reader.listing(node, mode, pages)
 
     # --- what a listing will cost ----------------------------------------------

@@ -94,6 +94,16 @@ def _classify(exc: Exception) -> NodeError:
     return NodeError(f"{type(exc).__name__}: {exc}")
 
 
+def transient(exc: Exception) -> bool:
+    """Whether a failed request may well succeed if sent again soon: a
+    throttle, a 5xx, a timeout (after botocore's own retries gave up)."""
+    err = classify(exc) if not isinstance(exc, (NodeError, GuardError)) else exc
+    status = getattr(err, "http_status", None)
+    if getattr(err, "code", None) in TRANSIENT_CODES:
+        return True
+    return isinstance(status, int) and (status == 429 or status >= 500)
+
+
 def as_node_error(exc: Exception) -> Exception:
     """Guard errors stay as they are; anything else becomes a NodeError with a
     status (denied / unavailable / not found / error)."""

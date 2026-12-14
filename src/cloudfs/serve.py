@@ -279,6 +279,8 @@ class Server:
             self._save()
         else:
             sh.restore_state(state)
+        if self._startup is None:
+            sh.warm_explorer()
         self._say(f"serving {self.path}: {sh.prompt.rstrip()}")
 
     def _accept(self) -> socket.socket | None:

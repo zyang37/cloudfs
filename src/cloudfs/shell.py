@@ -23,9 +23,9 @@ from typing import Any, Callable, Iterator, TextIO
 
 from . import globbing, paths, render
 from .commands import ALIASES, COMMANDS, WRITE_NAMES, Args, Command, Result, help_text
-from .guard import Budget, GuardError
+from .guard import Budget, BudgetExceeded, GuardError
 from .model import Denied, IsADirectory, Kind, NodeError, NotADirectory, NotFound, Status, Unavailable, UsageError
-from .nodes import GLOBAL, GLOBAL_SERVICES, Node
+from .nodes import GLOBAL, GLOBAL_SERVICES, Node, ServiceNode
 from .prefetch import Lookahead, Signal
 from .scheduler import Scheduler
 from .vfs import VFS
@@ -404,6 +404,13 @@ class Shell:
         w = self.guard.watch()
         lst = self.vfs.listing(node, "visit", prune=False)
         self.readable(node, lst, logical, cut=w.cut)
+        if self.ctx.explorer is not None and node.region is not None:
+            try:
+                self.ctx.explorer.snapshot(node.region)
+                self.ctx.explorer.snapshot(GLOBAL)
+            # The visit succeeded even if no budget remains for discovery.
+            except BudgetExceeded:
+                pass
         # Through a link you land on its target, like `cd -P`: cloud links form
         # loops (instance -> volume -> attachments -> instance -> ...), so the
         # path taken could grow without end; the target path is where the
@@ -414,6 +421,11 @@ class Shell:
         self.cwd, self.cwd_node = dest, node
         res.output = {"path": dest}
         self.after_visit(node, lst)
+
+    def warm_explorer(self) -> None:
+        """Warm other regions only in sessions with background reads enabled."""
+        if self.ctx.explorer is not None and isinstance(self.lookahead, Scheduler) and self.lookahead.enabled:
+            self.ctx.explorer.warm_in_background(rate=self.lookahead.cfg.rate)
 
     def after_visit(self, node: Node, lst) -> None:
         """Tell look-ahead which directory was displayed, so it can prefetch for
@@ -463,7 +475,7 @@ class Shell:
     def listing(self, node: Node, logical: str, mode: str):
         """A directory's listing for `ls`: every page up to max_pages; a
         missing directory is NotFound, a failed one an error with its status."""
-        lst = self.vfs.listing(node, mode, pages=self.max_pages)
+        lst = self.vfs.listing(node, mode, pages=self.max_pages, settle=isinstance(node, ServiceNode))
         if lst.status == Status.NOT_FOUND:
             raise NotFound(lst.error or f"no such directory: {logical}")
         if lst.status != Status.OK and not lst.entries:

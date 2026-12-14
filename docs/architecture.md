@@ -11,10 +11,12 @@ index path. Renderers format the resulting views without calling AWS. See
 flowchart LR
     subgraph AWS[AWS]
         CC[Cloud Control / native APIs]
+        RE[Resource Explorer]
     end
 
     CC -->|listings + metadata| Read[Read engine]
     Read --> State[(SQLite index)]
+    RE -->|regional counts| State
     State --> FS[Local virtual FS]
 
     Ahead[Prefetch between commands] -.-> Read
@@ -23,7 +25,8 @@ flowchart LR
 Solid arrows show how listings and resource metadata reach the virtual
 filesystem. The dotted arrow shows reads that prepare for later commands.
 
-- **Discovery** checks cached or live listings to decide which directories contain resources.
+- **Discovery** checks fresh listings first. Resource Explorer can answer presence checks for many types in one request. A regional listing hides unindexed types until a direct listing supplies evidence. Listing a service, walking the tree or expanding a wildcard checks those types directly.
+- **Resource Explorer** (`explorer.py`) queries only regions returned by `ListIndexes` and uses the aggregator for global types. It caches snapshots for five minutes and transient failures for 30 seconds. Partial pages yield lower bounds or unknown counts. A recent nonempty listing or create prevents a lagging negative index result from hiding the directory. Resource records still come through the read engine.
 - **Look-ahead** reads the first page of child directories between commands in `exec`. In `shell` and `serve`, the background scheduler chooses what to fetch and refresh based on activity and cache age.
 
 `serve.py` listens on a Unix socket and runs one client command at a time

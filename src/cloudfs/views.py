@@ -32,6 +32,8 @@ class DirectoryView:
     listing: Listing
     entries: tuple[EntryView, ...]
     at: float
+    index_count: tuple[int, bool] | None = None
+    index_at: float | None = None
 
 
 @dataclass(frozen=True)

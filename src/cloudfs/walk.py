@@ -38,13 +38,13 @@ def _listed(vfs, n, max_pages: int, prune: bool = True, enough: int | None = Non
     that, one request each. Ten log groups a page and twenty to show is three
     requests, not ten; a directory listed further already is as it is."""
     if enough is None:
-        return vfs.listing(n, "visit", pages=max_pages, prune=prune)
-    lst = vfs.listing(n, "visit", pages=1, prune=prune)
+        return vfs.listing(n, "visit", pages=max_pages, prune=prune, settle=True)
+    lst = vfs.listing(n, "visit", pages=1, prune=prune, settle=True)
     pages = max(lst.pages, 1)
     while lst.short and lst.count < enough and pages < max_pages:  # short with `enough` loaded: there is more
         pages += 1
         try:
-            lst = vfs.listing(n, "visit", pages=pages, prune=prune)
+            lst = vfs.listing(n, "visit", pages=pages, prune=prune, settle=True)
         except GuardError:  # the budget: as far as it got (the walk's watch saw the refusal)
             break
         if lst.pages < pages:  # no further page was loaded (an error, the budget): as far as it got
@@ -346,7 +346,7 @@ class Walk:
         if static:
             w, noted = self.guard.watch(), len(vfs.ctx.unchecked)
             try:
-                lsts = vfs.discovery.static_listings([wave[i].node for i in static], "visit", self.prune)
+                lsts = vfs.discovery.static_listings([wave[i].node for i in static], "visit", self.prune, settle=True)
                 cut = [path for path, _ in vfs.ctx.unchecked[noted:]]
                 for i, lst in zip(static, lsts):
                     under = wave[i].node.path.rstrip("/") + "/"

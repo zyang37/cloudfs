@@ -14,8 +14,8 @@ Only the operations required by enabled readers are allowed.
 
 Like every service directory, a catalog service is left out of its region's
 listing when all of its categories are empty, and its empty categories are
-left out of its own. Fresh listings are reused; otherwise each category is checked
-through the configured read path.
+left out of its own. Discovery uses fresh listings and Resource Explorer
+when available. Declare each new type in explorer.TYPES or explorer.NOT_INDEXED.
 
 Catalog types have list and read handlers that require no extra input, so
 CloudFS skips the preliminary schema lookup (`type_check=False`). A type a

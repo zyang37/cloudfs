@@ -146,7 +146,7 @@ def fixture_services() -> list[ServiceDef]:
 
 def make_shell(factory_setup: Callable[[FakeFactory], None] | None = None, *, start: str = "/",
                lookahead: int = 0, budget: int = 10, ttl: float = 300.0, parallel: int = 1,
-               catalog: bool = False,
+               catalog: bool = False, explorer: bool = False,
                index: Index | None = None, write: bool = False, action_state=None, interactive: bool = False,
                service_apis: str = "off"):
     """A session over a fake account. `catalog`: include the catalog's services
@@ -171,7 +171,7 @@ def make_shell(factory_setup: Callable[[FakeFactory], None] | None = None, *, st
     aws = AwsSession(f, guard, profile="test", home_region="us-east-1")
     services = all_services() if catalog else fixture_services()
     ctx = Ctx(aws, index if index is not None else Index(":memory:"), guard, services, ttl=ttl,
-              parallel=parallel, service_apis=service_apis)
+              parallel=parallel, service_apis=service_apis, explorer=explorer)
     vfs = VFS(ctx)
     out = io.StringIO()
     commands, session = None, None
@@ -218,6 +218,46 @@ def status(sh: Shell, name: str) -> str:
         if e["name"] == name:
             return e["status"]
     raise AssertionError(f"{name!r} not in the working directory: {names(sh)}")
+
+
+def explorer_fixture(f: FakeFactory, indexes: dict[str, str], resources: dict[str, dict[str, int]],
+                     page: int | None = None) -> None:
+    """Fake Resource Explorer: `indexes` is region -> "LOCAL" | "AGGREGATOR";
+    `resources` is region (or "global") -> {Resource Explorer type: how many}.
+    ListResources honors the `region:` filter (none: everything the calling
+    region's index holds, which for the aggregator is every region's) and a
+    comma-joined `resourcetype:` filter, and with `page` pages its answer
+    that many at a time, as the real one does at 1000."""
+    f.on("resource-explorer-2", "ListIndexes", lambda r, p: {"Indexes": [
+        {"Region": region, "Type": kind, "Arn": f"arn:aws:resource-explorer-2:{region}:{ACCOUNT}:index/x"}
+        for region, kind in indexes.items()]})
+
+    def list_resources(region, params):
+        words = (params.get("Filters") or {}).get("FilterString", "").split()
+        wanted = [w.split(":", 1)[1] for w in words if w.startswith("region:")]
+        types = {t for w in words if w.startswith("resourcetype:") for t in w.split(":", 1)[1].split(",")}
+        items = []
+        if not wanted:
+            wanted = sorted(resources) if indexes.get(region) == "AGGREGATOR" else [region]
+        for reg in wanted:
+            if reg != "global" and indexes.get(region) != "AGGREGATOR" and reg != region:
+                continue  # a local index knows its own region only
+            if reg == "global" and indexes.get(region) != "AGGREGATOR":
+                continue  # global resources are indexed only in the aggregator region
+            for rtype, n in resources.get(reg, {}).items():
+                if types and rtype not in types:
+                    continue
+                svc = rtype.split(":")[0]
+                items += [{"Arn": f"arn:aws:{svc}:{'' if reg == 'global' else reg}:{ACCOUNT}:{rtype.split(':')[1]}/{i}",
+                           "Region": reg, "ResourceType": rtype, "Service": svc} for i in range(n)]
+        start = int(params.get("NextToken") or 0)
+        size = page or params.get("MaxResults") or 1000
+        out = {"Resources": items[start:start + size], "ViewArn": f"arn:aws:resource-explorer-2:{region}:{ACCOUNT}:view/v"}
+        if start + size < len(items):
+            out["NextToken"] = str(start + size)
+        return out
+
+    f.on("resource-explorer-2", "ListResources", list_resources)
 
 
 class FakeCloudControl:

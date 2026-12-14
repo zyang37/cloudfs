@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from .. import render, walk
+from .. import paths, render, walk
 from ..model import Kind
 from .base import Args, ArgSpec, Command, Result
 
@@ -21,7 +21,14 @@ def run(sh: "Shell", a: Args, res: Result) -> None:
     texts: list = [None] * len(targets)    # by target, whatever order they are listed in
     outputs: list = [None] * len(targets)
     stops: list[str] = []
-    slots = iter(range(len(targets)))
+    work = list(enumerate(targets))
+    if sh.ctx.explorer is not None and len(targets) > 1 and mode == "visit" and "directory" not in a.flags:
+        # Check indexed regions first under a shared budget, preserving output order.
+        sh.vfs.discovery.prime([sh.abs_path(t) for t in targets], mode)
+        missing = set(sh.ctx.explorer.regions_without_index())
+        if missing:
+            work.sort(key=lambda it: (paths.split(sh.abs_path(it[1])) or [""])[0] in missing)
+    slots = iter(i for i, _ in work)
 
     def one(t):
         i = next(slots)
@@ -57,7 +64,7 @@ def run(sh: "Shell", a: Args, res: Result) -> None:
         texts[i] = f"{logical}:\n{body}" if len(targets) > 1 else body
         sh.after_visit(node, lst)
 
-    sh.each(targets, res, one)
+    sh.each([t for _, t in work], res, one)
     texts = [t for t in texts if t is not None]
     outputs = [o for o in outputs if o is not None]
     res.output = outputs[0] if len(outputs) == 1 else (outputs or None)

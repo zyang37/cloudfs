@@ -96,6 +96,7 @@ def format_doc(doc: Any) -> str:
     return json.dumps(doc, indent=2, default=str)
 
 
+INDEX = "(index)"
 
 
 def _visible(view: DirectoryView, show_all: bool) -> list[EntryView]:
@@ -107,6 +108,7 @@ def ls_text(view: DirectoryView, long: bool = False, show_all: bool = False) -> 
     lst = view.listing
     rows = _visible(view, show_all)
     names = [entry_label(row.entry) for row in rows]
+    details: list[str] = []
     if long:
         details = [row.detail for row in rows]
         width = min(28, max([len(d) for d in details] + [0]))
@@ -121,7 +123,7 @@ def ls_text(view: DirectoryView, long: bool = False, show_all: bool = False) -> 
     if note:
         lines.append(note)
     if long:
-        lines += footer(view, rows)
+        lines += footer(view, rows, details)
     return "\n".join(lines)
 
 
@@ -141,22 +143,32 @@ def freshness_line(view: DirectoryView) -> str | None:
     return None
 
 
-def footer(view: DirectoryView, shown: list[EntryView]) -> list[str]:
-    """Caveats, hidden reasons under ls -l."""
+def footer(view: DirectoryView, shown: list[EntryView], details: list[str]) -> list[str]:
+    """Caveats, hidden reasons and Explorer count provenance under ls -l."""
     lst = view.listing
     out: list[str] = []
     if lst.note:
         out.append(f"({lst.note})")
+    known = view.index_count
+    if (lst.scanned and not lst.static and lst.status == Status.OK and lst.complete
+            and known is not None and known[1] and known[0] != len(lst.entries)):
+        age = _age(view.index_at, now=view.at)
+        out.append(f"(listed {len(lst.entries)}; the Resource Explorer index counted {known[0]}, {age} ago)")
     hidden = [row.entry for row in view.entries if row not in shown]
     if hidden:
-        kinds = Counter("empty" if e.note == "empty" else "other" for e in hidden)
-        if kinds["empty"]:
-            parts = [f"{kinds['empty']} empty"]
+        kinds = Counter("empty" if (e.note or "").startswith("empty") else "not indexed"
+                        if e.note == "not indexed" else "other" for e in hidden)
+        if kinds.get("empty") or kinds.get("not indexed"):
+            parts = [f"{kinds[k]} {k}" for k in ("empty", "not indexed") if kinds.get(k)]
             if kinds.get("other"):
                 parts.append(f"{kinds['other']} more")
             out.append(f"({len(hidden)} hidden: {', '.join(parts)}; ls -a)")
         else:
             out.append(f"({len(hidden)} hidden; ls -a)")
+    if view.index_at is not None and any(d.endswith(INDEX) for d in details):
+        age = _age(view.index_at, now=view.at)
+        out.append(f"((index): counted by the account's Resource Explorer index {age} ago; "
+                   f"naming a directory lists it live)")
     return out
 
 

@@ -1,6 +1,7 @@
 """Project known cloud observations into detached filesystem views.
 
-Projection reads the existing SQLite Index without AWS requests. A resource's
+Projection reads the existing SQLite Index and already-fetched Explorer
+snapshots; it never resolves a node or makes an AWS request. A resource's
 display hook (ResourceDef.record_note) is chosen by the type stored on its
 record, wherever the resource sits in the tree. Counts, visibility,
 status and provenance are prepared together under one Index.snapshot(), so
@@ -42,7 +43,10 @@ class Projection:
             lst = deepcopy(listing)
             entries = tuple(EntryView(e, self.entry_status(lst.path, e), self.detail(lst.path, e))
                             for e in lst.entries)
-            return DirectoryView(logical, kind, lst, entries, self.ctx.now())
+            ex = self.ctx.explorer
+            return DirectoryView(logical, kind, lst, entries, self.ctx.now(),
+                                 ex.count(lst.path) if ex is not None else None,
+                                 ex.age(lst.path) if ex is not None else None)
 
     def file(self, logical: str, canonical: str, shown: str | None = None) -> FileView:
         with self.ctx.index.snapshot():
@@ -75,7 +79,7 @@ class Projection:
         return ""
 
     def detail(self, dir_path: str, e: Entry) -> str:
-        """Facts for ls -l from the cached listing."""
+        """Facts for ls -l, with a listing taking precedence over Explorer."""
         child = paths.child(dir_path, e.name)
         text = self.note(dir_path, e)
         if text or e.kind not in (Kind.DIR, Kind.RESOURCE):
@@ -86,7 +90,12 @@ class Projection:
         if scan is None:
             if e.summary.get("lazy"):
                 return "not looked up yet"
-            return ""
+            ex = self.ctx.explorer
+            known = ex.count(child) if ex is not None else None
+            if known is None:
+                return ""
+            n, exact = known
+            return f"{'empty' if n == 0 else count_text(n, exact)} (index)"
         if scan.status != Status.OK:
             return scan.status.text
         n = self.ctx.index.count_visible(child)
@@ -118,7 +127,7 @@ class Projection:
             if rec or (res and res.status == Status.OK):
                 return f"{base}; target cached"
             return f"{base}; target not scanned"
-        if e.note == "not checked":
+        if e.note in ("not indexed", "not checked"):
             return e.note
         note = None if e.note == "not counted" else e.note
         if e.count == 0 and e.count_exact:
@@ -134,7 +143,13 @@ class Projection:
                 return f"{base}; {rec.status.text}"
             return f"{base}; cached" + ("" if self.ctx.reader.is_fresh(rec) else "; stale")
         if rec is None:
-            s = "not scanned"
+            known = self.ctx.explorer.count(child) if self.ctx.explorer is not None else None
+            if known is None:
+                s = "not scanned"
+            elif known[0] == 0:
+                s = "empty (index)"
+            else:
+                s = count_text(known[0], known[1], e.count_unit_singular or "entry") + " (index)"
         elif rec.status != Status.OK:
             s = rec.status.text
         elif rec.count == 0 and rec.complete:

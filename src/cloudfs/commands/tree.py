@@ -146,8 +146,10 @@ def branch(sh: "Shell", w: Walked, node, lp: str, dirs_only: bool, show_all: boo
         visible = [row for row in view.entries if show_all or not row.entry.hidden]
         walked_n = sum(1 for row in visible if paths.child(lp, row.entry.name) in w.shown)
         rest = len(visible) - walked_n
-        if lst.short:
-            out["more"] = {"count": None, "exact": False}
+        if lst.short:  # more pages than were read: the Resource Explorer index may know how many
+            known = view.index_count
+            total = known[0] if known is not None and known[0] > len(visible) else None
+            out["more"] = {"count": total - walked_n if total is not None else None, "exact": False}
         elif rest > 0:
             out["more"] = {"count": rest, "exact": True}
     return out

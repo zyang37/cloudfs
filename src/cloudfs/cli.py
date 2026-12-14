@@ -93,7 +93,7 @@ def build(profile: str | None, region: str | None, *, ttl: float, budget: int, j
             namespace = index_path.stem
     index = Index(index_path)
     ctx = Ctx(aws, index, guard, all_services(), ttl=ttl, parallel=parallel,
-              service_apis=service_apis, cache_namespace=namespace)
+              service_apis=service_apis, cache_namespace=namespace, explorer=emulator is None)
     vfs = VFS(ctx)
     start = paths.join(current) if current else "/"
     if background:
@@ -384,6 +384,8 @@ def _close(sh: Shell) -> None:
     turned_away = sh.vfs.ctx.reads.report.line()
     if turned_away:  # --service-apis built records that did not fit their schema: said, never silent
         print(turned_away, file=sys.stderr)
+    if sh.ctx.explorer is not None:
+        sh.ctx.explorer.close()
     sh.ctx.close()  # the thread pool: running calls finish, queued ones are dropped
     sh.ctx.index.close()
 
@@ -399,6 +401,7 @@ def repl(sh: Shell) -> None:
     if res.ok:
         out = res.output or {}
         print(f"cloudfs: {_account(sh, out)}, home {sh.start}. {_mode(sh)} Type help for commands.")
+        sh.warm_explorer()
     else:
         sh.emit(res)
     while True:

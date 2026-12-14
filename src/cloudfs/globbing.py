@@ -123,7 +123,7 @@ def _matches(sh: "Shell", parent: str, pattern: str) -> tuple[list[str], int | N
         node = sh.vfs.resolve(parent, "dir")
         if node.kind not in (Kind.DIR, Kind.RESOURCE):
             return [], None
-        lst = sh.vfs.listing(node, "visit", pages=sh.max_pages)
+        lst = sh.vfs.listing(node, "visit", pages=sh.max_pages, settle=True)
     except NodeError:
         return [], None
     if lst.status != Status.OK:

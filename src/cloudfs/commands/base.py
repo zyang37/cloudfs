@@ -161,9 +161,9 @@ HELP_HEAD_WRITE = "cfs: your cloud as a file system. Write mode: changes are pla
 HELP_FOOT = """\
 Paths look like /us-east-1/ec2/instances/i-0abc/volumes or /us-east-1/s3/my-bucket/logs.
 *, ? and [...] in paths match names, as in a shell: '/*/sqs' is sqs in every region.
-Empty service and type directories are hidden; ls -a shows them. "At least N" is a lower bound.
+ls -la shows hidden directories, including empty and unindexed ones. "At least N" is a lower bound.
+ls --refresh checks listings directly. ls --next loads more pages.
 "Not checked" means the request budget ran out before that directory was looked at.
-means the request budget ran out before that directory was looked at. ls --next loads more pages.
 {changes}
 Metric files accept --since 15m --period 60 --stat Average. Add --json for JSON.
 history shows what CloudTrail recorded for where you are (last 24h; --since 7d, --action 'Delete*', --user U).

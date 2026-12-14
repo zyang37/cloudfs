@@ -131,6 +131,8 @@ class DebugLog:
             line += "  " + self._c(YELLOW, "look-ahead")
         elif rec.phase == "refresh":
             line += "  " + self._c(YELLOW, "keep fresh")
+        elif rec.phase == "warmup":
+            line += "  " + self._c(YELLOW, "warmup")
         elif rec.phase == "write":
             line += "  " + self._c(RED, "write")
         with self._lock:
