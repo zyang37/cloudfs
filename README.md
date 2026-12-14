@@ -317,7 +317,8 @@ For resource directories and `metadata.json`, CloudFS uses a service's own API
 where supported. It falls back to Cloud Control when a native read fails, a
 record does not fit its regional CloudFormation schema, or a nonempty listing
 needs confirmation. Use `--service-apis off` to route these reads through
-Cloud Control. Features such as S3 object listings and CloudWatch metrics
+Cloud Control. This setting leaves [Resource Explorer discovery](#reading-ls)
+enabled when an index is available. S3 object listings and CloudWatch metrics
 still use their service APIs. Write operations use Cloud Control in both modes.
 
 ## Using a socket session

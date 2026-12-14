@@ -25,8 +25,8 @@ flowchart LR
 Solid arrows show how listings and resource metadata reach the virtual
 filesystem. The dotted arrow shows reads that prepare for later commands.
 
-- **Discovery** checks fresh listings first. Resource Explorer can answer presence checks for many types in one request. A regional listing hides unindexed types until a direct listing supplies evidence. Listing a service, walking the tree or expanding a wildcard checks those types directly.
-- **Resource Explorer** (`explorer.py`) queries only regions returned by `ListIndexes` and uses the aggregator for global types. It caches snapshots for five minutes and transient failures for 30 seconds. Partial pages yield lower bounds or unknown counts. A recent nonempty listing or create prevents a lagging negative index result from hiding the directory. Resource records still come through the read engine.
+- **Discovery** checks fresh listings first. A regional listing can hide types the index reports as empty or does not cover. Listing a service, walking the tree or expanding a wildcard checks uncovered types directly. A recent nonempty listing or create prevents a lagging negative index result from hiding the directory.
+- **Resource Explorer** (`explorer.py`) queries only regions returned by `ListIndexes` and uses the aggregator for global types. It groups resource types into filters that fit each `ListResources` request. Pagination and retries for unseen types can require more requests. Partial results yield lower bounds or unknown counts. Resource records still come through the read engine.
 - **Look-ahead** reads the first page of child directories between commands in `exec`. In `shell` and `serve`, the background scheduler chooses what to fetch and refresh based on activity and cache age.
 
 `serve.py` listens on a Unix socket and runs one client command at a time
@@ -41,7 +41,8 @@ and restores the session when the next command arrives.
 |---|---|---|
 | CLI / Shell / commands | parsing, cwd, budgets, orchestration, output | duplicate read or cache policy |
 | VFS (`vfs.py`) | `Ctx` for nodes; path resolution; `listing` dispatch (static → Discovery, dynamic → reader); `listing_cost`; `directory_view` / `file_view`; `stat`, `readlink` | format text or JSON |
-| Discovery (`discovery.py`) | static-directory discovery policy: listing regions and services, hiding empty service/type directories (`static_listings`, `empty_state`, `empty_many`, `says_empty`, `cost`) | read listings except through the reader; format output |
+| Discovery (`discovery.py`) | region and service listings, visibility of empty and unindexed directories | read listings except through the reader; format output |
+| Resource Explorer (`explorer.py`) | index availability, type mappings, regional and global count snapshots | create indexes or fetch resource records |
 | ReadEngine (`reader.py`) | dynamic listings, pagination, the freshness rule, invalidation, resource/document reads, state updates, prefetch reads | render output |
 | Nodes / service adapters | AWS-specific reads, resource definitions, link rules, returned observations | write generic listing, resource or document records; compare scan or record timestamps |
 | Index (`index.py`) | SQLite persistence, atomic commits, conditional appends, read snapshots, epochs | make AWS requests or choose wording |
@@ -112,14 +113,16 @@ relationship state to keep in step with the records.
 
 ## Freshness
 
-- **One rule.** `ReadEngine.is_fresh`: within the TTL (60 s, `--ttl`) and, for
+- **Listings and records.** `ReadEngine.is_fresh`: within the TTL (60 s, `--ttl`) and, for
   a listing derived from another record, no older than `Node.valid_since`.
   Providers, link collections and look-ahead call `fresh_scan` /
   `fresh_resource` instead of comparing timestamps; a read another read
   depends on uses `ensure`.
-- **Checked on read**, not by a timer, so cached views may show stale data.
-  S3
-  bucket-resolution facts have their own TTLs.
+- **Discovery.** Resource Explorer snapshots expire after five minutes and
+  transient failures after 30 seconds, independently of `--ttl`. A regional
+  `ls --refresh` bypasses these snapshots. S3 bucket-resolution facts have
+  their own TTLs.
+- **Checked on read**, so cached views may show stale data.
 - **Kept fresh**: in long-lived sessions the background scheduler refreshes pinned directories as they reach 80% of the listing TTL.
 - **Modes.** `visit` scans unless fresh. `cached` never scans, even for more
   pages. `refresh` always rescans. `next` (`ls --next`) follows the saved

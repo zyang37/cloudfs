@@ -147,7 +147,8 @@ PrefetchRateOpt = typer.Option(None, "--prefetch-rate", min=0.0, callback=_finit
     help="Background requests per second per service and region (default 50, or 2 with --service-apis off). 0 disables prefetch.")
 SessionOpt = typer.Option(None, "--session", metavar="ID", help="Resume an existing CloudFS session by ID.")
 ServiceApisOpt = typer.Option("on", "--service-apis", metavar="on|off",
-    help="Use native service reads with Cloud Control fallback (on), or Cloud Control reads only (off).")
+    help="Read supported resource types via native APIs with Cloud Control fallback (on) or Cloud Control (off). "
+         "Resource Explorer discovery is independent of this setting.")
 
 
 def _read_mode(setting: str, emulator: bool) -> str:

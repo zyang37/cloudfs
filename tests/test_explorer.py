@@ -79,8 +79,7 @@ def test_region_listing_comes_from_the_index_not_cloud_control():
     assert res.ok, res.error
     assert "lambda" in shown(res) and "sqs" in shown(res)
     assert "dynamodb" not in shown(res) and "ec2" not in shown(res)
-    # One ListIndexes, one ListResources for the region; no Cloud Control listing
-    # of a type the index answers (the global ones have no aggregator to answer from).
+    # This fixture fits on one page per filter, so each chunk needs one ListResources call.
     assert rex_calls(f) == [("us-east-1", "ListIndexes", ""), *reads("us-east-1", "us-east-1")]
     assert len(CHUNKS) in (2, 3)  # the mapped types, comma-joined, within the 2048-character filter
     for t in cc_types_listed(f):
