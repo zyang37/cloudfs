@@ -369,7 +369,7 @@ def test_an_unedited_update_template_is_no_change():
 
 
 def test_an_update_template_holds_only_what_changes_in_place_one_line_each_unset():
-    """2026-11-16: the update file is the editable settings. Create-only and
+    """The update file lists editable settings. Create-only and
     create-only-for-some-values ones are commented out below them; a
     setting not yet set is one line, however deep its value."""
     s = example("AWS::Lambda::Function")

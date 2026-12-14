@@ -203,7 +203,7 @@ def test_a_key_without_an_alias_shows_its_state_in_the_listing():
 # --- batch ---------------------------------------------------------------------------------
 def test_batch_lists_deregistered_job_definitions_too():
     """Cloud Control lists ACTIVE job definitions only; DescribeJobDefinitions
-    lists the INACTIVE ones AWS has not removed yet (the sandbox had 17)."""
+    lists the INACTIVE ones AWS has not removed yet."""
     arn = f"arn:aws:batch:us-east-1:{ACCOUNT}:job-definition/meter-export:2"
 
     def setup(f):

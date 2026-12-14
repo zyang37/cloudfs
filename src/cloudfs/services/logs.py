@@ -4,13 +4,10 @@
     log-groups/<name>/metadata.json     Cloud Control's model
     metric-filters/ destinations/ deliveries/    Cloud Control (catalog.py)
 
-Cloud Control lists and reads everything here. The module adds one thing: a
-name search for log groups. An account can hold tens of thousands of them
-(the lab account: 18,004 in one region) and Cloud Control lists ten a page,
-so a listing never reaches most of them and a pattern such as `app-*` matched
-against it found nothing. `DescribeLogGroups` filters by name prefix on the
-service's side, one request for up to fifty matches, wherever in the
-directory they are (globs and `find -name` use it: ResourceDef.search).
+Cloud Control lists ten log groups per page. In a large directory the
+request budget can run out before a listing reaches a match for `app-*`.
+Globs and `find -name` use ResourceDef.search to pass the name prefix to
+`DescribeLogGroups`, which returns up to fifty matches per request.
 """
 
 from __future__ import annotations

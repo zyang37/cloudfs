@@ -40,9 +40,8 @@ What an event says about its actor and interface (seen on real accounts):
 Costs: one request per page of 50 events, PAGES (2) pages a read, so the
 cost is flat whatever the filters: a cold `history` is the newest 100 events
 of its stream in two requests, and so is every `history --next`, which reads
-the next 100 and shows the next rows. A stream of failed retries (an EC2
-Fleet with a dead launch template, seen on the lab account) shows an empty
-table and says `100 failed not shown`, never silently.
+the next 100 and shows the next rows. If all 100 events are failed retries,
+the default view shows an empty table and says `100 failed not shown`.
 
 The events come back raw and are kept (`Stream`) in the index's kv table
 under `trail|<region>|<attribute>`, with the window they were asked for, the

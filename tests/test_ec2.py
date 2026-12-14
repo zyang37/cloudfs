@@ -1,9 +1,8 @@
 """EC2 service: instances, volumes, security groups, and the links between them.
 
-Shapes follow what the sandbox returned on 2026-11-04: Cloud Control lists
-instances with full properties (Volumes, SecurityGroupIds, State, Tags) but
-volumes and security groups with their identifier only; the Volume model has
-no state or attachments.
+Cloud Control lists instances with full properties (Volumes,
+SecurityGroupIds, State, Tags) but volumes and security groups with their
+identifier only. The Volume model has no state or attachments.
 """
 
 from __future__ import annotations

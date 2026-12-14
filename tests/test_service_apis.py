@@ -1243,7 +1243,7 @@ def test_public_native_read_switch_selects_the_account_appropriate_mode():
             _read_mode(invalid, emulator=False)
 
 
-# --- EC2 instances (2026-11-27) ------------------------------------------------------------------
+# --- EC2 instances ------------------------------------------------------------------------------
 def test_each_goes_into_every_item_of_a_list_on_the_way():
     from cloudfs.native import each
 
@@ -1359,7 +1359,7 @@ def test_the_instances_listing_is_every_instance_of_every_reservation_with_what_
     assert calls.count("ec2:DescribeInstances") == 1 and not any(c.startswith("cloudcontrol:") for c in calls)
 
 
-# --- the readers of 2026-11-27, and what the older ones learned from resources made to compare ----
+# --- native readers and Cloud Control compatibility ---------------------------------------------
 A = "arn:aws"
 
 

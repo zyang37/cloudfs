@@ -88,7 +88,8 @@ def test_unavailable_schema_is_reported_and_never_cached(tmp_path):
         f.on("cloudformation", "DescribeType",
              lambda r, p: (_ for _ in ()).throw(client_error("AccessDenied", "no", "DescribeType", 403)))
 
-    for setup in (None, denied):  # a session with no DescribeType at all (a replay), and one denied it
+    # Cover both a missing fixture response and an explicit denial.
+    for setup in (None, denied):
         ctx, _ = session(setup)
         with pytest.raises(NoSchema, match="could not be read"):
             load(ctx, "us-east-1", "AWS::SQS::Queue", cache=tmp_path)
