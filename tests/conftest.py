@@ -1,3 +1,4 @@
+import functools
 import os
 import subprocess
 import sys
@@ -31,14 +32,14 @@ def pytest_collection_modifyitems(config, items):
 
 @pytest.fixture(scope="session")
 def registry_schema():
-    from functools import lru_cache
     import boto3
+
     from cloudfs.registry import document
     from cloudfs.write.schema import Schema
 
     client = boto3.client("cloudformation")
 
-    @lru_cache(maxsize=None)
+    @functools.cache
     def fetch(type_name):
         response = client.describe_type(Type="RESOURCE", TypeName=type_name)
         return Schema(document(type_name, response["Schema"]), f"DescribeType in {client.meta.region_name}")

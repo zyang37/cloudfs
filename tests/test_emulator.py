@@ -8,6 +8,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
+from fakes import make_shell
 from typer.testing import CliRunner
 
 from cloudfs import emulator
@@ -15,7 +16,6 @@ from cloudfs.aws import AwsSession, Boto3Factory
 from cloudfs.cli import app, default_index_path
 from cloudfs.guard import Guard
 from cloudfs.write.schema import load
-from fakes import make_shell
 
 KEY, SECRET = "EMULATOR0123456789AB", "0" * 40
 IDENTITY = ("<GetCallerIdentityResponse xmlns='https://sts.amazonaws.com/doc/2011-06-15/'><GetCallerIdentityResult>"

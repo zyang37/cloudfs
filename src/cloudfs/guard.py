@@ -21,8 +21,9 @@ from __future__ import annotations
 
 import threading
 import time
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Iterable
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from .nodes import ServiceDef
@@ -41,7 +42,7 @@ CORE_OPERATIONS: frozenset[tuple[str, str]] = frozenset(
 )
 
 
-def allowlist(services: Iterable["ServiceDef"]) -> frozenset[tuple[str, str]]:
+def allowlist(services: Iterable[ServiceDef]) -> frozenset[tuple[str, str]]:
     """The operations a session over `services` may send."""
     return CORE_OPERATIONS.union(*(s.operations for s in services))
 
@@ -68,7 +69,7 @@ class OperationNotAllowed(GuardError):
 
 
 class BudgetExceeded(GuardError):
-    def __init__(self, budget: "Budget"):
+    def __init__(self, budget: Budget):
         what = "no requests allowed here" if budget.limit == 0 else f"request budget of {budget.limit} used up"
         super().__init__(f"{what} ({budget.label})")
         self.budget = budget
@@ -165,10 +166,10 @@ class Unit:
     cuts it over Cloud Control's, not sooner. Every request is still checked
     against the allowlist, stops when cancelled, and emits a request event."""
 
-    def __init__(self, guard: "Guard"):
+    def __init__(self, guard: Guard):
         self.guard, self.spent = guard, False
 
-    def __enter__(self) -> "Unit":
+    def __enter__(self) -> Unit:
         self.guard._local.unit = self
         return self
 
@@ -183,7 +184,7 @@ class Watch:
     node caught the refusal and carried on with what it had. What a cut step produced is not trusted: a listing that reads empty
     may just be unfinished."""
 
-    def __init__(self, guard: "Guard"):
+    def __init__(self, guard: Guard):
         self._guard = guard
         self._before = guard.refusals()
 

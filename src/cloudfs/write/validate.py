@@ -29,16 +29,16 @@ from __future__ import annotations
 import difflib
 import json
 import re
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass
-from typing import Any, Iterable
+from typing import Any
 
 import botocore.session
 import botocore.validate
 import jsonpatch
 import jsonpointer
-from jsonschema import Draft7Validator, ValidationError, validators
-
 import regex as _engine
+from jsonschema import Draft7Validator, ValidationError, validators
 
 from . import template as tpl
 from .cloudcontrol import OPERATIONS

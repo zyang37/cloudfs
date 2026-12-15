@@ -35,7 +35,7 @@ if TYPE_CHECKING:
 USAGE = "usage: find [PATH...] [-name GLOB] [-iname GLOB] [-type d|f|l] [-maxdepth N]"
 
 
-def run(sh: "Shell", a: Args, res: Result) -> None:
+def run(sh: Shell, a: Args, res: Result) -> None:
     starts = sh.expand(a.positional) if a.positional else ["."]
     maxdepth = None
     if "maxdepth" in a.values:

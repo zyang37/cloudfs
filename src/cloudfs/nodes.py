@@ -15,8 +15,9 @@ these values, not the provider. Services plug in through ServiceDef/ResourceDef.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Any
 
 from . import paths
 from .model import Entry, IsADirectory, Kind, NodeError, NotADirectory, NotFound, Page, ResourceRead
@@ -50,31 +51,31 @@ class Node:
     def __init__(self, path: str):
         self.path = path
 
-    def valid_since(self, ctx: "Ctx") -> float | None:
+    def valid_since(self, ctx: Ctx) -> float | None:
         """A listing derived from another record is stale once that record is
         newer: the time it must have been scanned after, or None."""
         return None
 
-    def listed_from(self) -> "ResourceNode | None":
+    def listed_from(self) -> ResourceNode | None:
         """The resource whose record this directory's listing is made from (a
         resource's own directory, a collection of its links): the listing is
         as old as that record, and reading it again means reading the record
         again. None: the listing is read with requests of its own."""
         return None
 
-    def structural_entries(self, ctx: "Ctx", link_collections: bool = False) -> list[Entry] | None:
+    def structural_entries(self, ctx: Ctx, link_collections: bool = False) -> list[Entry] | None:
         """The children known without a request (a generic resource directory's
         files and custom directories, from its definition), so a walk can pass
         through without listing it; None when the directory must be listed.
         `link_collections`: include the link collections (not walked by find)."""
         return None
 
-    def config_file(self, ctx: "Ctx") -> str | None:
+    def config_file(self, ctx: Ctx) -> str | None:
         """The name of the file holding this directory's configuration (a
         resource's metadata.json), for `cat DIR` to point at; None if none."""
         return None
 
-    def search(self, ctx: "Ctx", prefix: str) -> "Page | None":
+    def search(self, ctx: Ctx, prefix: str) -> Page | None:
         """The entries here whose name starts with `prefix`, asked of the
         service itself; None when this directory has no such search (most)."""
         return None
@@ -84,33 +85,33 @@ class Node:
         segs = paths.split(self.path)
         return paths.unescape(segs[-1]) if segs else ""
 
-    def scan(self, ctx: "Ctx", token: str | None) -> Page:
+    def scan(self, ctx: Ctx, token: str | None) -> Page:
         raise NotADirectory(f"not a directory: {self.path}")
 
-    def scan_cost(self, ctx: "Ctx") -> int:
+    def scan_cost(self, ctx: Ctx) -> int:
         """About how many requests one `scan` takes (to size parallel waves to
         the budget left; an estimate, not a limit)."""
         return 1
 
-    def static_entries(self, ctx: "Ctx") -> list[Entry]:
+    def static_entries(self, ctx: Ctx) -> list[Entry]:
         raise NotADirectory(f"not a directory: {self.path}")
 
-    def presence_entries(self, ctx: "Ctx") -> list[Entry]:
+    def presence_entries(self, ctx: Ctx) -> list[Entry]:
         """The children whose contents decide whether an absent-when-empty
         static directory exists: all of them, unless some are there whenever
         the directory is but do not make it exist (a service's settings
         files, see ServiceDef.files)."""
         return self.static_entries(ctx)
 
-    def child(self, ctx: "Ctx", name: str, want: str = "any") -> "Node":
+    def child(self, ctx: Ctx, name: str, want: str = "any") -> Node:
         """`name` is unescaped. `want` is a hint for ambiguous containers
         (S3 prefix vs. object): "dir", "file", or "any"."""
         raise NotADirectory(f"not a directory: {self.path}")
 
-    def read(self, ctx: "Ctx", opts: dict[str, Any]) -> Any:
+    def read(self, ctx: Ctx, opts: dict[str, Any]) -> Any:
         raise IsADirectory(f"is a directory: {self.path}")
 
-    def describe(self, ctx: "Ctx") -> dict[str, Any]:
+    def describe(self, ctx: Ctx) -> dict[str, Any]:
         """Identity facts for `stat`, from the node itself (no requests)."""
         return {}
 
@@ -126,14 +127,14 @@ class StaticDir(Node):
 
     static = True
 
-    def __init__(self, path: str, children: dict[str, Callable[["Ctx", str], Node]], region: str | None = None,
-                 entries: Callable[["Ctx"], list[Entry]] | None = None):
+    def __init__(self, path: str, children: dict[str, Callable[[Ctx, str], Node]], region: str | None = None,
+                 entries: Callable[[Ctx], list[Entry]] | None = None):
         super().__init__(path)
         self._children = children
         self._entries = entries
         self.region = region
 
-    def static_entries(self, ctx: "Ctx") -> list[Entry]:
+    def static_entries(self, ctx: Ctx) -> list[Entry]:
         if self._entries is not None:
             return self._entries(ctx)
         return [Entry(name=paths.escape(n), kind=Kind.DIR) for n in self._children]
@@ -162,7 +163,7 @@ class LinkNode(Node):
 class FileNode(Node):
     kind = Kind.FILE
 
-    def __init__(self, path: str, reader: Callable[["Ctx", dict[str, Any]], Any], *,
+    def __init__(self, path: str, reader: Callable[[Ctx, dict[str, Any]], Any], *,
                  cacheable: bool = True, region: str | None = None):
         super().__init__(path)
         self._reader = reader
@@ -184,7 +185,7 @@ class FileDef:
     (metadata.json), so it is cached whenever the resource is."""
 
     name: str
-    read: Callable[["Ctx", "ResourceNode", dict[str, Any]], Any]
+    read: Callable[[Ctx, ResourceNode, dict[str, Any]], Any]
     source: str | None = None
     cacheable: bool = True
 
@@ -206,9 +207,9 @@ class LinksDef:
     listing, saying what the lookup covered (text, or `note(ctx, node)`)."""
 
     name: str
-    targets: Callable[["Ctx", "ResourceNode", dict[str, Any]], list[tuple]]
+    targets: Callable[[Ctx, ResourceNode, dict[str, Any]], list[tuple]]
     lazy: bool = False
-    note: str | Callable[["Ctx", "ResourceNode"], str | None] | None = None
+    note: str | Callable[[Ctx, ResourceNode], str | None] | None = None
 
 
 def link_rows(rows: list[tuple]) -> list[tuple[str, str, dict[str, Any], str | None]]:
@@ -222,7 +223,7 @@ class LinkDef:
     `target(ctx, node, props)` returns a canonical path or URI."""
 
     name: str
-    target: Callable[["Ctx", "ResourceNode", dict[str, Any]], str | None]
+    target: Callable[[Ctx, ResourceNode, dict[str, Any]], str | None]
 
 
 @dataclass
@@ -230,7 +231,7 @@ class DirDef:
     """A custom directory under a resource: `make(ctx, resource_node, path) -> Node`."""
 
     name: str
-    make: Callable[["Ctx", "ResourceNode", str], Node]
+    make: Callable[[Ctx, ResourceNode, str], Node]
 
 
 ChildDef = FileDef | LinksDef | LinkDef | DirDef
@@ -305,30 +306,30 @@ class ResourceDef:
     type_name: str
     children: list[ChildDef] = field(default_factory=list)
     name_of: Callable[[str, dict[str, Any] | None], str] = _default_name
-    identifier_of: Callable[["Ctx", str, str], str] | None = None
-    arn_of: Callable[["Ctx", str, str, dict[str, Any] | None], str | None] | None = None
+    identifier_of: Callable[[Ctx, str, str], str] | None = None
+    arn_of: Callable[[Ctx, str, str, dict[str, Any] | None], str | None] | None = None
     summarize: Callable[[dict[str, Any] | None], dict[str, Any]] | None = None
     note_of: Callable[[dict[str, Any]], str | None] | None = None
     record_note: Callable[[dict[str, Any]], str | None] | None = None
-    list_page: Callable[["Ctx", str, str | None], Page] | None = None
-    get: Callable[["Ctx", str, str], dict[str, Any] | ResourceRead] | None = None
-    search: Callable[["Ctx", str, str], Page] | None = None
+    list_page: Callable[[Ctx, str, str | None], Page] | None = None
+    get: Callable[[Ctx, str, str], dict[str, Any] | ResourceRead] | None = None
+    search: Callable[[Ctx, str, str], Page] | None = None
     list_models: tuple[dict[str, Any], ...] | Callable[[str], list[dict[str, Any]]] = ()
-    native_list: "Lister | None" = None
-    native_read: "Reader | None" = None
+    native_list: Lister | None = None
+    native_read: Reader | None = None
     lookahead: bool = True
     scan_calls: int = 1
     schema: bool = False
     type_check: bool = True
     # A ResourceNode subclass (or factory with the same signature) for resources
     # whose directory is not the generic one, e.g. an S3 bucket = its key tree.
-    node: Callable[[str, str, "ResourceDef", str], "Node"] | None = None
+    node: Callable[[str, str, ResourceDef, str], Node] | None = None
 
     def models(self, region: str) -> list[dict[str, Any]]:
         """The inputs this type is listed with in `region` ([] = none needed)."""
         return list(self.list_models(region) if callable(self.list_models) else self.list_models)
 
-    def entry_for(self, ctx: "Ctx", region: str, identifier: str, props: dict[str, Any] | None) -> Entry:
+    def entry_for(self, ctx: Ctx, region: str, identifier: str, props: dict[str, Any] | None) -> Entry:
         name = self.name_of(identifier, props)
         summary = self.summarize(props) if self.summarize else {}
         note = self.note_of(summary) if self.note_of else None
@@ -348,7 +349,7 @@ class CustomCategory:
     `make(ctx, region, path) -> Node`."""
 
     name: str
-    make: Callable[["Ctx", str, str], Node]
+    make: Callable[[Ctx, str, str], Node]
 
 
 @dataclass
@@ -375,7 +376,7 @@ class ServiceDef:
     flat: bool = False
     absent_when_empty: bool = True
     operations: frozenset[tuple[str, str]] = frozenset()
-    metric_tables: list["MetricTable"] = field(default_factory=list)
+    metric_tables: list[MetricTable] = field(default_factory=list)
     files: list[FileDef] = field(default_factory=list)
 
     def category(self, name: str) -> ResourceDef | CustomCategory | None:
@@ -430,7 +431,7 @@ class RegionNode(StaticDir):
         return [Entry(name=s.name, kind=Kind.DIR) for s in self.services.values()]
 
 
-def service_node(path: str, region: str, service: "ServiceDef") -> Node:
+def service_node(path: str, region: str, service: ServiceDef) -> Node:
     if service.flat:
         rdef = service.categories[0]
         assert isinstance(rdef, ResourceDef)
@@ -444,7 +445,7 @@ class ServiceNode(StaticDir):
     def __init__(self, path: str, region: str, service: ServiceDef):
         self.service = service
         self.absent_when_empty = service.absent_when_empty
-        children: dict[str, Callable[["Ctx", str], Node]] = {}
+        children: dict[str, Callable[[Ctx, str], Node]] = {}
         for c in service.categories:
             if isinstance(c, ResourceDef):
                 children[c.category] = lambda ctx, p, c=c: CategoryNode(p, region, c)
@@ -464,7 +465,7 @@ class ServiceNode(StaticDir):
                 for c in self.service.categories]
 
 
-def resource_page(ctx: "Ctx", rdef: ResourceDef, region: str, token: str | None) -> Page:
+def resource_page(ctx: Ctx, rdef: ResourceDef, region: str, token: str | None) -> Page:
     """One page of what Cloud Control lists of a type (ListResources), as the
     entries of `rdef`'s directory. Read through the session's read path
     (`ctx.reads`): Cloud Control itself, or with --service-apis the service's own
@@ -549,7 +550,7 @@ class ResourceNode(Node):
         self.display_name = name
 
     # identity -------------------------------------------------------------
-    def identifier(self, ctx: "Ctx") -> str:
+    def identifier(self, ctx: Ctx) -> str:
         """The Cloud Control identifier: from the cached category listing when
         there is one, else derived from the name by the definition."""
         cached = ctx.index.entry_at(self.path)
@@ -559,14 +560,14 @@ class ResourceNode(Node):
             return self.rdef.identifier_of(ctx, self.region, self.display_name)
         return self.display_name
 
-    def props(self, ctx: "Ctx") -> dict[str, Any]:
+    def props(self, ctx: Ctx) -> dict[str, Any]:
         """Current properties, from the index when fresh, else one read."""
         return ctx.reader.resource_props(self)
 
     def listed_from(self):
         return self
 
-    def fetch(self, ctx: "Ctx", identifier: str) -> dict[str, Any] | ResourceRead:
+    def fetch(self, ctx: Ctx, identifier: str) -> dict[str, Any] | ResourceRead:
         r = self.rdef
         if r.get is not None:
             return r.get(ctx, self.region, identifier)

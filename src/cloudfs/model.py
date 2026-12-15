@@ -82,7 +82,7 @@ class Entry:
                 if k in ("name", "kind") or not (v is None or v == {} or (k in defaults and v is defaults[k]))}
 
     @classmethod
-    def from_json(cls, d: dict[str, Any]) -> "Entry":
+    def from_json(cls, d: dict[str, Any]) -> Entry:
         return cls(
             name=d["name"], kind=Kind(d["kind"]), target=d.get("target"),
             resource_type=d.get("resource_type"), identifier=d.get("identifier"), arn=d.get("arn"),

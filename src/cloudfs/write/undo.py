@@ -120,7 +120,7 @@ class Step:
     current: dict[str, Any] | None = None   # as read now (delete, update)
     desired: dict[str, Any] | None = None   # a create's settings; an update's, with the earlier values back
     reverse: list[tuple[Operation, Path_]] = field(default_factory=list)   # an update: the changes it puts back
-    after: list["Step"] = field(default_factory=list)                      # the steps that must succeed first
+    after: list[Step] = field(default_factory=list)                      # the steps that must succeed first
     notes: list[str] = field(default_factory=list)
     action: Action | None = None        # once staged
 

@@ -10,10 +10,11 @@ from __future__ import annotations
 
 import json
 
+from fakes import ACCOUNT, make_shell, make_write_shell
 from schema_examples import example
+
 from cloudfs.write import template as tpl
 from cloudfs.write.history import ASSOCIATION, ATTRIBUTE, LIFECYCLE, REFERENCE, RELEASE, Edge
-from fakes import ACCOUNT, make_shell, make_write_shell
 
 R = "us-east-1"
 VPC, SUBNET, GROUP, INSTANCE, QUEUE = ("AWS::EC2::VPC", "AWS::EC2::Subnet", "AWS::EC2::SecurityGroup",

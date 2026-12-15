@@ -9,13 +9,12 @@ Normal visits and explicit refreshes still replace expired listings.
 from __future__ import annotations
 
 import pytest
+from fakes import cached_view, client_error, make_shell
 
 from cloudfs import render
 from cloudfs.index import Index
 from cloudfs.model import Entry, Kind, Page, ResourceRecord, Status
 from cloudfs.nodes import Node
-from fakes import cached_view, client_error, make_shell
-
 
 PATH = "/us-east-1/sqs"
 

@@ -55,9 +55,10 @@ import math
 import threading
 import time
 from collections import deque
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
-from typing import TYPE_CHECKING, Any, Iterable, Iterator
+from typing import TYPE_CHECKING, Any
 
 from . import paths
 from .guard import Budget, BudgetExceeded, Cancelled, GuardError
@@ -560,7 +561,7 @@ class Scheduler:
     `enabled`: False disables background reads. The other keywords are
     `Config` fields; `ttl` is the session's unless given."""
 
-    def __init__(self, vfs: "VFS", *, enabled: bool = True, config: Config | None = None,
+    def __init__(self, vfs: VFS, *, enabled: bool = True, config: Config | None = None,
                  policy: str = HEAT, **overrides: Any):
         self.vfs = vfs
         ctx = vfs.ctx

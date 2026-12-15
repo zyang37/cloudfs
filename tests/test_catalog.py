@@ -11,12 +11,11 @@ import json
 import re
 
 import pytest
+from fakes import ACCOUNT, client_error, fixture_services, make_shell
 
 from cloudfs.native import Lister, Reader
-from cloudfs.nodes import FileDef, ResourceDef
-from cloudfs.nodes import GLOBAL_SERVICES
+from cloudfs.nodes import GLOBAL_SERVICES, FileDef, ResourceDef
 from cloudfs.services import all_services, catalog, cloudwatch, ec2
-from fakes import ACCOUNT, client_error, fixture_services, make_shell
 
 NAME = re.compile(r"[a-z0-9-]+")
 
@@ -37,7 +36,7 @@ def test_every_catalog_type_lists_and_reads_without_input_per_its_live_schema(re
     entry's `list_models` give it, each a value the schema allows."""
     rdefs = {c.type_name: c for s in catalog.CATALOG for c in catalog.categories(s)}
     with_models = set()
-    for type_name, (service, category) in catalog.types().items():
+    for type_name in catalog.types():
         schema = registry_schema(type_name).raw
         handlers = schema.get("handlers") or {}
         assert "list" in handlers and "read" in handlers, f"{type_name}: handlers are {sorted(handlers)}"

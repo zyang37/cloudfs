@@ -35,7 +35,7 @@ CREATED = 120.0   # seconds after a create during which a listing that does not 
 
 
 class Discovery:
-    def __init__(self, vfs: "VFS"):
+    def __init__(self, vfs: VFS):
         self.vfs = vfs
         self.ctx = vfs.ctx
 

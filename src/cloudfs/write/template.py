@@ -734,8 +734,8 @@ def plan_update(schema: Schema, current: dict[str, Any], edited: dict[str, Any])
         new = op.get("value")
 
         def moved(pointers: list[Path_]) -> list[str]:
-            return ["/".join(q) for q in below(pointers, path)
-                    if not _same(collect(old, q[len(path):]), collect(new, q[len(path):]))]
+            return ["/".join(q) for q in below(pointers, path)  # noqa: B023 - called in this iteration only
+                    if not _same(collect(old, q[len(path):]), collect(new, q[len(path):]))]  # noqa: B023
 
         if covered(schema.read_only, path):
             verdict, why = "refused", "read-only: AWS sets it"

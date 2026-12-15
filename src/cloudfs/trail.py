@@ -155,7 +155,7 @@ class Action:
 
     def to_json(self) -> dict[str, Any]:
         return {
-            "time": self.time.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "time": self.time.astimezone(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "action": self.action, "user": self.user, "interface": self.interface, "resource": self.resource(),
             "resources": [{"type": t, "name": n} for t, n in self.resources],
             "source": self.source, "region": self.region, "event_id": self.event_id, "error": self.error,
@@ -313,9 +313,9 @@ def parse_event(e: dict[str, Any]) -> Action:
         time = dt.datetime.fromisoformat(time.replace("Z", "+00:00"))
     elif not isinstance(time, dt.datetime):
         t = j.get("eventTime")
-        time = dt.datetime.fromisoformat(str(t).replace("Z", "+00:00")) if t else dt.datetime.now(dt.timezone.utc)
+        time = dt.datetime.fromisoformat(str(t).replace("Z", "+00:00")) if t else dt.datetime.now(dt.UTC)
     if time.tzinfo is None:
-        time = time.replace(tzinfo=dt.timezone.utc)
+        time = time.replace(tzinfo=dt.UTC)
     ro = e.get("ReadOnly", j.get("readOnly"))
     resources = [(r.get("ResourceType") or "", r.get("ResourceName") or "") for r in (e.get("Resources") or [])]
     resources = [(t, n) for t, n in resources if n]
@@ -380,7 +380,7 @@ class Query:
 
 
 def _iso(t: dt.datetime) -> str:
-    return t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S%z")
+    return t.astimezone(dt.UTC).strftime("%Y-%m-%dT%H:%M:%S%z")
 
 
 def _when(text: str) -> dt.datetime:
@@ -447,7 +447,7 @@ class Stream:
 
     # --- the index ---------------------------------------------------------
     @classmethod
-    def load(cls, ctx: "Ctx", region: str, attribute: tuple[str, str] | None) -> "Stream | None":
+    def load(cls, ctx: Ctx, region: str, attribute: tuple[str, str] | None) -> Stream | None:
         d = ctx.index.kv_get(stream_key(region, attribute))
         if not d:
             return None
@@ -456,7 +456,7 @@ class Stream:
         st.pages, st.fetched_at = d.get("pages", 0), d.get("fetched_at")
         return st
 
-    def save(self, ctx: "Ctx") -> None:
+    def save(self, ctx: Ctx) -> None:
         """Store the stream; streams past their TTL go (a page is ~100 KB of
         raw JSON, and a stream is kept whole until it is asked for again or
         swept here, so the index does not grow with every lookup made)."""
@@ -470,8 +470,8 @@ class Stream:
         })
 
     @classmethod
-    def get(cls, ctx: "Ctx", region: str, attribute: tuple[str, str] | None, start: dt.datetime,
-            end: dt.datetime, *, refresh: bool = False) -> "Stream":
+    def get(cls, ctx: Ctx, region: str, attribute: tuple[str, str] | None, start: dt.datetime,
+            end: dt.datetime, *, refresh: bool = False) -> Stream:
         """The cached stream when it covers the window and is fresh, else a
         new one (stored once it has read a page)."""
         now = time.time()
@@ -491,7 +491,7 @@ class Stream:
             kw["NextToken"] = token
         return kw
 
-    def page(self, ctx: "Ctx") -> int:
+    def page(self, ctx: Ctx) -> int:
         """One request, no sooner than PACE after the last; a throttled one waits a
         second and is tried once more. Returns how many events it added."""
         if self._last is not None:
@@ -548,7 +548,7 @@ class Lookup:
     def exhausted(self) -> bool:
         return self.stream.done(self.query.start)
 
-    def take(self, ctx: "Ctx", limit: int, pages: int) -> list[Action]:
+    def take(self, ctx: Ctx, limit: int, pages: int) -> list[Action]:
         """Read `pages` pages (fewer when the window ends, or the request
         budget does, with `note` set), then up to `limit` matches after
         `offset`, newest first."""

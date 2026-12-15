@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 
 import pytest
-
 from fakes import ACCOUNT, make_shell
 
 PLAN = "plan-1111"

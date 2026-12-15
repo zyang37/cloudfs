@@ -34,8 +34,9 @@ cache lookup; the background scheduler uses foreground reads to update activity.
 from __future__ import annotations
 
 import threading
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Callable, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from .errors import as_node_error
 from .guard import Budget, BudgetExceeded, Cancelled, GuardError, OperationNotAllowed, Watch
@@ -57,7 +58,7 @@ class ScanResult:
 
 
 class ReadEngine:
-    def __init__(self, ctx: "Ctx"):
+    def __init__(self, ctx: Ctx):
         self.ctx = ctx
         self._flight_lock = threading.Lock()
         self._flights: dict[tuple[int, str], threading.Event] = {}

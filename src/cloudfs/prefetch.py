@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import threading
+from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Iterator
+from typing import TYPE_CHECKING
 
 from . import paths
 from .guard import Budget, GuardError
@@ -39,7 +40,7 @@ def refreshable(node: Node) -> bool:
     return scannable(node)
 
 
-def child_directories(ctx: "Ctx", node: Node, listing: Listing) -> Iterator[Node]:
+def child_directories(ctx: Ctx, node: Node, listing: Listing) -> Iterator[Node]:
     """The child directories of `listing` worth a first-page scan: not yet
     counted, not freshly scanned, not static, marked `lookahead` by their
     node (a whole-region metrics page is not look-ahead work), and not known
@@ -62,7 +63,7 @@ def child_directories(ctx: "Ctx", node: Node, listing: Listing) -> Iterator[Node
         yield child
 
 
-def cached_listing(ctx: "Ctx", node: Node) -> Listing | None:
+def cached_listing(ctx: Ctx, node: Node) -> Listing | None:
     """What `node` holds, without a request: a static directory's fixed
     children (unpruned), else the pages the index has when its scan
     succeeded; None when it was never scanned (or failed)."""
@@ -81,7 +82,7 @@ def cached_listing(ctx: "Ctx", node: Node) -> Listing | None:
 class Lookahead:
     """Read the first page of each child directory, within the per-visit budget."""
 
-    def __init__(self, vfs: "VFS", calls: int = 5):
+    def __init__(self, vfs: VFS, calls: int = 5):
         self.vfs = vfs
         self.calls = calls
         self._cancel: threading.Event | None = None
@@ -96,7 +97,7 @@ class Lookahead:
         try:
             with ctx.scope(budget, "lookahead", ctx.index.epoch):
                 self._run(signal)
-        except Exception:  # Speculative reads are best effort.
+        except Exception:  # noqa: BLE001 - speculative reads are best effort
             pass
         finally:
             self._cancel = None

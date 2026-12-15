@@ -17,9 +17,10 @@ import re
 import shlex
 import sys
 import time
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Callable, Iterator, TextIO
+from typing import Any, TextIO
 
 from . import globbing, paths, render
 from .commands import ALIASES, COMMANDS, WRITE_NAMES, Args, Command, Result, help_text

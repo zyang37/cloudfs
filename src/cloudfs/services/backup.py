@@ -21,8 +21,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from . import catalog
 from ..nodes import FileDef, ServiceDef
+from . import catalog
 
 OPERATIONS = frozenset({("backup", "DescribeRegionSettings")})
 

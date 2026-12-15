@@ -45,9 +45,10 @@ whole), so a path always ends at a value that can be put back whole.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import cached_property
-from typing import Any, Callable
+from typing import Any
 
 from .identity import Identities, Life, Ref, Resource
 from .schema import Path_, Schema, strip, unpointer
@@ -94,7 +95,7 @@ class Edge:
 class Operation:
     """One completed action, as a change to one resource."""
 
-    def __init__(self, history: "History", action: Action, seq: int):
+    def __init__(self, history: History, action: Action, seq: int):
         self.history, self.action, self.seq = history, action, seq
         self.id, self.kind = action.id, action.op   # create | update | delete
         self.resource: Resource | None = None       # set when the history replays identities

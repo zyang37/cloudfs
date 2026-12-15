@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from botocore.exceptions import EndpointConnectionError
-
 from fakes import ACCOUNT, client_error, make_shell
 
 APP = f"arn:aws:serverlessrepo:us-east-1:{ACCOUNT}:applications/vera3-bridge-179413935210573"

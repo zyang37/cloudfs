@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from ..shell import Shell
 
 
-def run(sh: "Shell", a: Args, res: Result) -> None:
+def run(sh: Shell, a: Args, res: Result) -> None:
     if not a.positional:
         raise UsageError("usage: cat PATH [--since 15m] [--period 60] [--stat Average]")
     docs, texts = [], []

@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     from ..shell import Shell
 
 
-def run_stat(sh: "Shell", a: Args, res: Result) -> None:
+def run_stat(sh: Shell, a: Args, res: Result) -> None:
     outputs, texts = [], []
 
     def one(t):
@@ -29,7 +29,7 @@ def run_stat(sh: "Shell", a: Args, res: Result) -> None:
     res.text = "\n\n".join(t for t in texts if t) or None
 
 
-def _stat_one(sh: "Shell", target: str | None, res: Result) -> None:
+def _stat_one(sh: Shell, target: str | None, res: Result) -> None:
     logical = sh.abs_path(target)
     res.path = logical
     link = sh.vfs.resolve(logical, "any", follow_last=False)
@@ -60,7 +60,7 @@ def _stat_one(sh: "Shell", target: str | None, res: Result) -> None:
                          for k, v in out.items())
 
 
-def _name_tag(sh: "Shell", node) -> str | None:
+def _name_tag(sh: Shell, node) -> str | None:
     """The resource's Name tag: from its record when it was read, else from
     its listing entry (a service's summary may keep the tags)."""
     rec = sh.vfs.ctx.index.get_resource(node.path)
@@ -72,7 +72,7 @@ def _name_tag(sh: "Shell", node) -> str | None:
     return name_tag(e.summary) if e is not None else None
 
 
-def run_readlink(sh: "Shell", a: Args, res: Result) -> None:
+def run_readlink(sh: Shell, a: Args, res: Result) -> None:
     if len(a.positional) != 1:
         raise UsageError("usage: readlink PATH")
     res.output = sh.vfs.readlink(sh.abs_path(a.positional[0]))

@@ -34,7 +34,7 @@ def record_notes(services) -> dict[str, ResourceDef]:
 
 
 class Projection:
-    def __init__(self, ctx: "Ctx"):
+    def __init__(self, ctx: Ctx):
         self.ctx = ctx
         self.notes = record_notes(ctx.services)
 

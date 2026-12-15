@@ -42,7 +42,7 @@ if TYPE_CHECKING:
 GLOB = re.compile(r"[*?\[]")  # a segment with one of these is a pattern
 
 
-def expand(sh: "Shell", tokens: list[str]) -> list[str]:
+def expand(sh: Shell, tokens: list[str]) -> list[str]:
     """The PATH operands with each pattern replaced by its matches."""
     out: list[str] = []
     for t in tokens:
@@ -69,7 +69,7 @@ class Incomplete(UsageError):
     listed in part: nobody knows that nothing matches."""
 
 
-def _glob(sh: "Shell", t: str) -> list[str]:
+def _glob(sh: Shell, t: str) -> list[str]:
     segs = paths.split(sh.abs_path(t))
     cands, globbed = ["/"], False
     partial: list[tuple[str, int]] = []  # (directory, how many of its entries were matched against)
@@ -115,7 +115,7 @@ def beyond(ctx, node, lst, pattern: str | None) -> tuple[list, int | None]:
     return list(page.entries), (len(page.entries) if page.next_token else None)
 
 
-def _matches(sh: "Shell", parent: str, pattern: str) -> tuple[list[str], int | None]:
+def _matches(sh: Shell, parent: str, pattern: str) -> tuple[list[str], int | None]:
     """The names in directory `parent` that `pattern` matches (as listed,
     escaped), from the listing ls would show; and, when the directory was
     not matched whole, how many of its entries were (see `beyond`)."""
@@ -139,7 +139,7 @@ def _matches(sh: "Shell", parent: str, pattern: str) -> tuple[list[str], int | N
             if (dot or not n.startswith(".")) and fnmatch.fnmatchcase(n, pattern)], part
 
 
-def _exists(sh: "Shell", parent: str, name: str) -> bool:
+def _exists(sh: Shell, parent: str, name: str) -> bool:
     """Whether `parent`, which exists, holds `name` (typed literally, so a
     hidden entry counts): a static directory's child by its definition, a
     resource's own files by its definition, anything else by the parent's

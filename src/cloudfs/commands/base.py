@@ -10,8 +10,9 @@ and runs it. Nothing in the shell names a command.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Any
 
 from ..globbing import GLOB
 from ..model import UsageError
@@ -72,7 +73,7 @@ class ArgSpec:
     long: dict[str, str | None] = field(default_factory=dict)
     values: dict[str, str] = field(default_factory=dict)
 
-    def __or__(self, other: "ArgSpec") -> "ArgSpec":
+    def __or__(self, other: ArgSpec) -> ArgSpec:
         return ArgSpec({**self.short, **other.short}, {**self.long, **other.long}, {**self.values, **other.values})
 
 

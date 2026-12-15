@@ -20,8 +20,9 @@ from __future__ import annotations
 
 import datetime as dt
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from typing import Any
 
 from .. import paths
 from ..model import Entry, Kind, UsageError
@@ -69,7 +70,7 @@ class MetricTable:
     metrics: dict[str, Metric] = field(default_factory=dict)
 
     @staticmethod
-    def units(namespace: str, **units: str) -> "MetricTable":
+    def units(namespace: str, **units: str) -> MetricTable:
         """A table that only names units: MetricTable.units("AWS/EC2", CPUUtilization="Percent")."""
         return MetricTable(namespace, {name: Metric(unit=u) for name, u in units.items()})
 
@@ -149,12 +150,12 @@ def parse_time(text: str) -> dt.datetime:
         t = dt.datetime.fromisoformat(text.strip().replace("Z", "+00:00"))
     except ValueError:
         raise UsageError(f"bad time {text!r}: use ISO 8601, e.g. 2026-11-04T10:00:00Z") from None
-    return t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)
+    return t if t.tzinfo else t.replace(tzinfo=dt.UTC)
 
 
 def window(opts: dict[str, Any], now: dt.datetime | None = None) -> tuple[dt.datetime, dt.datetime, str | None]:
     """(start, end, since text) from --since or --start/--end."""
-    now = now or dt.datetime.now(dt.timezone.utc)
+    now = now or dt.datetime.now(dt.UTC)
     end = parse_time(opts["end"]) if opts.get("end") else now.replace(second=0, microsecond=0)
     if opts.get("start"):
         start = parse_time(opts["start"])

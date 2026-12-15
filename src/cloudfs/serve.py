@@ -59,9 +59,10 @@ import stat
 import sys
 import threading
 import time
+from collections.abc import Callable
 from contextlib import AbstractContextManager, ExitStack
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Callable, TextIO
+from typing import TYPE_CHECKING, Any, TextIO
 
 from .shell import load_state, save_state
 
@@ -87,7 +88,7 @@ class Stream:
     of `kind`. Written with no client there (a --debug line of look-ahead
     between two commands), it goes to `fallback`, or nowhere."""
 
-    def __init__(self, server: "Server", kind: str, fallback: TextIO | None = None):
+    def __init__(self, server: Server, kind: str, fallback: TextIO | None = None):
         self._server, self._kind, self._fallback = server, kind, fallback
 
     def write(self, text: str) -> int:
@@ -127,7 +128,7 @@ class Server:
         self.log: TextIO = sys.stderr           # the server's own words, and --debug lines with no client there
         self.out = Stream(self, "out")
         self.err = Stream(self, "err", self.log)
-        self.sh: "Shell | None" = None
+        self.sh: Shell | None = None
         self.commands = 0                       # commands run so far
         self._sock: socket.socket | None = None
         self._listener = ExitStack()
@@ -139,7 +140,7 @@ class Server:
         self._stop = False
         self._main: int | None = None           # the main thread, once it takes the signals
         self._greeting: str | None = None       # said before the first command's prompt
-        self._startup: "Result | None" = None   # a startup that failed: shown with the first command
+        self._startup: Result | None = None   # a startup that failed: shown with the first command
         self._last = time.monotonic()
 
     # --- the socket -----------------------------------------------------------
@@ -287,7 +288,7 @@ class Server:
         self._sock.settimeout(TICK)
         try:
             conn, _ = self._sock.accept()
-        except (socket.timeout, InterruptedError):
+        except (TimeoutError, InterruptedError):
             return None
         except OSError:
             if not self._stop:

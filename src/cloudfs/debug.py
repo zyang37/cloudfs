@@ -17,7 +17,8 @@ from __future__ import annotations
 import os
 import sys
 import threading
-from typing import Any, Callable, TextIO
+from collections.abc import Callable
+from typing import Any, TextIO
 
 from .guard import CallRecord
 
@@ -55,7 +56,7 @@ def brief(params: dict[str, Any] | None) -> str:
             text = text[:PARAM_MAX - 1] + "…"
         out.append(f"{k}={text}")
     line = ""
-    for i, part in enumerate(out):  # whole parameters only: never cut one mid-value
+    for part in out:  # whole parameters only: never cut one mid-value
         if len(line) + len(part) + 1 > PARAMS_MAX:
             return (line + " …").strip()
         line = f"{line} {part}" if line else part

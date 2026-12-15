@@ -59,16 +59,16 @@ class Session:
     `interactive`: a person may be at a terminal, so planning commands may
     open an editor."""
 
-    def __init__(self, vfs: "VFS", directory: str | Path | None = None, *, interactive: bool = False):
+    def __init__(self, vfs: VFS, directory: str | Path | None = None, *, interactive: bool = False):
         from . import commands, store
         from .engine import Engine
 
         self.interactive = interactive
         self.store = store.Store(store.default_directory() if directory is None else directory)
         self.engine = Engine(vfs.ctx, self.store)
-        self.commands: list["Command"] = commands.Commands(self).list()
+        self.commands: list[Command] = commands.Commands(self).list()
 
-    def terminal(self, sh: "Shell") -> bool:
+    def terminal(self, sh: Shell) -> bool:
         """Whether a person is at a terminal on both ends of this shell."""
         return self.interactive and bool(getattr(sh.out, "isatty", lambda: False)()) and sys.stdin.isatty()
 

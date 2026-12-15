@@ -37,7 +37,6 @@ from typing import TYPE_CHECKING, Any
 
 from .. import paths, walk
 from ..model import Kind, Listing, Status, UsageError
-from ..render import entry_label
 from ..views import DirectoryView
 from .base import Args, ArgSpec, Command, Result
 
@@ -82,7 +81,7 @@ def number(a: Args, name: str, option: str, default: int, least: int) -> int:
     return n
 
 
-def walked(sh: "Shell", node, logical: str, depth: int, limit: int | None, show_all: bool) -> Walked:
+def walked(sh: Shell, node, logical: str, depth: int, limit: int | None, show_all: bool) -> Walked:
     """Walk `depth` levels below `node`. Resource directories are listed
     (links=True), so their link collections and links are in the tree."""
     w = walk.Walk(sh.vfs, node, logical, depth, sh.max_pages, include_hidden=show_all, home=sh.start,
@@ -100,7 +99,7 @@ def walked(sh: "Shell", node, logical: str, depth: int, limit: int | None, show_
     return out
 
 
-def branch(sh: "Shell", w: Walked, node, lp: str, dirs_only: bool, show_all: bool) -> dict[str, Any]:
+def branch(sh: Shell, w: Walked, node, lp: str, dirs_only: bool, show_all: bool) -> dict[str, Any]:
     """The listed directory at `lp` as {"children": [...], "more": ...}: its
     entries the walk yielded, each with its details and, when it was listed
     too, its own children. `more`: what a long directory has beyond those
@@ -204,7 +203,7 @@ def report(counts: dict[str, int]) -> str:
     return ", ".join(parts)
 
 
-def run(sh: "Shell", a: Args, res: Result) -> None:
+def run(sh: Shell, a: Args, res: Result) -> None:
     depth = number(a, "level", "-L", DEPTH, least=1)
     limit = number(a, "limit", "--limit", LIMIT, least=0) or None  # 0: every entry ls would list
     dirs_only, show_all = "dirs" in a.flags, "all" in a.flags

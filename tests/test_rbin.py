@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fakes import ACCOUNT, client_error, make_shell
 
-ENTER = datetime(2026, 11, 8, 17, 5, tzinfo=timezone.utc)
-EXIT = datetime(2026, 11, 9, 17, 5, tzinfo=timezone.utc)
+ENTER = datetime(2026, 11, 8, 17, 5, tzinfo=UTC)
+EXIT = datetime(2026, 11, 9, 17, 5, tzinfo=UTC)
 RULE = {"Identifier": "a1B2c3D4e5F", "Description": "keep volumes a day",
         "RetentionPeriod": {"RetentionPeriodValue": 1, "RetentionPeriodUnit": "DAYS"}, "LockState": "unlocked",
         "RuleArn": f"arn:aws:rbin:us-east-1:{ACCOUNT}:rule/a1B2c3D4e5F"}

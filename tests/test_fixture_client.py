@@ -6,10 +6,9 @@ import datetime
 
 import pytest
 from botocore.exceptions import ClientError, ParamValidationError
-
 from support.fixture_client import FixtureClientFactory, MissingResponse
 
-T = datetime.datetime(2026, 11, 3, 22, 10, tzinfo=datetime.timezone.utc)
+T = datetime.datetime(2026, 11, 3, 22, 10, tzinfo=datetime.UTC)
 
 
 ENTRIES = [

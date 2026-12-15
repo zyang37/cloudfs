@@ -7,10 +7,10 @@ import re
 from pathlib import Path
 
 import pytest
+from fakes import cc_schema, make_shell
 
 from cloudfs.commands import ALIASES, COMMANDS, ArgSpec, help_text, parse
 from cloudfs.model import UsageError
-from fakes import cc_schema, make_shell
 
 README = Path(__file__).resolve().parent.parent / "README.md"
 VISIBLE = [c for c in COMMANDS if not c.hidden]

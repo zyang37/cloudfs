@@ -17,7 +17,7 @@ from cloudfs import trail
 from cloudfs.commands.history import DEFAULT_LIMIT
 from cloudfs.trail import actor, interface_of, parse_event, short_name
 
-NOW = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+NOW = dt.datetime.now(dt.UTC).replace(microsecond=0)
 
 
 @pytest.fixture(autouse=True)

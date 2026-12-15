@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 
-
 INSTANCE = "i-0123456789abcdef0"
 RESOURCE = f"/us-east-1/ec2/instances/{INSTANCE}"
 

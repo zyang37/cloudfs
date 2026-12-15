@@ -7,10 +7,10 @@ import json
 import re
 
 import pytest
+from fakes import ACCOUNT, RequestLog, cached_count, cached_view, cc_schema, client_error, make_shell, names, status
 
 from cloudfs import paths
 from cloudfs.guard import Budget, BudgetExceeded, Guard, OperationNotAllowed, default_allowlist
-from fakes import ACCOUNT, RequestLog, cached_count, cached_view, cc_schema, client_error, make_shell, names, status
 
 
 def queues_setup(n_pages: int = 1, per_page: int = 2):

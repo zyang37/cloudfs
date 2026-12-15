@@ -6,12 +6,12 @@ import datetime as dt
 import json
 
 import pytest
+from fakes import ACCOUNT, cached_count, cached_view, cc_schema, client_error, make_shell, names, status
 
 from cloudfs import paths
 from cloudfs.services.cloudwatch import ALARMS_NOTE, METRICS_NOTE, dims_filename, parse_dims_filename
-from fakes import ACCOUNT, cached_count, cached_view, cc_schema, client_error, make_shell, names, status
 
-UTC = dt.timezone.utc
+UTC = dt.UTC
 T = dt.datetime(2026, 11, 3, 22, 10, tzinfo=UTC)
 
 
@@ -254,9 +254,9 @@ def test_an_alarm_links_what_it_watches_and_where_it_notifies():
     assert res.ok, res.error
     assert res.text.splitlines() == [
         "total 3",
-        f"on ALARM; SNS topic           ALARM:ops-alerts -> /us-east-1/sns/ops-alerts",
+        "on ALARM; SNS topic           ALARM:ops-alerts -> /us-east-1/sns/ops-alerts",
         f"on ALARM; Auto Scaling policy  ALARM:up -> arn:aws:autoscaling:us-east-1:{ACCOUNT}:scalingPolicy:abc:autoScalingGroupName/web:policyName/up",
-        f"on OK; SNS topic              OK:ops-alerts -> /us-east-1/sns/ops-alerts"]
+        "on OK; SNS topic              OK:ops-alerts -> /us-east-1/sns/ops-alerts"]
     assert "watches" not in sh.run("ls ../sample-mem-high-1").text  # no dimension CloudFS knows a directory for
     assert sh.run("ls -l ../sample-mem-high-1").text.splitlines()[-1].endswith("empty  actions/")
 

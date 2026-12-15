@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 PHYSICAL = ArgSpec(short={"P": "physical", "L": "logical"})  # accepted; both mean the same here
 
 
-def run_cd(sh: "Shell", a: Args, res: Result) -> None:
+def run_cd(sh: Shell, a: Args, res: Result) -> None:
     if len(a.positional) > 1:
         raise UsageError("usage: cd [PATH]")
     target = a.positional[0] if a.positional else "~"
@@ -30,7 +30,7 @@ def run_cd(sh: "Shell", a: Args, res: Result) -> None:
     sh.visit(target, res)
 
 
-def run_pwd(sh: "Shell", a: Args, res: Result) -> None:
+def run_pwd(sh: Shell, a: Args, res: Result) -> None:
     # cd resolves links, so the working directory is always the real path
     # (-P and -L are accepted and mean the same).
     res.output = {"path": sh.cwd}

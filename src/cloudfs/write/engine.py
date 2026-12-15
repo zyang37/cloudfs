@@ -59,12 +59,12 @@ from __future__ import annotations
 import datetime
 import time
 import uuid
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from ..guard import GuardError
 from ..model import NodeError, NotFound
-from . import cloudcontrol as cc
-from . import template as tpl
+from . import cloudcontrol as cc, template as tpl
 from .history import History
 from .schema import NoSchema, Path_, Schema, collect, covered, load, strip, unpointer
 from .store import BASE, PLANNED, REQUEST, RESULT, Action, Store, now_iso, text_hash
