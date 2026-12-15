@@ -1,0 +1,15 @@
+$ readlink sqs/orders/dead-letter-queue
+/us-east-1/sqs/orders-dlq
+$ cd sqs/orders/dead-letter-queue
+$ pwd
+/us-east-1/sqs/orders-dlq
+$ cat /us-east-1/sqs/orders/dead-letter-queue/metadata.json
+{
+  "VisibilityTimeout": 30,
+  "Arn": "arn:aws:sqs:us-east-1:123456789012:orders-dlq",
+  "QueueName": "orders-dlq",
+  "QueueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/orders-dlq"
+}
+--- stderr
+Session: <session>
+--- exit 0

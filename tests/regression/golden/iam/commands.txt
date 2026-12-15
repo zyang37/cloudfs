@@ -1,0 +1,3 @@
+ls -l /global/iam/roles
+ls -l /global/iam/roles/process-orders-role
+cat /global/iam/roles/process-orders-role

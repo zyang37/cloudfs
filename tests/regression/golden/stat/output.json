@@ -1,0 +1,56 @@
+{
+  "exit": 0,
+  "stderr": "",
+  "rows": [
+    {
+      "command": "startup",
+      "ok": true,
+      "error": null,
+      "output": {
+        "home": "/us-east-1",
+        "account": "123456789012",
+        "profile": null,
+        "writable": false,
+        "session_id": "<session>"
+      }
+    },
+    {
+      "command": "stat sqs/orders",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/sqs/orders",
+        "type": "directory",
+        "resource_type": "AWS::SQS::Queue",
+        "region": "us-east-1",
+        "identifier": "https://sqs.us-east-1.amazonaws.com/123456789012/orders",
+        "arn": "arn:aws:sqs:us-east-1:123456789012:orders",
+        "entries": "4"
+      }
+    },
+    {
+      "command": "stat sqs/orders/metadata.json",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/sqs/orders/metadata.json",
+        "type": "file"
+      }
+    },
+    {
+      "command": "stat sqs/orders/dead-letter-queue",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/sqs/orders/dead-letter-queue",
+        "type": "link",
+        "target": "/us-east-1/sqs/orders-dlq",
+        "resource_type": "AWS::SQS::Queue",
+        "region": "us-east-1",
+        "identifier": "https://sqs.us-east-1.amazonaws.com/123456789012/orders-dlq",
+        "arn": "arn:aws:sqs:us-east-1:123456789012:orders-dlq",
+        "entries": "3"
+      }
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+ls -l logs/log-groups
+cat lambda/functions/process-orders/log-group/metadata.json

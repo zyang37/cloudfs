@@ -1,0 +1,2 @@
+rel sqs/orders
+rel lambda/functions/process-orders

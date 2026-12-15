@@ -1,0 +1,4 @@
+$ grep nothing-here sqs/orders/metadata.json
+--- stderr
+Session: <session>
+--- exit 1

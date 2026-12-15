@@ -1,0 +1,120 @@
+{
+  "exit": 0,
+  "stderr": "",
+  "rows": [
+    {
+      "command": "startup",
+      "ok": true,
+      "error": null,
+      "output": {
+        "home": "/us-east-1",
+        "account": "123456789012",
+        "profile": null,
+        "writable": false,
+        "session_id": "<session>"
+      }
+    },
+    {
+      "command": "grep -rn VisibilityTimeout sqs",
+      "ok": true,
+      "error": null,
+      "output": {
+        "matches": [
+          {
+            "path": "sqs/orders/metadata.json",
+            "line": 5,
+            "text": "  \"VisibilityTimeout\": 30,"
+          },
+          {
+            "path": "sqs/orders/attributes.json",
+            "line": 4,
+            "text": "  \"VisibilityTimeout\": \"30\","
+          },
+          {
+            "path": "sqs/orders-dlq/metadata.json",
+            "line": 2,
+            "text": "  \"VisibilityTimeout\": 30,"
+          },
+          {
+            "path": "sqs/orders-dlq/attributes.json",
+            "line": 4,
+            "text": "  \"VisibilityTimeout\": \"30\","
+          }
+        ],
+        "files": [
+          "sqs/orders/metadata.json",
+          "sqs/orders/attributes.json",
+          "sqs/orders-dlq/metadata.json",
+          "sqs/orders-dlq/attributes.json"
+        ],
+        "searched": 4,
+        "complete": true,
+        "stopped": null,
+        "skipped": []
+      }
+    },
+    {
+      "command": "grep -c orders sqs/orders/metadata.json",
+      "ok": true,
+      "error": null,
+      "output": {
+        "matches": [
+          {
+            "path": "sqs/orders/metadata.json",
+            "line": 2,
+            "text": "  \"QueueUrl\": \"https://sqs.us-east-1.amazonaws.com/123456789012/orders\","
+          },
+          {
+            "path": "sqs/orders/metadata.json",
+            "line": 3,
+            "text": "  \"QueueName\": \"orders\","
+          },
+          {
+            "path": "sqs/orders/metadata.json",
+            "line": 4,
+            "text": "  \"Arn\": \"arn:aws:sqs:us-east-1:123456789012:orders\","
+          },
+          {
+            "path": "sqs/orders/metadata.json",
+            "line": 7,
+            "text": "    \"deadLetterTargetArn\": \"arn:aws:sqs:us-east-1:123456789012:orders-dlq\","
+          }
+        ],
+        "files": [
+          "sqs/orders/metadata.json"
+        ],
+        "searched": 1,
+        "complete": true,
+        "stopped": null,
+        "counts": [
+          {
+            "path": "sqs/orders/metadata.json",
+            "count": 4
+          }
+        ],
+        "skipped": []
+      }
+    },
+    {
+      "command": "grep -rl us-east-1a ec2/volumes",
+      "ok": true,
+      "error": null,
+      "output": {
+        "matches": [
+          {
+            "path": "ec2/volumes/vol-0a1b2c3d/metadata.json",
+            "line": 6,
+            "text": "  \"AvailabilityZone\": \"us-east-1a\","
+          }
+        ],
+        "files": [
+          "ec2/volumes/vol-0a1b2c3d/metadata.json"
+        ],
+        "searched": 2,
+        "complete": true,
+        "stopped": null,
+        "skipped": []
+      }
+    }
+  ]
+}

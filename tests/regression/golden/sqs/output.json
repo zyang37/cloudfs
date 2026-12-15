@@ -1,0 +1,325 @@
+{
+  "exit": 0,
+  "stderr": "",
+  "rows": [
+    {
+      "command": "startup",
+      "ok": true,
+      "error": null,
+      "output": {
+        "home": "/us-east-1",
+        "account": "123456789012",
+        "profile": null,
+        "writable": false,
+        "session_id": "<session>"
+      }
+    },
+    {
+      "command": "ls -l sqs",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/sqs",
+        "canonical": "/us-east-1/sqs",
+        "kind": "dir",
+        "status": "ok",
+        "scanned": true,
+        "static": false,
+        "complete": true,
+        "count": 2,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": "<time>",
+        "pages": 1,
+        "more": false,
+        "error": null,
+        "notes": [],
+        "entries": [
+          {
+            "name": "orders",
+            "kind": "resource",
+            "resource_type": "AWS::SQS::Queue",
+            "identifier": "https://sqs.us-east-1.amazonaws.com/123456789012/orders",
+            "arn": "arn:aws:sqs:us-east-1:123456789012:orders",
+            "note": "",
+            "status": "resource",
+            "hidden": false
+          },
+          {
+            "name": "orders-dlq",
+            "kind": "resource",
+            "resource_type": "AWS::SQS::Queue",
+            "identifier": "https://sqs.us-east-1.amazonaws.com/123456789012/orders-dlq",
+            "arn": "arn:aws:sqs:us-east-1:123456789012:orders-dlq",
+            "note": "",
+            "status": "resource",
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "command": "ls -l sqs/orders",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/sqs/orders",
+        "canonical": "/us-east-1/sqs/orders",
+        "kind": "resource",
+        "status": "ok",
+        "scanned": true,
+        "static": false,
+        "complete": true,
+        "count": 4,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": "<time>",
+        "pages": 1,
+        "more": false,
+        "error": null,
+        "notes": [],
+        "entries": [
+          {
+            "name": "metadata.json",
+            "kind": "file",
+            "summary": {
+              "source": "resource"
+            },
+            "status": "file; cached",
+            "hidden": false
+          },
+          {
+            "name": "attributes.json",
+            "kind": "file",
+            "status": "file; not read",
+            "hidden": false
+          },
+          {
+            "name": "dead-letter-queue",
+            "kind": "link",
+            "target": "/us-east-1/sqs/orders-dlq",
+            "status": "link; target not scanned",
+            "hidden": false
+          },
+          {
+            "name": "metrics",
+            "kind": "dir",
+            "count": 9,
+            "count_unit": "entries",
+            "status": "9 entries",
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "command": "cat sqs/orders",
+      "ok": true,
+      "error": null,
+      "output": {
+        "QueueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/orders",
+        "QueueName": "orders",
+        "Arn": "arn:aws:sqs:us-east-1:123456789012:orders",
+        "VisibilityTimeout": 30,
+        "RedrivePolicy": {
+          "deadLetterTargetArn": "arn:aws:sqs:us-east-1:123456789012:orders-dlq",
+          "maxReceiveCount": 3
+        }
+      }
+    },
+    {
+      "command": "cat sqs/orders/attributes.json",
+      "ok": true,
+      "error": null,
+      "output": {
+        "QueueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/orders",
+        "QueueArn": "arn:aws:sqs:us-east-1:123456789012:orders",
+        "VisibilityTimeout": "30",
+        "ApproximateNumberOfMessages": 4,
+        "ApproximateNumberOfMessagesNotVisible": 1,
+        "ApproximateNumberOfMessagesDelayed": 0,
+        "RedrivePolicy": {
+          "deadLetterTargetArn": "arn:aws:sqs:us-east-1:123456789012:orders-dlq",
+          "maxReceiveCount": 3
+        }
+      }
+    },
+    {
+      "command": "ls sqs/orders/metrics",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/sqs/orders/metrics",
+        "canonical": "/us-east-1/sqs/orders/metrics",
+        "kind": "dir",
+        "status": "ok",
+        "scanned": true,
+        "static": true,
+        "complete": true,
+        "count": 9,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": null,
+        "pages": 0,
+        "more": false,
+        "error": null,
+        "notes": [],
+        "entries": [
+          {
+            "name": "ApproximateAgeOfOldestMessage.json",
+            "kind": "file",
+            "summary": {
+              "Namespace": "AWS/SQS",
+              "MetricName": "ApproximateAgeOfOldestMessage",
+              "Dimensions": [
+                {
+                  "Name": "QueueName",
+                  "Value": "orders"
+                }
+              ]
+            },
+            "note": "Seconds, estimate",
+            "status": "Seconds, estimate",
+            "hidden": false
+          },
+          {
+            "name": "ApproximateNumberOfMessagesDelayed.json",
+            "kind": "file",
+            "summary": {
+              "Namespace": "AWS/SQS",
+              "MetricName": "ApproximateNumberOfMessagesDelayed",
+              "Dimensions": [
+                {
+                  "Name": "QueueName",
+                  "Value": "orders"
+                }
+              ]
+            },
+            "note": "Count, estimate",
+            "status": "Count, estimate",
+            "hidden": false
+          },
+          {
+            "name": "ApproximateNumberOfMessagesNotVisible.json",
+            "kind": "file",
+            "summary": {
+              "Namespace": "AWS/SQS",
+              "MetricName": "ApproximateNumberOfMessagesNotVisible",
+              "Dimensions": [
+                {
+                  "Name": "QueueName",
+                  "Value": "orders"
+                }
+              ]
+            },
+            "note": "Count, estimate",
+            "status": "Count, estimate",
+            "hidden": false
+          },
+          {
+            "name": "ApproximateNumberOfMessagesVisible.json",
+            "kind": "file",
+            "summary": {
+              "Namespace": "AWS/SQS",
+              "MetricName": "ApproximateNumberOfMessagesVisible",
+              "Dimensions": [
+                {
+                  "Name": "QueueName",
+                  "Value": "orders"
+                }
+              ]
+            },
+            "note": "Count, estimate",
+            "status": "Count, estimate",
+            "hidden": false
+          },
+          {
+            "name": "NumberOfEmptyReceives.json",
+            "kind": "file",
+            "summary": {
+              "Namespace": "AWS/SQS",
+              "MetricName": "NumberOfEmptyReceives",
+              "Dimensions": [
+                {
+                  "Name": "QueueName",
+                  "Value": "orders"
+                }
+              ]
+            },
+            "note": "Count",
+            "status": "Count",
+            "hidden": false
+          },
+          {
+            "name": "NumberOfMessagesDeleted.json",
+            "kind": "file",
+            "summary": {
+              "Namespace": "AWS/SQS",
+              "MetricName": "NumberOfMessagesDeleted",
+              "Dimensions": [
+                {
+                  "Name": "QueueName",
+                  "Value": "orders"
+                }
+              ]
+            },
+            "note": "Count",
+            "status": "Count",
+            "hidden": false
+          },
+          {
+            "name": "NumberOfMessagesReceived.json",
+            "kind": "file",
+            "summary": {
+              "Namespace": "AWS/SQS",
+              "MetricName": "NumberOfMessagesReceived",
+              "Dimensions": [
+                {
+                  "Name": "QueueName",
+                  "Value": "orders"
+                }
+              ]
+            },
+            "note": "Count",
+            "status": "Count",
+            "hidden": false
+          },
+          {
+            "name": "NumberOfMessagesSent.json",
+            "kind": "file",
+            "summary": {
+              "Namespace": "AWS/SQS",
+              "MetricName": "NumberOfMessagesSent",
+              "Dimensions": [
+                {
+                  "Name": "QueueName",
+                  "Value": "orders"
+                }
+              ]
+            },
+            "note": "Count",
+            "status": "Count",
+            "hidden": false
+          },
+          {
+            "name": "SentMessageSize.json",
+            "kind": "file",
+            "summary": {
+              "Namespace": "AWS/SQS",
+              "MetricName": "SentMessageSize",
+              "Dimensions": [
+                {
+                  "Name": "QueueName",
+                  "Value": "orders"
+                }
+              ]
+            },
+            "note": "Bytes",
+            "status": "Bytes",
+            "hidden": false
+          }
+        ]
+      }
+    }
+  ]
+}

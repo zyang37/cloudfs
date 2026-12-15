@@ -1,0 +1,8 @@
+ls -l ec2
+ls -l ec2/instances
+ls -l ec2/instances/i-0a1b2c3d
+cat ec2/instances/i-0a1b2c3d
+ls -l ec2/volumes
+cat ec2/volumes/vol-0spare01
+ls -l ec2/security-groups
+cat ec2/security-groups/sg-0a1b2c3d/rules.json

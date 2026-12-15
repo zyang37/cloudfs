@@ -1,0 +1,261 @@
+{
+  "exit": 0,
+  "stderr": "",
+  "rows": [
+    {
+      "command": "startup",
+      "ok": true,
+      "error": null,
+      "output": {
+        "home": "/us-east-1",
+        "account": "123456789012",
+        "profile": null,
+        "writable": false,
+        "session_id": "<session>"
+      }
+    },
+    {
+      "command": "ls s3",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/s3",
+        "canonical": "/us-east-1/s3",
+        "kind": "dir",
+        "status": "ok",
+        "scanned": true,
+        "static": false,
+        "complete": true,
+        "count": 1,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": "<time>",
+        "pages": 1,
+        "more": false,
+        "error": null,
+        "notes": [],
+        "entries": [
+          {
+            "name": "example-documents",
+            "kind": "resource",
+            "resource_type": "AWS::S3::Bucket",
+            "identifier": "example-documents",
+            "arn": "arn:aws:s3:::example-documents",
+            "summary": {
+              "CreationDate": "2026-01-15T09:30:00Z",
+              "BucketRegion": "us-east-1"
+            },
+            "note": "created 2026-01-15",
+            "status": "created 2026-01-15",
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "command": "ls -l s3/example-documents",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/s3/example-documents",
+        "canonical": "/us-east-1/s3/example-documents",
+        "kind": "resource",
+        "status": "ok",
+        "scanned": true,
+        "static": false,
+        "complete": true,
+        "count": 7,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": "<time>",
+        "pages": 1,
+        "more": false,
+        "error": null,
+        "notes": [
+          "5 hidden (.metadata.json, .policy.json, .versions/, .uploads/, .notifications/); ls -a"
+        ],
+        "entries": [
+          {
+            "name": ".metadata.json",
+            "kind": "file",
+            "summary": {
+              "source": "resource"
+            },
+            "hidden": true,
+            "status": "file; not read"
+          },
+          {
+            "name": ".policy.json",
+            "kind": "file",
+            "hidden": true,
+            "status": "file; not read"
+          },
+          {
+            "name": ".versions",
+            "kind": "dir",
+            "hidden": true,
+            "status": "not scanned"
+          },
+          {
+            "name": ".uploads",
+            "kind": "dir",
+            "hidden": true,
+            "status": "not scanned"
+          },
+          {
+            "name": ".notifications",
+            "kind": "dir",
+            "hidden": true,
+            "status": "not scanned"
+          },
+          {
+            "name": "readme.txt",
+            "kind": "file",
+            "target": "s3://example-documents/readme.txt",
+            "summary": {
+              "Key": "readme.txt",
+              "Size": 120,
+              "LastModified": "2026-01-15T09:30:00Z",
+              "ETag": "\"0123456789abcdef\"",
+              "StorageClass": "STANDARD"
+            },
+            "note": "120 B  2026-01-15 09:30",
+            "status": "120 B  2026-01-15 09:30",
+            "hidden": false
+          },
+          {
+            "name": "reports",
+            "kind": "dir",
+            "summary": {
+              "Prefix": "reports/"
+            },
+            "status": "not scanned",
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "command": "ls -R s3/example-documents",
+      "ok": true,
+      "error": null,
+      "output": [
+        {
+          "path": "/us-east-1/s3/example-documents",
+          "entries": [
+            {
+              "name": ".metadata.json",
+              "kind": "file",
+              "summary": {
+                "source": "resource"
+              },
+              "hidden": true
+            },
+            {
+              "name": ".policy.json",
+              "kind": "file",
+              "hidden": true
+            },
+            {
+              "name": ".versions",
+              "kind": "dir",
+              "hidden": true
+            },
+            {
+              "name": ".uploads",
+              "kind": "dir",
+              "hidden": true
+            },
+            {
+              "name": ".notifications",
+              "kind": "dir",
+              "hidden": true
+            },
+            {
+              "name": "readme.txt",
+              "kind": "file",
+              "target": "s3://example-documents/readme.txt",
+              "summary": {
+                "Key": "readme.txt",
+                "Size": 120,
+                "LastModified": "2026-01-15T09:30:00Z",
+                "ETag": "\"0123456789abcdef\"",
+                "StorageClass": "STANDARD"
+              },
+              "note": "120 B  2026-01-15 09:30"
+            },
+            {
+              "name": "reports",
+              "kind": "dir",
+              "summary": {
+                "Prefix": "reports/"
+              }
+            }
+          ]
+        },
+        {
+          "path": "/us-east-1/s3/example-documents/reports",
+          "entries": [
+            {
+              "name": "2026",
+              "kind": "dir",
+              "summary": {
+                "Prefix": "reports/2026/"
+              }
+            },
+            {
+              "name": "daily.csv",
+              "kind": "file",
+              "target": "s3://example-documents/reports/daily.csv",
+              "summary": {
+                "Key": "reports/daily.csv",
+                "Size": 2048,
+                "LastModified": "2026-01-15T09:30:00Z",
+                "ETag": "\"0123456789abcdef\"",
+                "StorageClass": "STANDARD"
+              },
+              "note": "2.0 KB  2026-01-15 09:30"
+            }
+          ]
+        },
+        {
+          "path": "/us-east-1/s3/example-documents/reports/2026",
+          "entries": [
+            {
+              "name": "january.csv",
+              "kind": "file",
+              "target": "s3://example-documents/reports/2026/january.csv",
+              "summary": {
+                "Key": "reports/2026/january.csv",
+                "Size": 4096,
+                "LastModified": "2026-01-15T09:30:00Z",
+                "ETag": "\"0123456789abcdef\"",
+                "StorageClass": "STANDARD"
+              },
+              "note": "4.1 KB  2026-01-15 09:30"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "command": "cat s3/example-documents/reports/daily.csv",
+      "ok": true,
+      "error": null,
+      "output": {
+        "URI": "s3://example-documents/reports/daily.csv",
+        "Bucket": "example-documents",
+        "Key": "reports/daily.csv",
+        "Size": 2048,
+        "LastModified": "2026-01-15T09:30:00Z",
+        "ETag": "\"0123456789abcdef\"",
+        "StorageClass": "STANDARD",
+        "ContentType": "text/csv",
+        "Metadata": {
+          "source": "example"
+        },
+        "Body": "not shown: cfs reads metadata only"
+      }
+    }
+  ]
+}

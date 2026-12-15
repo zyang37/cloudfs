@@ -1,0 +1,159 @@
+{
+  "exit": 0,
+  "stderr": "",
+  "rows": [
+    {
+      "command": "startup",
+      "ok": true,
+      "error": null,
+      "output": {
+        "home": "/us-east-1",
+        "account": "123456789012",
+        "profile": null,
+        "writable": false,
+        "session_id": "<session>"
+      }
+    },
+    {
+      "command": "tree sqs",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/sqs",
+        "depth": 3,
+        "limit": 20,
+        "children": [
+          {
+            "name": "orders",
+            "path": "/us-east-1/sqs/orders",
+            "kind": "resource",
+            "children": [
+              {
+                "name": "metadata.json",
+                "path": "/us-east-1/sqs/orders/metadata.json",
+                "kind": "file"
+              },
+              {
+                "name": "attributes.json",
+                "path": "/us-east-1/sqs/orders/attributes.json",
+                "kind": "file"
+              },
+              {
+                "name": "dead-letter-queue",
+                "path": "/us-east-1/sqs/orders/dead-letter-queue",
+                "kind": "link",
+                "target": "/us-east-1/sqs/orders-dlq"
+              },
+              {
+                "name": "metrics",
+                "path": "/us-east-1/sqs/orders/metrics",
+                "kind": "dir",
+                "detail": "9 items"
+              }
+            ]
+          },
+          {
+            "name": "orders-dlq",
+            "path": "/us-east-1/sqs/orders-dlq",
+            "kind": "resource",
+            "children": [
+              {
+                "name": "metadata.json",
+                "path": "/us-east-1/sqs/orders-dlq/metadata.json",
+                "kind": "file"
+              },
+              {
+                "name": "attributes.json",
+                "path": "/us-east-1/sqs/orders-dlq/attributes.json",
+                "kind": "file"
+              },
+              {
+                "name": "metrics",
+                "path": "/us-east-1/sqs/orders-dlq/metrics",
+                "kind": "dir",
+                "detail": "9 items"
+              }
+            ]
+          }
+        ],
+        "directories": 4,
+        "files": 4,
+        "links": 1,
+        "complete": true,
+        "stopped": null,
+        "skipped": []
+      }
+    },
+    {
+      "command": "tree -L 1 /",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/",
+        "depth": 1,
+        "limit": 20,
+        "children": [
+          {
+            "name": "global",
+            "path": "/global",
+            "kind": "dir"
+          },
+          {
+            "name": "us-east-1",
+            "path": "/us-east-1",
+            "kind": "dir"
+          },
+          {
+            "name": "us-west-2",
+            "path": "/us-west-2",
+            "kind": "dir"
+          }
+        ],
+        "directories": 3,
+        "files": 0,
+        "links": 0,
+        "complete": true,
+        "stopped": null,
+        "skipped": []
+      }
+    },
+    {
+      "command": "tree -d s3",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/s3",
+        "depth": 3,
+        "limit": 20,
+        "children": [
+          {
+            "name": "example-documents",
+            "path": "/us-east-1/s3/example-documents",
+            "kind": "resource",
+            "detail": "created 2026-01-15",
+            "children": [
+              {
+                "name": "reports",
+                "path": "/us-east-1/s3/example-documents/reports",
+                "kind": "dir",
+                "children": [
+                  {
+                    "name": "2026",
+                    "path": "/us-east-1/s3/example-documents/reports/2026",
+                    "kind": "dir"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "directories": 3,
+        "files": 0,
+        "links": 0,
+        "complete": true,
+        "stopped": null,
+        "skipped": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,222 @@
+{
+  "exit": 0,
+  "stderr": "",
+  "rows": [
+    {
+      "command": "startup",
+      "ok": true,
+      "error": null,
+      "output": {
+        "home": "/us-east-1",
+        "account": "123456789012",
+        "profile": null,
+        "writable": false,
+        "session_id": "<session>"
+      }
+    },
+    {
+      "command": "ls -l cloudwatch",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/cloudwatch",
+        "canonical": "/us-east-1/cloudwatch",
+        "kind": "dir",
+        "status": "ok",
+        "scanned": true,
+        "static": true,
+        "complete": true,
+        "count": 4,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": null,
+        "pages": 0,
+        "more": false,
+        "error": null,
+        "notes": [
+          "2 hidden (composite-alarms/, metric-streams/); ls -a"
+        ],
+        "entries": [
+          {
+            "name": "alarms",
+            "kind": "dir",
+            "status": "1 entry",
+            "hidden": false
+          },
+          {
+            "name": "composite-alarms",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty",
+            "hidden": true,
+            "status": "empty"
+          },
+          {
+            "name": "metric-streams",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "metrics",
+            "kind": "dir",
+            "status": "1 entry",
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "command": "ls -l cloudwatch/alarms",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/cloudwatch/alarms",
+        "canonical": "/us-east-1/cloudwatch/alarms",
+        "kind": "dir",
+        "status": "ok",
+        "scanned": true,
+        "static": false,
+        "complete": true,
+        "count": 1,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": "<time>",
+        "pages": 1,
+        "more": false,
+        "error": null,
+        "notes": [
+          "metric alarms only; composite alarms are not listed"
+        ],
+        "entries": [
+          {
+            "name": "orders-backlog",
+            "kind": "resource",
+            "resource_type": "AWS::CloudWatch::Alarm",
+            "identifier": "orders-backlog",
+            "arn": "arn:aws:cloudwatch:us-east-1:123456789012:alarm:orders-backlog",
+            "summary": {
+              "StateValue": "ALARM",
+              "StateReason": "Threshold Crossed: 1 datapoint (120.0) was greater than the threshold (100.0).",
+              "StateUpdatedTimestamp": "2026-01-15T09:30:00Z",
+              "Namespace": "AWS/SQS",
+              "MetricName": "ApproximateNumberOfMessagesVisible",
+              "ActionsEnabled": null
+            },
+            "note": "ALARM since 2026-01-15",
+            "status": "ALARM since 2026-01-15",
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "command": "ls -l cloudwatch/alarms/orders-backlog",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/cloudwatch/alarms/orders-backlog",
+        "canonical": "/us-east-1/cloudwatch/alarms/orders-backlog",
+        "kind": "resource",
+        "status": "ok",
+        "scanned": true,
+        "static": false,
+        "complete": true,
+        "count": 4,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": "<time>",
+        "pages": 1,
+        "more": false,
+        "error": null,
+        "notes": [],
+        "entries": [
+          {
+            "name": "metadata.json",
+            "kind": "file",
+            "summary": {
+              "source": "resource"
+            },
+            "status": "file; cached",
+            "hidden": false
+          },
+          {
+            "name": "state.json",
+            "kind": "file",
+            "status": "file; not read",
+            "hidden": false
+          },
+          {
+            "name": "watches",
+            "kind": "link",
+            "target": "/us-east-1/sqs/orders",
+            "status": "link; target not scanned",
+            "hidden": false
+          },
+          {
+            "name": "actions",
+            "kind": "dir",
+            "count": 1,
+            "count_unit": "link",
+            "status": "1 link",
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "command": "cat cloudwatch/alarms/orders-backlog/state.json",
+      "ok": true,
+      "error": null,
+      "output": {
+        "AlarmName": "orders-backlog",
+        "AlarmArn": "arn:aws:cloudwatch:us-east-1:123456789012:alarm:orders-backlog",
+        "StateValue": "ALARM",
+        "StateReason": "Threshold Crossed: 1 datapoint (120.0) was greater than the threshold (100.0).",
+        "StateUpdatedTimestamp": "2026-01-15T09:30:00Z"
+      }
+    },
+    {
+      "command": "cat sqs/orders/metrics/ApproximateNumberOfMessagesVisible.json --start 2026-01-15T09:00:00Z --end 2026-01-15T10:00:00Z",
+      "ok": true,
+      "error": null,
+      "output": {
+        "Namespace": "AWS/SQS",
+        "MetricName": "ApproximateNumberOfMessagesVisible",
+        "Dimensions": [
+          {
+            "Name": "QueueName",
+            "Value": "orders"
+          }
+        ],
+        "Region": "us-east-1",
+        "Window": {
+          "Start": "2026-01-15T09:00:00Z",
+          "End": "2026-01-15T10:00:00Z"
+        },
+        "Statistic": "Average",
+        "Period": 60,
+        "Unit": "Count",
+        "StatusCode": "Complete",
+        "Complete": true,
+        "Messages": [],
+        "DatapointCount": 2,
+        "Datapoints": [
+          {
+            "Timestamp": "2026-01-15T09:30:00Z",
+            "Value": 80.0
+          },
+          {
+            "Timestamp": "2026-01-15T09:31:00Z",
+            "Value": 120.0
+          }
+        ],
+        "Note": "Periods without data are omitted, not zero. An empty window does not show that the metric never existed.",
+        "Estimate": true,
+        "EstimateNote": "SQS reports this count as an approximation"
+      }
+    }
+  ]
+}

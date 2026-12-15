@@ -1,0 +1,30 @@
+{
+  "exit": 0,
+  "stderr": "",
+  "rows": [
+    {
+      "command": "startup",
+      "ok": true,
+      "error": null,
+      "output": {
+        "home": "/us-east-1",
+        "account": "123456789012",
+        "profile": null,
+        "writable": false,
+        "session_id": "<session>"
+      }
+    },
+    {
+      "command": "help",
+      "ok": true,
+      "error": null,
+      "output": "cfs: your cloud as a read-only file system.\n\n  ls [-l] [-a] [-R] [-d] [PATH]\n                             list a directory (-l details: Name tag, state, counts; -a hidden entries,\n                             -R recursive, -d the directory itself)\n  cd [PATH]                  change directory (no PATH, or ~: your home region;\n                             through a link you land on its target; cd - goes back)\n  cat PATH                   print a file, or a resource's configuration (its metadata.json); an object's metadata\n  tree [-L LEVELS] [-d] [-a] [--limit N] [PATH...]\n                             what is below PATH as a tree, 3 levels deep (-L LEVELS; -d directories only,\n                             -a hidden entries; a long directory shows its first 20 entries: --limit N, 0 for all)\n  find [PATH...] [-name GLOB] [-iname GLOB] [-type d|f|l] [-maxdepth N]\n                             search by name below PATH\n  grep [-r] [-i] [-n] [-l] PATTERN PATH...\n                             print the lines of files that match (grep --help for more);\n                             a file's text is what cat prints\n  pwd                        print the working directory\n  stat PATH...               what an entry is: type, identity, entry count\n  readlink PATH              print where a link points\n  rel [-a] [PATH]            known relationships of a resource or resource type: what it refers to,\n                             what refers to it, rules about its type (from what was read so far; -a every row)\n  history [-l] [PATH] [--since 24h] [--action A] [--user U] [--limit N] [--next]\n                             the cloud actions recorded here, newest first (CloudTrail): time, action, user,\n                             interface, resource (-l: every resource touched); also --until, --interface,\n                             --scope region|service|type|resource, --failed (failed attempts too)\n  whoami                     the account you are looking at\n  clear                      clear the screen and read the cloud afresh (drops cached results)\n  help, exit\n\nPaths look like /us-east-1/ec2/instances/i-0abc/volumes or /us-east-1/s3/my-bucket/logs.\n*, ? and [...] in paths match names, as in a shell: '/*/sqs' is sqs in every region.\nls -la shows hidden directories, including empty and unindexed ones. \"At least N\" is a lower bound.\nls --refresh checks listings directly. ls --next loads more pages.\n\"Not checked\" means the request budget ran out before that directory was looked at.\nNothing can be changed, and object bodies and queue messages are never read.\nMetric files accept --since 15m --period 60 --stat Average. Add --json for JSON.\nhistory shows what CloudTrail recorded for where you are (last 24h; --since 7d, --action 'Delete*', --user U).\nAdd --debug anywhere (cfs --debug ls) to see every AWS call, printed on stderr."
+    },
+    {
+      "command": "grep --help",
+      "ok": true,
+      "error": null,
+      "output": "grep [OPTION]... PATTERN [FILE]...: print the lines of files that match PATTERN.\nA file's text is what cat prints (configuration or metadata, never object bodies).\n\n  -r            search directories (.versions/, .uploads/ and metrics/ are entered\n                only when you start inside them; links are not followed)\n  -R            the same, and follow links (each thing they point to searched once)\n  -i            ignore case             -v   select lines that do not match\n  -w            match whole words       -x   match whole lines\n  -E            extended regex (a|b)    -F   fixed strings      -e PATTERN  (repeatable)\n  -n            line numbers            -o   only the matching part\n  -l / -L       names of files with / without a match\n  -c            count matching lines    -m N stop a file after N matching lines\n  -A N, -B N, -C N   lines of context after / before / around a match\n  -H / -h       print / hide file names -q   quiet: say only whether something matched\n  -s            no messages about unreadable files\n  --include GLOB / --exclude GLOB   search only / skip files whose name matches\nPATHs may be globs: grep -r PATTERN '/*/cloudwatch/alarms' searches the alarms of every region.\nBounded like find: it stops early, and says so, when its request budget runs out.\nExit status: 0 a line was selected, 1 none was, 2 an error or an early stop."
+    }
+  ]
+}

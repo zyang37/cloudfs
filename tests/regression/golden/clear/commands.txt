@@ -1,0 +1,3 @@
+ls sqs
+clear
+ls sqs

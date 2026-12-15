@@ -1,0 +1,5 @@
+ls -l sns
+ls -l sns/order-events
+cat sns/order-events/attributes.json
+ls sns/order-events/subscriptions
+cat sns/order-events/subscriptions/sqs-orders.json

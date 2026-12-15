@@ -1,0 +1,30 @@
+$ tree sqs
+/us-east-1/sqs
+├── orders/
+│   ├── metadata.json
+│   ├── attributes.json
+│   ├── dead-letter-queue -> /us-east-1/sqs/orders-dlq
+│   └── metrics/  9 items
+└── orders-dlq/
+    ├── metadata.json
+    ├── attributes.json
+    └── metrics/  9 items
+
+4 directories, 4 files, 1 link
+$ tree -L 1 /
+/
+├── global/
+├── us-east-1/
+└── us-west-2/
+
+3 directories, 0 files
+$ tree -d s3
+/us-east-1/s3
+└── example-documents/  created 2026-01-15
+    └── reports/
+        └── 2026/
+
+3 directories, 0 files
+--- stderr
+Session: <session>
+--- exit 0

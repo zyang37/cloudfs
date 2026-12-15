@@ -1,0 +1,15 @@
+$ ls -l logs/log-groups
+total 1
+%2Faws%2Flambda%2Fprocess-orders/
+$ cat lambda/functions/process-orders/log-group/metadata.json
+{
+  "FieldIndexPolicies": [],
+  "RetentionInDays": 30,
+  "LogGroupClass": "STANDARD",
+  "LogGroupName": "/aws/lambda/process-orders",
+  "Arn": "arn:aws:logs:us-east-1:123456789012:log-group:/aws/lambda/process-orders:*",
+  "DataProtectionPolicy": {}
+}
+--- stderr
+Session: <session>
+--- exit 0

@@ -1,0 +1,89 @@
+{
+  "exit": 0,
+  "stderr": "",
+  "rows": [
+    {
+      "command": "startup",
+      "ok": true,
+      "error": null,
+      "output": {
+        "home": "/us-east-1",
+        "account": "123456789012",
+        "profile": null,
+        "writable": false,
+        "session_id": "<session>"
+      }
+    },
+    {
+      "command": "ls -R sqs",
+      "ok": true,
+      "error": null,
+      "output": [
+        {
+          "path": "/us-east-1/sqs",
+          "entries": [
+            {
+              "name": "orders",
+              "kind": "resource",
+              "resource_type": "AWS::SQS::Queue",
+              "identifier": "https://sqs.us-east-1.amazonaws.com/123456789012/orders",
+              "arn": "arn:aws:sqs:us-east-1:123456789012:orders",
+              "note": ""
+            },
+            {
+              "name": "orders-dlq",
+              "kind": "resource",
+              "resource_type": "AWS::SQS::Queue",
+              "identifier": "https://sqs.us-east-1.amazonaws.com/123456789012/orders-dlq",
+              "arn": "arn:aws:sqs:us-east-1:123456789012:orders-dlq",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "path": "/us-east-1/sqs/orders",
+          "entries": [
+            {
+              "name": "metadata.json",
+              "kind": "file"
+            },
+            {
+              "name": "attributes.json",
+              "kind": "file"
+            },
+            {
+              "name": "metrics",
+              "kind": "dir"
+            }
+          ]
+        },
+        {
+          "path": "/us-east-1/sqs/orders-dlq",
+          "entries": [
+            {
+              "name": "metadata.json",
+              "kind": "file"
+            },
+            {
+              "name": "attributes.json",
+              "kind": "file"
+            },
+            {
+              "name": "metrics",
+              "kind": "dir"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "command": "ls -d sqs/orders",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/sqs/orders",
+        "type": "directory"
+      }
+    }
+  ]
+}

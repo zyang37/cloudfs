@@ -1,0 +1,576 @@
+{
+  "exit": 0,
+  "stderr": "",
+  "rows": [
+    {
+      "command": "startup",
+      "ok": true,
+      "error": null,
+      "output": {
+        "home": "/us-east-1",
+        "account": "123456789012",
+        "profile": null,
+        "writable": false,
+        "session_id": "<session>"
+      }
+    },
+    {
+      "command": "ls -la",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1",
+        "canonical": "/us-east-1",
+        "kind": "dir",
+        "status": "ok",
+        "scanned": true,
+        "static": true,
+        "complete": true,
+        "count": 70,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": null,
+        "pages": 0,
+        "more": false,
+        "error": null,
+        "notes": [],
+        "entries": [
+          {
+            "name": "ec2",
+            "kind": "dir",
+            "count": 5,
+            "status": "5 entries",
+            "hidden": false
+          },
+          {
+            "name": "s3",
+            "kind": "dir",
+            "status": "at least 1 entry (index)",
+            "hidden": false
+          },
+          {
+            "name": "sqs",
+            "kind": "dir",
+            "status": "2 entries (index)",
+            "hidden": false
+          },
+          {
+            "name": "sns",
+            "kind": "dir",
+            "status": "1 entry (index)",
+            "hidden": false
+          },
+          {
+            "name": "cloudwatch",
+            "kind": "dir",
+            "note": "not counted",
+            "status": "not scanned",
+            "hidden": false
+          },
+          {
+            "name": "acm",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "amplify",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "apigateway",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "apigatewayv2",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "appconfig",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "appstream",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "athena",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "autoscaling",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "backup",
+            "kind": "dir",
+            "note": "not indexed",
+            "hidden": true,
+            "status": "not indexed"
+          },
+          {
+            "name": "batch",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "bedrock-agent",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "bedrock-agentcore-control",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "cloudformation",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "codebuild",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "codecommit",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "codedeploy",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "codepipeline",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "cognito-idp",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "customer-profiles",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "datasync",
+            "kind": "dir",
+            "note": "not indexed",
+            "hidden": true,
+            "status": "not indexed"
+          },
+          {
+            "name": "dms",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "ds",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "dynamodb",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "ecr",
+            "kind": "dir",
+            "note": "not indexed",
+            "hidden": true,
+            "status": "not indexed"
+          },
+          {
+            "name": "ecs",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "efs",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "eks",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "elasticache",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "elbv2",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "emr",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "events",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "firehose",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "glue",
+            "kind": "dir",
+            "note": "not indexed",
+            "hidden": true,
+            "status": "not indexed"
+          },
+          {
+            "name": "imagebuilder",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "iot",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "iotsitewise",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "kinesis",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "kinesisanalyticsv2",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "kms",
+            "kind": "dir",
+            "note": "not indexed",
+            "hidden": true,
+            "status": "not indexed"
+          },
+          {
+            "name": "lambda",
+            "kind": "dir",
+            "count": 1,
+            "status": "1 entry",
+            "hidden": false
+          },
+          {
+            "name": "lightsail",
+            "kind": "dir",
+            "note": "not indexed",
+            "hidden": true,
+            "status": "not indexed"
+          },
+          {
+            "name": "logs",
+            "kind": "dir",
+            "count": 1,
+            "status": "1 entry",
+            "hidden": false
+          },
+          {
+            "name": "mediaconvert",
+            "kind": "dir",
+            "note": "not indexed",
+            "hidden": true,
+            "status": "not indexed"
+          },
+          {
+            "name": "medialive",
+            "kind": "dir",
+            "note": "not indexed",
+            "hidden": true,
+            "status": "not indexed"
+          },
+          {
+            "name": "mq",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "neptune",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "neptune-graph",
+            "kind": "dir",
+            "note": "not indexed",
+            "hidden": true,
+            "status": "not indexed"
+          },
+          {
+            "name": "network-firewall",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "omics",
+            "kind": "dir",
+            "note": "not indexed",
+            "hidden": true,
+            "status": "not indexed"
+          },
+          {
+            "name": "rbin",
+            "kind": "dir",
+            "note": "not indexed",
+            "hidden": true,
+            "status": "not indexed"
+          },
+          {
+            "name": "rds",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "redshift",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "redshift-serverless",
+            "kind": "dir",
+            "note": "not indexed",
+            "hidden": true,
+            "status": "not indexed"
+          },
+          {
+            "name": "s3control",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "s3vectors",
+            "kind": "dir",
+            "note": "not indexed",
+            "hidden": true,
+            "status": "not indexed"
+          },
+          {
+            "name": "sagemaker",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "scheduler",
+            "kind": "dir",
+            "note": "not indexed",
+            "hidden": true,
+            "status": "not indexed"
+          },
+          {
+            "name": "secretsmanager",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "serverlessrepo",
+            "kind": "dir",
+            "note": "not indexed",
+            "hidden": true,
+            "status": "not indexed"
+          },
+          {
+            "name": "servicediscovery",
+            "kind": "dir",
+            "note": "not indexed",
+            "hidden": true,
+            "status": "not indexed"
+          },
+          {
+            "name": "ssm",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "stepfunctions",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "transfer",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "wafv2",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "wellarchitected",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          }
+        ]
+      }
+    }
+  ]
+}

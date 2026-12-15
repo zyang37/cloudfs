@@ -1,0 +1,4 @@
+ls s3
+ls -l s3/example-documents
+ls -R s3/example-documents
+cat s3/example-documents/reports/daily.csv

@@ -1,0 +1,3 @@
+grep -rn VisibilityTimeout sqs
+grep -c orders sqs/orders/metadata.json
+grep -rl us-east-1a ec2/volumes

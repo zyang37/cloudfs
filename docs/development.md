@@ -17,6 +17,18 @@ starts its own local emulator if `aws-emulator` is on `PATH` or
 `AWS_EMULATOR_BIN` points to the executable. Pytest skips that test when the
 binary is unavailable.
 
+### Regression tests
+
+`tests/regression/` runs real commands on a made-up account and compares the text,
+JSON and exit status with the output saved in `tests/regression/golden/`, one folder per case. It is part of
+the offline suite. To run it alone, use `uv run pytest -q tests/regression`.
+
+- **A test fails:** the failure shows what changed. Fix the code, or if you meant the change, run `uv run pytest -q tests/regression --update-golden` and review the diff in `golden/` before committing it.
+- **A bug is fixed:** add a folder to `golden/` with a `commands.txt` that shows the fixed behavior, one command per line, then save its output with `--update-golden`.
+- **A case needs new AWS data:** add it to `account.py`. These tests never use AWS: a network connection, or a request `account.py` has no answer for, fails the case.
+
+Write mode, `history` and background prefetch are not covered here. They have their own tests.
+
 ## Linting
 
 Run `uv run ruff check` to lint the code, and `uv run ruff check --fix` to apply

@@ -1,0 +1,47 @@
+$ ls -l sqs
+total 2
+orders/
+orders-dlq/
+$ ls -l sqs/orders
+total 4
+         metadata.json
+         attributes.json
+         dead-letter-queue -> /us-east-1/sqs/orders-dlq
+9 items  metrics/
+$ cat sqs/orders
+{
+  "QueueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/orders",
+  "QueueName": "orders",
+  "Arn": "arn:aws:sqs:us-east-1:123456789012:orders",
+  "VisibilityTimeout": 30,
+  "RedrivePolicy": {
+    "deadLetterTargetArn": "arn:aws:sqs:us-east-1:123456789012:orders-dlq",
+    "maxReceiveCount": 3
+  }
+}
+$ cat sqs/orders/attributes.json
+{
+  "QueueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/orders",
+  "QueueArn": "arn:aws:sqs:us-east-1:123456789012:orders",
+  "VisibilityTimeout": "30",
+  "ApproximateNumberOfMessages": 4,
+  "ApproximateNumberOfMessagesNotVisible": 1,
+  "ApproximateNumberOfMessagesDelayed": 0,
+  "RedrivePolicy": {
+    "deadLetterTargetArn": "arn:aws:sqs:us-east-1:123456789012:orders-dlq",
+    "maxReceiveCount": 3
+  }
+}
+$ ls sqs/orders/metrics
+ApproximateAgeOfOldestMessage.json
+ApproximateNumberOfMessagesDelayed.json
+ApproximateNumberOfMessagesNotVisible.json
+ApproximateNumberOfMessagesVisible.json
+NumberOfEmptyReceives.json
+NumberOfMessagesDeleted.json
+NumberOfMessagesReceived.json
+NumberOfMessagesSent.json
+SentMessageSize.json
+--- stderr
+Session: <session>
+--- exit 0

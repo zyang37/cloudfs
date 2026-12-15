@@ -1,0 +1,70 @@
+{
+  "exit": 0,
+  "stderr": "",
+  "rows": [
+    {
+      "command": "startup",
+      "ok": true,
+      "error": null,
+      "output": {
+        "home": "/us-east-1",
+        "account": "123456789012",
+        "profile": null,
+        "writable": false,
+        "session_id": "<session>"
+      }
+    },
+    {
+      "command": "rel sqs/orders",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/sqs/orders",
+        "canonical": "/us-east-1/sqs/orders",
+        "kind": "resource",
+        "relationships": [
+          {
+            "from": "/us-east-1/sqs/orders",
+            "to": "/us-east-1/sqs/orders-dlq",
+            "source": "/us-east-1/sqs/orders/metadata.json",
+            "via": "link",
+            "matched": null,
+            "age_seconds": 0.0
+          }
+        ],
+        "note": "known relationships only",
+        "oldest_age_seconds": null
+      }
+    },
+    {
+      "command": "rel lambda/functions/process-orders",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/lambda/functions/process-orders",
+        "canonical": "/us-east-1/lambda/functions/process-orders",
+        "kind": "resource",
+        "relationships": [
+          {
+            "from": "/us-east-1/lambda/functions/process-orders",
+            "to": "/global/iam/roles/process-orders-role",
+            "source": "/us-east-1/lambda/functions/process-orders/metadata.json",
+            "via": "link",
+            "matched": null,
+            "age_seconds": 0.0
+          },
+          {
+            "from": "/us-east-1/lambda/functions/process-orders",
+            "to": "/us-east-1/logs/log-groups/%2Faws%2Flambda%2Fprocess-orders",
+            "source": "/us-east-1/lambda/functions/process-orders/metadata.json",
+            "via": "link",
+            "matched": null,
+            "age_seconds": 0.0
+          }
+        ],
+        "note": "known relationships only",
+        "oldest_age_seconds": null
+      }
+    }
+  ]
+}

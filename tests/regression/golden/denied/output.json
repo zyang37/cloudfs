@@ -1,0 +1,24 @@
+{
+  "exit": 2,
+  "stderr": "",
+  "rows": [
+    {
+      "command": "startup",
+      "ok": true,
+      "error": null,
+      "output": {
+        "home": "/us-east-1",
+        "account": "123456789012",
+        "profile": null,
+        "writable": false,
+        "session_id": "<session>"
+      }
+    },
+    {
+      "command": "ls secretsmanager/secrets",
+      "ok": false,
+      "error": "denied: /us-east-1/secretsmanager/secrets: ListResources: AccessDeniedException: not authorized to perform this action",
+      "output": null
+    }
+  ]
+}

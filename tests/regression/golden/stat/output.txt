@@ -1,0 +1,23 @@
+$ stat sqs/orders
+path: /us-east-1/sqs/orders
+type: directory
+resource_type: AWS::SQS::Queue
+region: us-east-1
+identifier: https://sqs.us-east-1.amazonaws.com/123456789012/orders
+arn: arn:aws:sqs:us-east-1:123456789012:orders
+entries: 4
+$ stat sqs/orders/metadata.json
+path: /us-east-1/sqs/orders/metadata.json
+type: file
+$ stat sqs/orders/dead-letter-queue
+path: /us-east-1/sqs/orders/dead-letter-queue
+type: link
+target: /us-east-1/sqs/orders-dlq
+resource_type: AWS::SQS::Queue
+region: us-east-1
+identifier: https://sqs.us-east-1.amazonaws.com/123456789012/orders-dlq
+arn: arn:aws:sqs:us-east-1:123456789012:orders-dlq
+entries: 3
+--- stderr
+Session: <session>
+--- exit 0

@@ -19,6 +19,7 @@ def _own_cache(tmp_path, monkeypatch):
 
 def pytest_addoption(parser):
     parser.addoption("--online", action="store_true", help="Include read-only AWS registry checks")
+    parser.addoption("--update-golden", action="store_true", help="Save what the regression cases print as the expected output")
 
 
 def pytest_collection_modifyitems(config, items):
@@ -28,6 +29,11 @@ def pytest_collection_modifyitems(config, items):
     for item in items:
         if item.get_closest_marker("online"):
             item.add_marker(offline)
+
+
+@pytest.fixture
+def update_golden(request):
+    return request.config.getoption("--update-golden")
 
 
 @pytest.fixture(scope="session")

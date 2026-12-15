@@ -1,0 +1,5 @@
+new sqs/new-queue
+update sqs/orders
+cp sqs/orders sqs/copy
+rm sqs/orders
+push

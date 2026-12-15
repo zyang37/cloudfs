@@ -1,0 +1,90 @@
+{
+  "exit": 0,
+  "stderr": "",
+  "rows": [
+    {
+      "command": "startup",
+      "ok": true,
+      "error": null,
+      "output": {
+        "home": "/us-east-1",
+        "account": "123456789012",
+        "profile": null,
+        "writable": false,
+        "session_id": "<session>"
+      }
+    },
+    {
+      "command": "pwd",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1"
+      }
+    },
+    {
+      "command": "cd sqs/orders",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/sqs/orders"
+      }
+    },
+    {
+      "command": "pwd",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/sqs/orders"
+      }
+    },
+    {
+      "command": "cd ../../ec2",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/ec2"
+      }
+    },
+    {
+      "command": "pwd",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/ec2"
+      }
+    },
+    {
+      "command": "cd -",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/sqs/orders"
+      }
+    },
+    {
+      "command": "pwd",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/sqs/orders"
+      }
+    },
+    {
+      "command": "cd",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1"
+      }
+    },
+    {
+      "command": "pwd",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1"
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "exit": 2,
+  "stderr": "",
+  "rows": [
+    {
+      "command": "startup",
+      "ok": true,
+      "error": null,
+      "output": {
+        "home": "/us-east-1",
+        "account": "123456789012",
+        "profile": null,
+        "writable": false,
+        "session_id": "<session>"
+      }
+    },
+    {
+      "command": "frob",
+      "ok": false,
+      "error": "command not found (try help)",
+      "output": null
+    },
+    {
+      "command": "ls --bad",
+      "ok": false,
+      "error": "unknown option --bad",
+      "output": null
+    },
+    {
+      "command": "cat",
+      "ok": false,
+      "error": "usage: cat PATH [--since 15m] [--period 60] [--stat Average]",
+      "output": null
+    }
+  ]
+}

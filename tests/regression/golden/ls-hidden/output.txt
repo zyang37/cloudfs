@@ -1,0 +1,76 @@
+$ ls -la
+total 70
+5 items                  ec2/
+at least 1 item (index)  s3/
+2 items (index)          sqs/
+1 item (index)           sns/
+not counted              cloudwatch/
+empty (index)            acm/
+empty (index)            amplify/
+empty (index)            apigateway/
+empty (index)            apigatewayv2/
+empty (index)            appconfig/
+empty (index)            appstream/
+empty (index)            athena/
+empty (index)            autoscaling/
+not indexed              backup/
+empty (index)            batch/
+empty (index)            bedrock-agent/
+empty (index)            bedrock-agentcore-control/
+empty (index)            cloudformation/
+empty (index)            codebuild/
+empty (index)            codecommit/
+empty (index)            codedeploy/
+empty (index)            codepipeline/
+empty (index)            cognito-idp/
+empty (index)            customer-profiles/
+not indexed              datasync/
+empty (index)            dms/
+empty (index)            ds/
+empty (index)            dynamodb/
+not indexed              ecr/
+empty (index)            ecs/
+empty (index)            efs/
+empty (index)            eks/
+empty (index)            elasticache/
+empty (index)            elbv2/
+empty (index)            emr/
+empty (index)            events/
+empty (index)            firehose/
+not indexed              glue/
+empty (index)            imagebuilder/
+empty (index)            iot/
+empty (index)            iotsitewise/
+empty (index)            kinesis/
+empty (index)            kinesisanalyticsv2/
+not indexed              kms/
+1 item                   lambda/
+not indexed              lightsail/
+1 item                   logs/
+not indexed              mediaconvert/
+not indexed              medialive/
+empty (index)            mq/
+empty (index)            neptune/
+not indexed              neptune-graph/
+empty (index)            network-firewall/
+not indexed              omics/
+not indexed              rbin/
+empty (index)            rds/
+empty (index)            redshift/
+not indexed              redshift-serverless/
+empty (index)            s3control/
+not indexed              s3vectors/
+empty (index)            sagemaker/
+not indexed              scheduler/
+empty (index)            secretsmanager/
+not indexed              serverlessrepo/
+not indexed              servicediscovery/
+empty (index)            ssm/
+empty (index)            stepfunctions/
+empty (index)            transfer/
+empty (index)            wafv2/
+empty (index)            wellarchitected/
+((index): counted by the account's Resource Explorer index <age> ago; naming a directory lists it live)
+--- stderr
+Session: <session>
+--- exit 0

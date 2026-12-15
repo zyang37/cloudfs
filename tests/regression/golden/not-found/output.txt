@@ -1,0 +1,13 @@
+$ ls nope
+ls: /us-east-1/nope: No such file or directory
+$ cat sqs/orders/nope
+cat: /us-east-1/sqs/orders/nope: No such file or directory
+$ cat ec2/instances/i-404/metadata.json
+cat: /us-east-1/ec2/instances/i-404/metadata.json: No such file or directory
+$ ls 'sqs/zzz*'
+ls: /us-east-1/sqs/zzz*: No such file or directory
+$ cat s3/example-documents/nope
+cat: /us-east-1/s3/example-documents/nope: No such file or directory
+--- stderr
+Session: <session>
+--- exit 2

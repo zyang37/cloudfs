@@ -1,0 +1,33 @@
+$ ls -l sns
+total 1
+order-events/
+$ ls -l sns/order-events
+total 2
+attributes.json
+subscriptions/
+$ cat sns/order-events/attributes.json
+{
+  "TopicArn": "arn:aws:sns:us-east-1:123456789012:order-events",
+  "Attributes": {
+    "TopicArn": "arn:aws:sns:us-east-1:123456789012:order-events",
+    "Owner": "123456789012",
+    "SubscriptionsConfirmed": 1,
+    "SubscriptionsPending": 0
+  }
+}
+$ ls sns/order-events/subscriptions
+sqs-orders.json
+$ cat sns/order-events/subscriptions/sqs-orders.json
+{
+  "Protocol": "sqs",
+  "Endpoint": "arn:aws:sqs:us-east-1:123456789012:orders",
+  "SubscriptionArn": "arn:aws:sns:us-east-1:123456789012:order-events:11111111-2222-3333-4444-555555555555",
+  "TopicArn": "arn:aws:sns:us-east-1:123456789012:order-events",
+  "Queue": "/us-east-1/sqs/orders",
+  "Attributes": {
+    "RawMessageDelivery": false
+  }
+}
+--- stderr
+Session: <session>
+--- exit 0

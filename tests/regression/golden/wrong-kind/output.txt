@@ -1,0 +1,7 @@
+$ cd sqs/orders/metadata.json
+cd: /us-east-1/sqs/orders/metadata.json: Not a directory
+$ readlink sqs/orders
+readlink: not a link: /us-east-1/sqs/orders
+--- stderr
+Session: <session>
+--- exit 2

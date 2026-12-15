@@ -1,0 +1,5 @@
+$ ls secretsmanager/secrets
+ls: denied: /us-east-1/secretsmanager/secrets: ListResources: AccessDeniedException: not authorized to perform this action
+--- stderr
+Session: <session>
+--- exit 2
