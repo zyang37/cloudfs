@@ -24,3 +24,6 @@ action-state/
 
 # Agent worktrees
 .claude/worktrees/
+
+# MkDocs build output
+site/

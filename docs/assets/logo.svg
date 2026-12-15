@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 40" role="img" aria-label="CloudFS">
+  <mask id="slash">
+    <rect width="48" height="40" fill="#fff"/>
+    <path d="M20.5 32 27.5 14" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+  </mask>
+  <path mask="url(#slash)" fill="#ff7a45" d="M12 37a10 10 0 0 1-1.6-19.9A14 14 0 0 1 37 15.3 11 11 0 0 1 36 37Z"/>
+</svg>

@@ -1,0 +1,185 @@
+---
+title: Home
+hide:
+  - navigation
+  - toc
+---
+
+<div class="cfs-hero" markdown>
+
+<img class="cfs-logo" src="assets/logo.svg" alt="" width="92" height="77">
+
+# Your cloud, as a filesystem
+
+CloudFS makes managing complex cloud infrastructure as intuitive as managing files.
+Built for AI agents and programmers.
+{ .cfs-lead }
+
+[Get started](getting-started/quickstart.md){ .md-button .md-button--primary }
+[Paper](https://zyang37.github.io/files/cloudfs.pdf){ .md-button }
+[GitHub](https://github.com/zyang37/cloudfs-aws){ .md-button }
+
+<picture class="cfs-demo cfs-demo--light">
+  <source srcset="assets/demo-browse-light.png" media="(prefers-reduced-motion: reduce)">
+  <img src="assets/demo-browse-light.gif" loading="lazy" width="1648" height="680" alt="Browsing through your cloud infrastructure. Listing EC2 instances, SQS queues, S3 buckets and Lambda functions takes a different AWS CLI command for each: ec2 describe-instances, sqs list-queues, s3 ls and lambda list-functions. CloudFS lists the services in a region with ls, then uses ls, ll and cd for all of them.">
+</picture>
+<picture class="cfs-demo cfs-demo--dark">
+  <source srcset="assets/demo-browse-dark.png" media="(prefers-reduced-motion: reduce)">
+  <img src="assets/demo-browse-dark.gif" loading="lazy" width="1648" height="680" alt="Browsing through your cloud infrastructure. Listing EC2 instances, SQS queues, S3 buckets and Lambda functions takes a different AWS CLI command for each: ec2 describe-instances, sqs list-queues, s3 ls and lambda list-functions. CloudFS lists the services in a region with ls, then uses ls, ll and cd for all of them.">
+</picture>
+
+</div>
+
+## Welcome to CloudFS
+
+CloudFS is a shell for your cloud and currently supports AWS. Each region, service and resource is a directory.
+`ls` lists resources, and `cat` prints a resource's configuration, an S3
+object's metadata, or a CloudWatch metric.
+
+Where to start depends on what you want to do:
+
+- Browse an AWS account: [Quick start](getting-started/quickstart.md)
+- Try CloudFS without an AWS account: [AWS Emulator](getting-started/aws-emulator.md)
+- Use CloudFS from a script or an agent: [Scripting](usage/scripting.md) and [Socket sessions](usage/socket-sessions.md)
+- Create, update or delete resources: [Write mode](write-mode/index.md)
+- Contribute to CloudFS: [Developer guide](developer-guide/index.md)
+
+## Your account as a directory tree
+
+Regions, services and resources are directories. Configuration is a JSON file, and
+a relationship between two resources is a link. This is part of a sample account:
+
+<pre class="cfs-tree" tabindex="0">
+<b>/</b>
+<s>├── </s><b>global/</b>                                                      <i># services without a region</i>
+<s>│   └── </s><b>iam/roles/</b>
+<s>│       └── </s><b>process-orders-role/</b>
+<s>└── </s><b>us-east-1/</b>                                                   <i># region</i>
+<s>    ├── </s><b>ec2/</b>                                                     <i># service</i>
+<s>    │   └── </s><b>instances/</b>                                           <i># resource type</i>
+<s>    │       └── </s><b>i-0a1b2c3d/</b>                                      <i># resource</i>
+<s>    │           ├── </s>metadata.json                                <i># its configuration</i>
+<s>    │           └── </s><b class="cfs-link">vpc</b> -&gt; /us-east-1/ec2/vpcs/vpc-0a1b2c3d      <i># link to a related resource</i>
+<s>    ├── </s><b>s3/</b>
+<s>    │   └── </s><b>example-documents/</b>                                   <i># bucket</i>
+<s>    │       └── </s>readme.txt                                       <i># object (metadata only)</i>
+<s>    ├── </s><b>sqs/</b>
+<s>    │   └── </s><b>orders/</b>                                              <i># queue</i>
+<s>    │       ├── </s>metadata.json
+<s>    │       ├── </s><b class="cfs-link">dead-letter-queue</b> -&gt; /us-east-1/sqs/orders-dlq   <i># link to another queue</i>
+<s>    │       └── </s><b>metrics/</b>                                         <i># CloudWatch metrics</i>
+<s>    └── </s><b>lambda/functions/</b>
+<s>        └── </s><b>process-orders/</b>                                      <i># function</i>
+<s>            ├── </s>metadata.json
+<s>            └── </s><b class="cfs-link">role</b> -&gt; /global/iam/roles/process-orders-role    <i># link to its IAM role</i>
+</pre>
+
+Run `tree` in any directory to see your own. [Directory layout](usage/filesystem.md)
+lists the path of each service.
+
+## Features
+
+<div class="grid cards cfs-features" markdown>
+
+-   :material-file-tree:{ .lg .middle } **One directory tree**
+
+    ---
+
+    Resources have paths such as `/us-east-1/sqs/orders` and
+    `/global/iam/roles/<name>`. Every region has the same layout.
+
+    [:octicons-arrow-right-24: Directory layout](usage/filesystem.md)
+
+-   :material-console:{ .lg .middle } **Shell commands**
+
+    ---
+
+    `ls`, `cd`, `cat`, `tree`, `find` and `grep` work on any resource. Add
+    `--json` for JSON output.
+
+    [:octicons-arrow-right-24: Commands](usage/commands.md)
+
+-   :material-link-variant:{ .lg .middle } **Relationships**
+
+    ---
+
+    A Lambda function has a link to its role, and an SQS queue has a link to its
+    dead-letter queue. `rel` lists references in both directions.
+
+    [:octicons-arrow-right-24: `rel`](usage/commands.md)
+
+-   :material-list-status:{ .lg .middle } **Labeled listings**
+
+    ---
+
+    `ls` marks results that are partial, out of date or not checked.
+
+    [:octicons-arrow-right-24: Reading `ls`](usage/reading-ls.md)
+
+-   :material-lock-outline:{ .lg .middle } **Read-only by default**
+
+    ---
+
+    Only a session started with `--write` can change resources. CloudFS never
+    reads S3 object contents or SQS message bodies.
+
+    [:octicons-arrow-right-24: AWS credentials](getting-started/installation.md#aws-credentials)
+
+-   :material-file-edit-outline:{ .lg .middle } **Staged changes**
+
+    ---
+
+    Each change is a local YAML file until you run `push`. `undo` plans the
+    reverse of a change you pushed.
+
+    [:octicons-arrow-right-24: Write mode](write-mode/index.md)
+
+</div>
+
+## Example: what is in my S3 bucket?
+
+`aws s3 ls` prints nothing for this bucket, but it still holds an old object
+version and an unfinished multipart upload. The AWS CLI lists each with a
+different command. In CloudFS, `tree -a` shows both, under `.versions/` and
+`.uploads/`.
+
+<picture class="cfs-demo cfs-demo--light">
+  <source srcset="assets/demo-bucket-light.png" media="(prefers-reduced-motion: reduce)">
+  <img src="assets/demo-bucket-light.gif" loading="lazy" width="1648" height="680" alt="What is in my S3 bucket? With the AWS CLI, s3 ls prints nothing, and list-object-versions and list-multipart-uploads then show an old version and an unfinished upload. In CloudFS, tree -a shows both.">
+</picture>
+<picture class="cfs-demo cfs-demo--dark">
+  <source srcset="assets/demo-bucket-dark.png" media="(prefers-reduced-motion: reduce)">
+  <img src="assets/demo-bucket-dark.gif" loading="lazy" width="1648" height="680" alt="What is in my S3 bucket? With the AWS CLI, s3 ls prints nothing, and list-object-versions and list-multipart-uploads then show an old version and an unfinished upload. In CloudFS, tree -a shows both.">
+</picture>
+
+## Ways to run it
+
+=== "Interactive shell"
+
+    ```sh
+    uv run cloudfs shell --region us-east-1
+    ```
+
+=== "Scripts"
+
+    `exec` runs the commands you pass and prints JSON. See [Scripting](usage/scripting.md).
+
+    ```sh
+    uv run cloudfs exec --region us-east-1 "cd ec2/volumes" "ls -l"
+    ```
+
+=== "Socket session"
+
+    `serve` keeps one session open for several processes. See
+    [Socket sessions](usage/socket-sessions.md).
+
+    ```sh
+    uv run cloudfs serve --socket PATH
+    ```
+
+All three are read-only unless you add `--write`.
+
+## Paper
+
+[CloudFS: An Agent-Native Interface for Cloud Infrastructure Management](https://zyang37.github.io/files/cloudfs.pdf).
+Zhenning Yang, Minghao Li, Kaden Gruizenga, Yiming Qiu, Hui Guan, Ang Chen.

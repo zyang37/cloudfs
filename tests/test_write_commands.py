@@ -496,9 +496,9 @@ def test_the_session_has_exactly_the_eight_write_commands_and_help_lists_them(tm
         assert f"  {c.usage}" in text, c.name
 
 
-def test_the_readme_has_a_row_for_every_write_command(tmp_path):
-    readme = Path(__file__).resolve().parent.parent / "README.md"
-    table = [line for line in readme.read_text().splitlines() if line.startswith("| `")]
+def test_the_write_mode_page_has_a_row_for_every_write_command(tmp_path):
+    page = Path(__file__).resolve().parent.parent / "docs" / "write-mode" / "index.md"
+    table = [line for line in page.read_text().splitlines() if line.startswith("| `")]
     documented = {re.match(r"\| `([^\s`]+)", line).group(1) for line in table}
     sh, _, _ = make_write_shell(tmp_path)
     assert {c.name for c in sh.write.commands} <= documented

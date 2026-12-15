@@ -1,0 +1,152 @@
+/* The site's colors, and the home page (docs/index.md). */
+
+[data-md-color-scheme="default"] {
+  --cfs-hero: #f1f4f9;
+  --cfs-line: #cfd6e0;
+  --cfs-text: #3a4454;
+  --cfs-strong: #0d1017;
+  --cfs-accent: #c8430f;
+}
+
+[data-md-color-scheme="slate"] {
+  --cfs-hero: #0d1017;
+  --cfs-line: #343f50;
+  --cfs-text: #c9d1dc;
+  --cfs-strong: #fff;
+  --cfs-accent: #ff7a45;
+}
+
+[data-md-color-scheme][data-md-color-primary] {
+  --md-typeset-a-color: var(--cfs-accent);
+}
+
+/* The hero is as wide as the window; clip what a scrollbar makes it overhang. */
+.md-main:has(.cfs-hero) {
+  overflow-x: clip;
+}
+
+.md-main:has(.cfs-hero) .md-main__inner,
+.md-content__inner:has(.cfs-hero) {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.md-content__inner:has(.cfs-hero)::before,
+.md-content__inner:has(.cfs-hero) > .md-content__button {
+  display: none;
+}
+
+.cfs-hero {
+  margin: 0 calc(50% - 50vw) 2rem;
+  padding: 1.6rem 1rem 0.8rem;
+  border-radius: 0 0 1.2rem 1.2rem;
+  background: var(--cfs-hero);
+  color: var(--cfs-text);
+  text-align: center;
+}
+
+.cfs-hero .cfs-logo {
+  display: block;
+  width: 4.6rem;
+  margin: 0 auto 1rem;
+}
+
+.md-typeset .cfs-hero h1 {
+  margin: 0 0 0.8rem;
+  color: var(--cfs-strong);
+  font-size: clamp(1.7rem, 5vw, 2.7rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.cfs-hero .headerlink {
+  display: none;
+}
+
+.md-typeset .cfs-hero .cfs-lead {
+  max-width: 32rem;
+  margin: 0 auto 1.4rem;
+  font-size: 0.95rem;
+  text-wrap: balance;
+}
+
+.md-typeset .cfs-hero .md-button {
+  margin: 0 0.2rem 0.5rem;
+  border-color: var(--cfs-line);
+  border-radius: 0.4rem;
+  color: var(--cfs-strong);
+}
+
+.md-typeset .cfs-hero .md-button--primary {
+  border-color: var(--cfs-accent);
+  background: var(--cfs-accent);
+  color: var(--cfs-hero);
+}
+
+.md-typeset .cfs-hero .md-button:is(:hover, :focus-visible) {
+  border-color: var(--cfs-strong);
+  background: var(--cfs-strong);
+  color: var(--cfs-hero);
+}
+
+/* Each demo comes in both color schemes; show the one that matches. */
+.cfs-demo {
+  display: block;
+  max-width: 36rem;
+  margin: 1.4rem auto;
+}
+
+[data-md-color-scheme="default"] .cfs-demo--dark,
+[data-md-color-scheme="slate"] .cfs-demo--light {
+  display: none;
+}
+
+.md-typeset .cfs-demo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--cfs-line);
+  border-radius: 0.4rem;
+}
+
+.md-typeset .grid.cards > ul > li {
+  border-radius: 0.4rem;
+}
+
+.md-typeset .cfs-features .twemoji {
+  color: var(--cfs-accent);
+}
+
+/* The annotated tree: <b> a directory or link, <s> the branches, <i> a note. */
+.md-typeset .cfs-tree {
+  max-width: 46rem;
+  margin: 1.2rem auto;
+  padding: 0.9rem 1.1rem;
+  overflow-x: auto;
+  border: 1px solid var(--cfs-line);
+  border-radius: 0.4rem;
+  background: var(--cfs-hero);
+  color: var(--cfs-text);
+  font-size: 0.66rem;
+  line-height: 1.45;
+}
+
+.cfs-tree b {
+  color: var(--cfs-strong);
+}
+
+.cfs-tree .cfs-link {
+  color: var(--cfs-accent);
+}
+
+.cfs-tree s {
+  opacity: 0.55;
+  text-decoration: none;
+}
+
+.cfs-tree i {
+  opacity: 0.8;
+  font-style: normal;
+}
