@@ -22,3 +22,25 @@ and the corresponding user documentation together.
 - Use a dedicated disposable account for live write tests and verify cleanup.
 - Preserve Unix command behavior and separate text, JSON, and diagnostic output.
 - Add resource types to the service registry and commands to the command registry.
+
+## Testing
+
+- Keep the default suite offline. Use `tests/fakes.py` and `tests/fixtures/` instead of real AWS clients.
+- Run the focused tests listed in the development guide while working, then the full suite before finishing.
+- Report skipped tests. The emulator undo test is skipped when `aws-emulator` is not installed.
+
+## Commit messages
+
+Write each commit message as a single line, with no body or trailers. Start it
+with a type prefix: `feat:`, `bugfix:`, `perf:`, `refactor:`, `docs:`, `test:`,
+or `chore:`. For example, `docs: clarify path resolution and link handling`.
+
+- Use the imperative mood, lowercase after the prefix, and no trailing period.
+- Name the specific change in about 72 characters. Put the reasoning in the pull request.
+- Make one logical change per commit, including its tests and documentation.
+
+## Pull requests
+
+- Branch from `main` and fill in `.github/pull_request_template.md`.
+- List the commands you ran and their results under Testing.
+- Commit, push, or open a pull request only when the user asks.
