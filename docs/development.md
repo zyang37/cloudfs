@@ -19,37 +19,53 @@ binary is unavailable.
 
 ### Regression tests
 
-`tests/regression/` runs real commands on a made-up account and compares the text,
-JSON and exit status with the output saved in `tests/regression/golden/`, one folder per case. It is part of
-the offline suite. To run it alone, use `uv run pytest -q tests/regression`.
+`tests/regression/` runs real commands on a made-up account and compares the text, JSON
+and exit status with saved output. Each folder in `tests/regression/golden/` is one case.
+These tests are part of the offline suite. To run them alone, use
+`uv run pytest -q tests/regression`.
 
-- **A test fails:** the failure shows what changed. Fix the code, or if you meant the change, run `uv run pytest -q tests/regression --update-golden` and review the diff in `golden/` before committing it.
-- **A bug is fixed:** add a folder to `golden/` with a `commands.txt` that shows the fixed behavior, one command per line, then save its output with `--update-golden`.
-- **A case needs new AWS data:** add it to `account.py`. These tests never use AWS: a network connection, or a request `account.py` has no answer for, fails the case.
+When a test fails, it shows which lines changed. Fix the code, or if you meant to change
+the output, save the new version and review the diff in `golden/`:
 
-Write mode, `history` and background prefetch are not covered here. They have their own tests.
+```sh
+uv run pytest -q tests/regression --update-golden
+```
+
+When you fix a bug, add a case for it. Create a folder in `golden/` with a `commands.txt`
+that shows the fixed behavior, one command per line, then save its output with the command
+above. If it needs AWS data the account does not have, add that to
+`tests/regression/account.py`. A case fails if it opens a network connection or sends a
+request the account cannot answer.
+
+Write mode, `history` and background prefetch have their own tests.
 
 ### Performance tests
 
-`tests/perf/` measures CloudFS on a made-up account, without AWS. It takes a few minutes, so it
-runs only when asked:
+`tests/perf/` also uses a made-up account and never AWS. The tests take about two minutes,
+so the normal suite skips them. Run them when you change how CloudFS reads, caches or
+prefetches:
 
 ```sh
 uv run pytest -q tests/perf --perf
 ```
 
-| File | Measures | Fails when |
-|---|---|---|
-| `test_requests.py` | AWS requests per command, in a small and a large account | a command sends more than its baseline: any increase up to 19 requests, over 5% above that |
-| `test_waiting.py` | time spent waiting on AWS, when every request takes 50 ms | it is over 25% above the baseline, plus half a request |
-| `test_hit_rate.py` | how often prefetch has the answer ready, and the requests it spends | the hit rate drops more than 2 points, or background requests rise more than 10% |
-| `test_own_cost.py` | CloudFS's own time, start, memory and cache size | time grows much faster than the directory, or a long session keeps growing |
+They fail when:
 
-The numbers are printed at the end of each run. Seconds and megabytes depend on the machine, so
-they are only printed. The rest is compared with `tests/perf/baseline.json`.
+- a command sends more AWS requests than before (`test_requests.py`)
+- a command waits longer on AWS, for example because requests no longer run in parallel (`test_waiting.py`)
+- prefetch has fewer answers ready, or sends more background requests (`test_hit_rate.py`)
+- a command slows down much faster than its directory grows, or a long session keeps using more memory (`test_own_cost.py`)
 
-After an intended change, or an improvement worth keeping, run with `--perf --update-baseline` and
-review the diff. The limits are in `tests/perf/conftest.py`.
+A failure names the operation and the metric, with the threshold and the measured value.
+The limits are in `tests/perf/conftest.py`. Startup time is only printed, because it
+depends on your machine.
+
+"Before" means the numbers saved in `tests/perf/baseline.json`. If you meant to change
+them, or made something faster, save the new numbers and review the diff:
+
+```sh
+uv run pytest -q tests/perf --perf --update-baseline
+```
 
 ## Linting
 
