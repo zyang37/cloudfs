@@ -41,31 +41,16 @@ Write mode, `history` and background prefetch have their own tests.
 
 ### Performance tests
 
-`tests/perf/` also uses a made-up account and never AWS. The tests take about two minutes,
-so the normal suite skips them. Run them when you change how CloudFS reads, caches or
-prefetches:
+Run `uv run pytest -q tests/perf --perf`. These tests use a made-up account, never AWS.
 
-```sh
-uv run pytest -q tests/perf --perf
-```
+| Test | What it checks |
+|---|---|
+| `test_requests.py` | How many AWS requests each command sends |
+| `test_waiting.py` | How long commands wait on AWS, and whether requests run in parallel |
+| `test_hit_rate.py` | How often prefetch has the answer ready, and how many requests it uses |
+| `test_own_cost.py` | CloudFS's own speed on large directories, startup time, and memory in long sessions |
 
-They fail when:
-
-- a command sends more AWS requests than before (`test_requests.py`)
-- a command waits longer on AWS, for example because requests no longer run in parallel (`test_waiting.py`)
-- prefetch has fewer answers ready, or sends more background requests (`test_hit_rate.py`)
-- a command slows down much faster than its directory grows, or a long session keeps using more memory (`test_own_cost.py`)
-
-A failure names the operation and the metric, with the threshold and the measured value.
-The limits are in `tests/perf/conftest.py`. Startup time is only printed, because it
-depends on your machine.
-
-"Before" means the numbers saved in `tests/perf/baseline.json`. If you meant to change
-them, or made something faster, save the new numbers and review the diff:
-
-```sh
-uv run pytest -q tests/perf --perf --update-baseline
-```
+After an intended change, add `--update-baseline` to save the new numbers, and review the diff.
 
 ## Linting
 
