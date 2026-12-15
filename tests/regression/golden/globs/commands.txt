@@ -1,0 +1,3 @@
+ls sqs/ord*
+ls -l '/*/sqs'
+ls -d 'sqs/*-dlq'

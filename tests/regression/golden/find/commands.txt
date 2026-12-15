@@ -1,0 +1,4 @@
+find sqs
+find sqs -name 'orders*' -type d
+find s3 -name '*.csv'
+find sqs -maxdepth 1

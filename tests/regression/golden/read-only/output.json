@@ -1,0 +1,48 @@
+{
+  "exit": 2,
+  "stderr": "",
+  "rows": [
+    {
+      "command": "startup",
+      "ok": true,
+      "error": null,
+      "output": {
+        "home": "/us-east-1",
+        "account": "123456789012",
+        "profile": null,
+        "writable": false,
+        "session_id": "<session>"
+      }
+    },
+    {
+      "command": "new sqs/new-queue",
+      "ok": false,
+      "error": "this session is read-only (start cloudfs with --write)",
+      "output": null
+    },
+    {
+      "command": "update sqs/orders",
+      "ok": false,
+      "error": "this session is read-only (start cloudfs with --write)",
+      "output": null
+    },
+    {
+      "command": "cp sqs/orders sqs/copy",
+      "ok": false,
+      "error": "this session is read-only (start cloudfs with --write)",
+      "output": null
+    },
+    {
+      "command": "rm sqs/orders",
+      "ok": false,
+      "error": "this session is read-only (start cloudfs with --write)",
+      "output": null
+    },
+    {
+      "command": "push",
+      "ok": false,
+      "error": "this session is read-only (start cloudfs with --write)",
+      "output": null
+    }
+  ]
+}

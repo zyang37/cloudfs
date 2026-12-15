@@ -1,0 +1,63 @@
+{
+  "exit": 0,
+  "stderr": "",
+  "rows": [
+    {
+      "command": "startup",
+      "ok": true,
+      "error": null,
+      "output": {
+        "home": "/us-east-1",
+        "account": "123456789012",
+        "profile": null,
+        "writable": false,
+        "session_id": "<session>"
+      }
+    },
+    {
+      "command": "ls -l logs/log-groups",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/logs/log-groups",
+        "canonical": "/us-east-1/logs/log-groups",
+        "kind": "dir",
+        "status": "ok",
+        "scanned": true,
+        "static": false,
+        "complete": true,
+        "count": 1,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": "<time>",
+        "pages": 1,
+        "more": false,
+        "error": null,
+        "notes": [],
+        "entries": [
+          {
+            "name": "%2Faws%2Flambda%2Fprocess-orders",
+            "kind": "resource",
+            "resource_type": "AWS::Logs::LogGroup",
+            "identifier": "/aws/lambda/process-orders",
+            "status": "resource",
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "command": "cat lambda/functions/process-orders/log-group/metadata.json",
+      "ok": true,
+      "error": null,
+      "output": {
+        "FieldIndexPolicies": [],
+        "RetentionInDays": 30,
+        "LogGroupClass": "STANDARD",
+        "LogGroupName": "/aws/lambda/process-orders",
+        "Arn": "arn:aws:logs:us-east-1:123456789012:log-group:/aws/lambda/process-orders:*",
+        "DataProtectionPolicy": {}
+      }
+    }
+  ]
+}

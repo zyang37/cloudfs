@@ -1,0 +1,158 @@
+{
+  "exit": 0,
+  "stderr": "",
+  "rows": [
+    {
+      "command": "startup",
+      "ok": true,
+      "error": null,
+      "output": {
+        "home": "/us-east-1",
+        "account": "123456789012",
+        "profile": null,
+        "writable": false,
+        "session_id": "<session>"
+      }
+    },
+    {
+      "command": "ls -l sns",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/sns",
+        "canonical": "/us-east-1/sns",
+        "kind": "dir",
+        "status": "ok",
+        "scanned": true,
+        "static": false,
+        "complete": true,
+        "count": 1,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": "<time>",
+        "pages": 1,
+        "more": false,
+        "error": null,
+        "notes": [],
+        "entries": [
+          {
+            "name": "order-events",
+            "kind": "resource",
+            "resource_type": "AWS::SNS::Topic",
+            "identifier": "arn:aws:sns:us-east-1:123456789012:order-events",
+            "arn": "arn:aws:sns:us-east-1:123456789012:order-events",
+            "status": "resource",
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "command": "ls -l sns/order-events",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/sns/order-events",
+        "canonical": "/us-east-1/sns/order-events",
+        "kind": "resource",
+        "status": "ok",
+        "scanned": true,
+        "static": false,
+        "complete": true,
+        "count": 2,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": "<time>",
+        "pages": 1,
+        "more": false,
+        "error": null,
+        "notes": [],
+        "entries": [
+          {
+            "name": "attributes.json",
+            "kind": "file",
+            "summary": {
+              "source": "resource"
+            },
+            "status": "file; cached",
+            "hidden": false
+          },
+          {
+            "name": "subscriptions",
+            "kind": "dir",
+            "status": "not scanned",
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "command": "cat sns/order-events/attributes.json",
+      "ok": true,
+      "error": null,
+      "output": {
+        "TopicArn": "arn:aws:sns:us-east-1:123456789012:order-events",
+        "Attributes": {
+          "TopicArn": "arn:aws:sns:us-east-1:123456789012:order-events",
+          "Owner": "123456789012",
+          "SubscriptionsConfirmed": 1,
+          "SubscriptionsPending": 0
+        }
+      }
+    },
+    {
+      "command": "ls sns/order-events/subscriptions",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/sns/order-events/subscriptions",
+        "canonical": "/us-east-1/sns/order-events/subscriptions",
+        "kind": "dir",
+        "status": "ok",
+        "scanned": true,
+        "static": false,
+        "complete": true,
+        "count": 1,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": "<time>",
+        "pages": 1,
+        "more": false,
+        "error": null,
+        "notes": [],
+        "entries": [
+          {
+            "name": "sqs-orders.json",
+            "kind": "file",
+            "identifier": "arn:aws:sns:us-east-1:123456789012:order-events:11111111-2222-3333-4444-555555555555",
+            "summary": {
+              "Protocol": "sqs",
+              "Endpoint": "arn:aws:sqs:us-east-1:123456789012:orders",
+              "SubscriptionArn": "arn:aws:sns:us-east-1:123456789012:order-events:11111111-2222-3333-4444-555555555555",
+              "TopicArn": "arn:aws:sns:us-east-1:123456789012:order-events",
+              "Owner": "123456789012"
+            },
+            "note": "confirmed",
+            "status": "confirmed",
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "command": "cat sns/order-events/subscriptions/sqs-orders.json",
+      "ok": true,
+      "error": null,
+      "output": {
+        "Protocol": "sqs",
+        "Endpoint": "arn:aws:sqs:us-east-1:123456789012:orders",
+        "SubscriptionArn": "arn:aws:sns:us-east-1:123456789012:order-events:11111111-2222-3333-4444-555555555555",
+        "TopicArn": "arn:aws:sns:us-east-1:123456789012:order-events",
+        "Queue": "/us-east-1/sqs/orders",
+        "Attributes": {
+          "RawMessageDelivery": false
+        }
+      }
+    }
+  ]
+}

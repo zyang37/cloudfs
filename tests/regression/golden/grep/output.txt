@@ -1,0 +1,12 @@
+$ grep -rn VisibilityTimeout sqs
+sqs/orders/metadata.json:5:  "VisibilityTimeout": 30,
+sqs/orders/attributes.json:4:  "VisibilityTimeout": "30",
+sqs/orders-dlq/metadata.json:2:  "VisibilityTimeout": 30,
+sqs/orders-dlq/attributes.json:4:  "VisibilityTimeout": "30",
+$ grep -c orders sqs/orders/metadata.json
+4
+$ grep -rl us-east-1a ec2/volumes
+ec2/volumes/vol-0a1b2c3d/metadata.json
+--- stderr
+Session: <session>
+--- exit 0

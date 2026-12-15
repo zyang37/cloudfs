@@ -1,0 +1,36 @@
+$ ls s3
+example-documents/
+$ ls -l s3/example-documents
+total 2
+120 B  2026-01-15 09:30  readme.txt
+                         reports/
+(5 hidden; ls -a)
+$ ls -R s3/example-documents
+/us-east-1/s3/example-documents:
+readme.txt
+reports/
+
+/us-east-1/s3/example-documents/reports:
+2026/
+daily.csv
+
+/us-east-1/s3/example-documents/reports/2026:
+january.csv
+$ cat s3/example-documents/reports/daily.csv
+{
+  "URI": "s3://example-documents/reports/daily.csv",
+  "Bucket": "example-documents",
+  "Key": "reports/daily.csv",
+  "Size": 2048,
+  "LastModified": "2026-01-15T09:30:00Z",
+  "ETag": "\"0123456789abcdef\"",
+  "StorageClass": "STANDARD",
+  "ContentType": "text/csv",
+  "Metadata": {
+    "source": "example"
+  },
+  "Body": "not shown: cfs reads metadata only"
+}
+--- stderr
+Session: <session>
+--- exit 0

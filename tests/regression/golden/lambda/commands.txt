@@ -1,0 +1,3 @@
+ls -l lambda/functions
+ls -l lambda/functions/process-orders
+cat lambda/functions/process-orders

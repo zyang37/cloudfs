@@ -1,0 +1,5 @@
+ls nope
+cat sqs/orders/nope
+cat ec2/instances/i-404/metadata.json
+ls 'sqs/zzz*'
+cat s3/example-documents/nope

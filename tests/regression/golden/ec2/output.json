@@ -1,0 +1,517 @@
+{
+  "exit": 0,
+  "stderr": "",
+  "rows": [
+    {
+      "command": "startup",
+      "ok": true,
+      "error": null,
+      "output": {
+        "home": "/us-east-1",
+        "account": "123456789012",
+        "profile": null,
+        "writable": false,
+        "session_id": "<session>"
+      }
+    },
+    {
+      "command": "ls -l ec2",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/ec2",
+        "canonical": "/us-east-1/ec2",
+        "kind": "dir",
+        "status": "ok",
+        "scanned": true,
+        "static": true,
+        "complete": true,
+        "count": 25,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": null,
+        "pages": 0,
+        "more": false,
+        "error": null,
+        "notes": [
+          "20 hidden (route-tables/, internet-gateways/, nat-gateways/, network-acls/, network-interfaces/, vpc-endpoints/, peering-connections/, vpc-endpoint-services/, elastic-ips/, flow-logs/, transit-gateways/, transit-gateway-attachments/, transit-gateway-route-tables/, key-pairs/, launch-templates/, dhcp-options/, snapshots/, ipams/, ipam-pools/, ipam-external-resource-verification-tokens/); ls -a"
+        ],
+        "entries": [
+          {
+            "name": "instances",
+            "kind": "dir",
+            "status": "1 entry (index)",
+            "hidden": false
+          },
+          {
+            "name": "volumes",
+            "kind": "dir",
+            "status": "2 entries (index)",
+            "hidden": false
+          },
+          {
+            "name": "security-groups",
+            "kind": "dir",
+            "status": "1 entry (index)",
+            "hidden": false
+          },
+          {
+            "name": "vpcs",
+            "kind": "dir",
+            "status": "1 entry (index)",
+            "hidden": false
+          },
+          {
+            "name": "subnets",
+            "kind": "dir",
+            "status": "1 entry (index)",
+            "hidden": false
+          },
+          {
+            "name": "route-tables",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "internet-gateways",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "nat-gateways",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "network-acls",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "network-interfaces",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "vpc-endpoints",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "peering-connections",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "vpc-endpoint-services",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty",
+            "hidden": true,
+            "status": "empty"
+          },
+          {
+            "name": "elastic-ips",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "flow-logs",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "transit-gateways",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "transit-gateway-attachments",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "transit-gateway-route-tables",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "key-pairs",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "launch-templates",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "dhcp-options",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "snapshots",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "ipams",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "ipam-pools",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty (index)",
+            "hidden": true,
+            "status": "empty (index)"
+          },
+          {
+            "name": "ipam-external-resource-verification-tokens",
+            "kind": "dir",
+            "count": 0,
+            "note": "empty",
+            "hidden": true,
+            "status": "empty"
+          }
+        ]
+      }
+    },
+    {
+      "command": "ls -l ec2/instances",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/ec2/instances",
+        "canonical": "/us-east-1/ec2/instances",
+        "kind": "dir",
+        "status": "ok",
+        "scanned": true,
+        "static": false,
+        "complete": true,
+        "count": 1,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": "<time>",
+        "pages": 1,
+        "more": false,
+        "error": null,
+        "notes": [],
+        "entries": [
+          {
+            "name": "i-0a1b2c3d",
+            "kind": "resource",
+            "resource_type": "AWS::EC2::Instance",
+            "identifier": "i-0a1b2c3d",
+            "arn": "arn:aws:ec2:us-east-1:123456789012:instance/i-0a1b2c3d",
+            "summary": {
+              "State": "running",
+              "InstanceType": "t3.small",
+              "Tags": {
+                "Name": "web-1"
+              }
+            },
+            "note": "running; t3.small; web-1",
+            "status": "running; t3.small; web-1",
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "command": "ls -l ec2/instances/i-0a1b2c3d",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/ec2/instances/i-0a1b2c3d",
+        "canonical": "/us-east-1/ec2/instances/i-0a1b2c3d",
+        "kind": "resource",
+        "status": "ok",
+        "scanned": true,
+        "static": false,
+        "complete": true,
+        "count": 6,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": "<time>",
+        "pages": 1,
+        "more": false,
+        "error": null,
+        "notes": [],
+        "entries": [
+          {
+            "name": "metadata.json",
+            "kind": "file",
+            "summary": {
+              "source": "resource"
+            },
+            "status": "file; cached",
+            "hidden": false
+          },
+          {
+            "name": "volumes",
+            "kind": "dir",
+            "count": 1,
+            "count_unit": "link",
+            "status": "1 link",
+            "hidden": false
+          },
+          {
+            "name": "security-groups",
+            "kind": "dir",
+            "count": 1,
+            "count_unit": "link",
+            "status": "1 link",
+            "hidden": false
+          },
+          {
+            "name": "network-interfaces",
+            "kind": "dir",
+            "count": 0,
+            "count_unit": "links",
+            "status": "empty",
+            "hidden": false
+          },
+          {
+            "name": "subnet",
+            "kind": "link",
+            "target": "/us-east-1/ec2/subnets/subnet-0a1b2c3d",
+            "status": "link; target not scanned",
+            "hidden": false
+          },
+          {
+            "name": "vpc",
+            "kind": "link",
+            "target": "/us-east-1/ec2/vpcs/vpc-0a1b2c3d",
+            "status": "link; target not scanned",
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "command": "cat ec2/instances/i-0a1b2c3d",
+      "ok": true,
+      "error": null,
+      "output": {
+        "InstanceId": "i-0a1b2c3d",
+        "InstanceType": "t3.small",
+        "State": {
+          "Code": "16",
+          "Name": "running"
+        },
+        "AvailabilityZone": "us-east-1a",
+        "SubnetId": "subnet-0a1b2c3d",
+        "VpcId": "vpc-0a1b2c3d",
+        "SecurityGroupIds": [
+          "sg-0a1b2c3d"
+        ],
+        "Volumes": [
+          {
+            "VolumeId": "vol-0a1b2c3d",
+            "Device": "/dev/xvda"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "web-1"
+          }
+        ]
+      }
+    },
+    {
+      "command": "ls -l ec2/volumes",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/ec2/volumes",
+        "canonical": "/us-east-1/ec2/volumes",
+        "kind": "dir",
+        "status": "ok",
+        "scanned": true,
+        "static": false,
+        "complete": true,
+        "count": 2,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": "<time>",
+        "pages": 1,
+        "more": false,
+        "error": null,
+        "notes": [],
+        "entries": [
+          {
+            "name": "vol-0a1b2c3d",
+            "kind": "resource",
+            "resource_type": "AWS::EC2::Volume",
+            "identifier": "vol-0a1b2c3d",
+            "arn": "arn:aws:ec2:us-east-1:123456789012:volume/vol-0a1b2c3d",
+            "summary": {
+              "Size": 8,
+              "VolumeType": "gp3",
+              "State": "in-use",
+              "AvailabilityZone": "us-east-1a",
+              "Attachments": [
+                "i-0a1b2c3d"
+              ]
+            },
+            "note": "8 GiB gp3; in-use; us-east-1a",
+            "status": "8 GiB gp3; in-use; us-east-1a",
+            "hidden": false
+          },
+          {
+            "name": "vol-0spare01",
+            "kind": "resource",
+            "resource_type": "AWS::EC2::Volume",
+            "identifier": "vol-0spare01",
+            "arn": "arn:aws:ec2:us-east-1:123456789012:volume/vol-0spare01",
+            "summary": {
+              "Size": 100,
+              "VolumeType": "gp2",
+              "State": "available",
+              "AvailabilityZone": "us-east-1b",
+              "Attachments": []
+            },
+            "note": "100 GiB gp2; available; us-east-1b",
+            "status": "100 GiB gp2; available; us-east-1b",
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "command": "cat ec2/volumes/vol-0spare01",
+      "ok": true,
+      "error": null,
+      "output": {
+        "VolumeId": "vol-0spare01",
+        "VolumeType": "gp2",
+        "Size": 100,
+        "AutoEnableIO": false,
+        "AvailabilityZone": "us-east-1b",
+        "Tags": []
+      }
+    },
+    {
+      "command": "ls -l ec2/security-groups",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/ec2/security-groups",
+        "canonical": "/us-east-1/ec2/security-groups",
+        "kind": "dir",
+        "status": "ok",
+        "scanned": true,
+        "static": false,
+        "complete": true,
+        "count": 1,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": "<time>",
+        "pages": 1,
+        "more": false,
+        "error": null,
+        "notes": [],
+        "entries": [
+          {
+            "name": "sg-0a1b2c3d",
+            "kind": "resource",
+            "resource_type": "AWS::EC2::SecurityGroup",
+            "identifier": "sg-0a1b2c3d",
+            "arn": "arn:aws:ec2:us-east-1:123456789012:security-group/sg-0a1b2c3d",
+            "summary": {
+              "GroupName": "web",
+              "VpcId": "vpc-0a1b2c3d",
+              "IngressRules": 1,
+              "EgressRules": 1,
+              "Interfaces": 0
+            },
+            "note": "web; vpc-0a1b2c3d; 1 in / 1 out rules; used by no interface",
+            "status": "web; vpc-0a1b2c3d; 1 in / 1 out rules; used by no interface",
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "command": "cat ec2/security-groups/sg-0a1b2c3d/rules.json",
+      "ok": true,
+      "error": null,
+      "output": {
+        "GroupId": "sg-0a1b2c3d",
+        "GroupName": "web",
+        "VpcId": "vpc-0a1b2c3d",
+        "Ingress": [
+          {
+            "CidrIp": "10.0.0.0/8",
+            "FromPort": 443,
+            "ToPort": 443,
+            "IpProtocol": "tcp"
+          }
+        ],
+        "Egress": [
+          {
+            "CidrIp": "0.0.0.0/0",
+            "FromPort": -1,
+            "ToPort": -1,
+            "IpProtocol": "-1"
+          }
+        ]
+      }
+    }
+  ]
+}

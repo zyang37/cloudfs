@@ -1,0 +1,39 @@
+$ ls -l lambda/functions
+total 1
+process-orders/
+$ ls -l lambda/functions/process-orders
+total 5
+       metadata.json
+       role -> /global/iam/roles/process-orders-role
+       log-group -> /us-east-1/logs/log-groups/%2Faws%2Flambda%2Fprocess-orders
+empty  security-groups/
+empty  subnets/
+$ cat lambda/functions/process-orders
+{
+  "MemorySize": 256,
+  "Timeout": 30,
+  "RuntimeManagementConfig": {
+    "UpdateRuntimeOn": "Auto"
+  },
+  "Handler": "app.handler",
+  "Code": {},
+  "Role": "arn:aws:iam::123456789012:role/process-orders-role",
+  "FunctionName": "process-orders",
+  "FileSystemConfigs": [],
+  "Runtime": "python3.13",
+  "LoggingConfig": {
+    "LogFormat": "Text",
+    "LogGroup": "/aws/lambda/process-orders"
+  },
+  "RecursiveLoop": "Terminate",
+  "Arn": "arn:aws:lambda:us-east-1:123456789012:function:process-orders",
+  "Tags": [
+    {
+      "Value": "orders",
+      "Key": "team"
+    }
+  ]
+}
+--- stderr
+Session: <session>
+--- exit 0

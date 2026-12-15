@@ -1,0 +1,5 @@
+whoami
+ls /
+ls
+ls /us-west-2
+ls /global/iam

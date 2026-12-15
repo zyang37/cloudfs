@@ -1,0 +1,62 @@
+$ ls -l cloudwatch
+total 2
+1 item  alarms/
+1 item  metrics/
+(2 hidden: 2 empty; ls -a)
+$ ls -l cloudwatch/alarms
+total 1
+ALARM since 2026-01-15  orders-backlog/
+(metric alarms only; composite alarms are not listed)
+$ ls -l cloudwatch/alarms/orders-backlog
+total 4
+        metadata.json
+        state.json
+        watches -> /us-east-1/sqs/orders
+1 item  actions/
+$ cat cloudwatch/alarms/orders-backlog/state.json
+{
+  "AlarmName": "orders-backlog",
+  "AlarmArn": "arn:aws:cloudwatch:us-east-1:123456789012:alarm:orders-backlog",
+  "StateValue": "ALARM",
+  "StateReason": "Threshold Crossed: 1 datapoint (120.0) was greater than the threshold (100.0).",
+  "StateUpdatedTimestamp": "2026-01-15T09:30:00Z"
+}
+$ cat sqs/orders/metrics/ApproximateNumberOfMessagesVisible.json --start 2026-01-15T09:00:00Z --end 2026-01-15T10:00:00Z
+{
+  "Namespace": "AWS/SQS",
+  "MetricName": "ApproximateNumberOfMessagesVisible",
+  "Dimensions": [
+    {
+      "Name": "QueueName",
+      "Value": "orders"
+    }
+  ],
+  "Region": "us-east-1",
+  "Window": {
+    "Start": "2026-01-15T09:00:00Z",
+    "End": "2026-01-15T10:00:00Z"
+  },
+  "Statistic": "Average",
+  "Period": 60,
+  "Unit": "Count",
+  "StatusCode": "Complete",
+  "Complete": true,
+  "Messages": [],
+  "DatapointCount": 2,
+  "Datapoints": [
+    {
+      "Timestamp": "2026-01-15T09:30:00Z",
+      "Value": 80.0
+    },
+    {
+      "Timestamp": "2026-01-15T09:31:00Z",
+      "Value": 120.0
+    }
+  ],
+  "Note": "Periods without data are omitted, not zero. An empty window does not show that the metric never existed.",
+  "Estimate": true,
+  "EstimateNote": "SQS reports this count as an approximation"
+}
+--- stderr
+Session: <session>
+--- exit 0

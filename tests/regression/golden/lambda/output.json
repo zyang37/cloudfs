@@ -1,0 +1,143 @@
+{
+  "exit": 0,
+  "stderr": "",
+  "rows": [
+    {
+      "command": "startup",
+      "ok": true,
+      "error": null,
+      "output": {
+        "home": "/us-east-1",
+        "account": "123456789012",
+        "profile": null,
+        "writable": false,
+        "session_id": "<session>"
+      }
+    },
+    {
+      "command": "ls -l lambda/functions",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/lambda/functions",
+        "canonical": "/us-east-1/lambda/functions",
+        "kind": "dir",
+        "status": "ok",
+        "scanned": true,
+        "static": false,
+        "complete": true,
+        "count": 1,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": "<time>",
+        "pages": 1,
+        "more": false,
+        "error": null,
+        "notes": [],
+        "entries": [
+          {
+            "name": "process-orders",
+            "kind": "resource",
+            "resource_type": "AWS::Lambda::Function",
+            "identifier": "process-orders",
+            "status": "resource",
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "command": "ls -l lambda/functions/process-orders",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/lambda/functions/process-orders",
+        "canonical": "/us-east-1/lambda/functions/process-orders",
+        "kind": "resource",
+        "status": "ok",
+        "scanned": true,
+        "static": false,
+        "complete": true,
+        "count": 5,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": "<time>",
+        "pages": 1,
+        "more": false,
+        "error": null,
+        "notes": [],
+        "entries": [
+          {
+            "name": "metadata.json",
+            "kind": "file",
+            "summary": {
+              "source": "resource"
+            },
+            "status": "file; cached",
+            "hidden": false
+          },
+          {
+            "name": "role",
+            "kind": "link",
+            "target": "/global/iam/roles/process-orders-role",
+            "status": "link; target not scanned",
+            "hidden": false
+          },
+          {
+            "name": "log-group",
+            "kind": "link",
+            "target": "/us-east-1/logs/log-groups/%2Faws%2Flambda%2Fprocess-orders",
+            "status": "link; target not scanned",
+            "hidden": false
+          },
+          {
+            "name": "security-groups",
+            "kind": "dir",
+            "count": 0,
+            "count_unit": "links",
+            "status": "empty",
+            "hidden": false
+          },
+          {
+            "name": "subnets",
+            "kind": "dir",
+            "count": 0,
+            "count_unit": "links",
+            "status": "empty",
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "command": "cat lambda/functions/process-orders",
+      "ok": true,
+      "error": null,
+      "output": {
+        "MemorySize": 256,
+        "Timeout": 30,
+        "RuntimeManagementConfig": {
+          "UpdateRuntimeOn": "Auto"
+        },
+        "Handler": "app.handler",
+        "Code": {},
+        "Role": "arn:aws:iam::123456789012:role/process-orders-role",
+        "FunctionName": "process-orders",
+        "FileSystemConfigs": [],
+        "Runtime": "python3.13",
+        "LoggingConfig": {
+          "LogFormat": "Text",
+          "LogGroup": "/aws/lambda/process-orders"
+        },
+        "RecursiveLoop": "Terminate",
+        "Arn": "arn:aws:lambda:us-east-1:123456789012:function:process-orders",
+        "Tags": [
+          {
+            "Value": "orders",
+            "Key": "team"
+          }
+        ]
+      }
+    }
+  ]
+}

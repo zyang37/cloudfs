@@ -1,0 +1,115 @@
+{
+  "exit": 0,
+  "stderr": "",
+  "rows": [
+    {
+      "command": "startup",
+      "ok": true,
+      "error": null,
+      "output": {
+        "home": "/us-east-1",
+        "account": "123456789012",
+        "profile": null,
+        "writable": false,
+        "session_id": "<session>"
+      }
+    },
+    {
+      "command": "ls sqs",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/sqs",
+        "canonical": "/us-east-1/sqs",
+        "kind": "dir",
+        "status": "ok",
+        "scanned": true,
+        "static": false,
+        "complete": true,
+        "count": 2,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": "<time>",
+        "pages": 1,
+        "more": false,
+        "error": null,
+        "notes": [],
+        "entries": [
+          {
+            "name": "orders",
+            "kind": "resource",
+            "resource_type": "AWS::SQS::Queue",
+            "identifier": "https://sqs.us-east-1.amazonaws.com/123456789012/orders",
+            "arn": "arn:aws:sqs:us-east-1:123456789012:orders",
+            "note": "",
+            "status": "resource",
+            "hidden": false
+          },
+          {
+            "name": "orders-dlq",
+            "kind": "resource",
+            "resource_type": "AWS::SQS::Queue",
+            "identifier": "https://sqs.us-east-1.amazonaws.com/123456789012/orders-dlq",
+            "arn": "arn:aws:sqs:us-east-1:123456789012:orders-dlq",
+            "note": "",
+            "status": "resource",
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "command": "clear",
+      "ok": true,
+      "error": null,
+      "output": {
+        "cleared": true,
+        "path": "/us-east-1"
+      }
+    },
+    {
+      "command": "ls sqs",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/sqs",
+        "canonical": "/us-east-1/sqs",
+        "kind": "dir",
+        "status": "ok",
+        "scanned": true,
+        "static": false,
+        "complete": true,
+        "count": 2,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": "<time>",
+        "pages": 1,
+        "more": false,
+        "error": null,
+        "notes": [],
+        "entries": [
+          {
+            "name": "orders",
+            "kind": "resource",
+            "resource_type": "AWS::SQS::Queue",
+            "identifier": "https://sqs.us-east-1.amazonaws.com/123456789012/orders",
+            "arn": "arn:aws:sqs:us-east-1:123456789012:orders",
+            "note": "",
+            "status": "resource",
+            "hidden": false
+          },
+          {
+            "name": "orders-dlq",
+            "kind": "resource",
+            "resource_type": "AWS::SQS::Queue",
+            "identifier": "https://sqs.us-east-1.amazonaws.com/123456789012/orders-dlq",
+            "arn": "arn:aws:sqs:us-east-1:123456789012:orders-dlq",
+            "note": "",
+            "status": "resource",
+            "hidden": false
+          }
+        ]
+      }
+    }
+  ]
+}

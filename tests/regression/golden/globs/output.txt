@@ -1,0 +1,25 @@
+$ ls sqs/ord*
+/us-east-1/sqs/orders:
+metadata.json
+attributes.json
+dead-letter-queue -> /us-east-1/sqs/orders-dlq
+metrics/
+
+/us-east-1/sqs/orders-dlq:
+metadata.json
+attributes.json
+metrics/
+$ ls -l '/*/sqs'
+/us-east-1/sqs:
+total 2
+4 items  orders/
+3 items  orders-dlq/
+
+/us-west-2/sqs:
+total 1
+orders/
+$ ls -d 'sqs/*-dlq'
+sqs/orders-dlq/
+--- stderr
+Session: <session>
+--- exit 0

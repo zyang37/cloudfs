@@ -1,0 +1,51 @@
+{
+  "exit": 0,
+  "stderr": "",
+  "rows": [
+    {
+      "command": "startup",
+      "ok": true,
+      "error": null,
+      "output": {
+        "home": "/us-east-1",
+        "account": "123456789012",
+        "profile": null,
+        "writable": false,
+        "session_id": "<session>"
+      }
+    },
+    {
+      "command": "readlink sqs/orders/dead-letter-queue",
+      "ok": true,
+      "error": null,
+      "output": "/us-east-1/sqs/orders-dlq"
+    },
+    {
+      "command": "cd sqs/orders/dead-letter-queue",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/sqs/orders-dlq"
+      }
+    },
+    {
+      "command": "pwd",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/us-east-1/sqs/orders-dlq"
+      }
+    },
+    {
+      "command": "cat /us-east-1/sqs/orders/dead-letter-queue/metadata.json",
+      "ok": true,
+      "error": null,
+      "output": {
+        "VisibilityTimeout": 30,
+        "Arn": "arn:aws:sqs:us-east-1:123456789012:orders-dlq",
+        "QueueName": "orders-dlq",
+        "QueueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/orders-dlq"
+      }
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+tree sqs
+tree -L 1 /
+tree -d s3

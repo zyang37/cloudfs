@@ -1,0 +1,130 @@
+{
+  "exit": 0,
+  "stderr": "",
+  "rows": [
+    {
+      "command": "startup",
+      "ok": true,
+      "error": null,
+      "output": {
+        "home": "/us-east-1",
+        "account": "123456789012",
+        "profile": null,
+        "writable": false,
+        "session_id": "<session>"
+      }
+    },
+    {
+      "command": "ls -l /global/iam/roles",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/global/iam/roles",
+        "canonical": "/global/iam/roles",
+        "kind": "dir",
+        "status": "ok",
+        "scanned": true,
+        "static": false,
+        "complete": true,
+        "count": 1,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": "<time>",
+        "pages": 1,
+        "more": false,
+        "error": null,
+        "notes": [],
+        "entries": [
+          {
+            "name": "process-orders-role",
+            "kind": "resource",
+            "resource_type": "AWS::IAM::Role",
+            "identifier": "process-orders-role",
+            "status": "resource",
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "command": "ls -l /global/iam/roles/process-orders-role",
+      "ok": true,
+      "error": null,
+      "output": {
+        "path": "/global/iam/roles/process-orders-role",
+        "canonical": "/global/iam/roles/process-orders-role",
+        "kind": "resource",
+        "status": "ok",
+        "scanned": true,
+        "static": false,
+        "complete": true,
+        "count": 3,
+        "count_exact": true,
+        "stale": false,
+        "scanned_at": "<time>",
+        "pages": 1,
+        "more": false,
+        "error": null,
+        "notes": [],
+        "entries": [
+          {
+            "name": "metadata.json",
+            "kind": "file",
+            "summary": {
+              "source": "resource"
+            },
+            "status": "file; cached",
+            "hidden": false
+          },
+          {
+            "name": "managed-policies",
+            "kind": "dir",
+            "count": 1,
+            "count_unit": "link",
+            "status": "1 link",
+            "hidden": false
+          },
+          {
+            "name": "used-by",
+            "kind": "dir",
+            "summary": {
+              "lazy": true
+            },
+            "status": "not scanned",
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "command": "cat /global/iam/roles/process-orders-role",
+      "ok": true,
+      "error": null,
+      "output": {
+        "Path": "/",
+        "ManagedPolicyArns": [
+          "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+        ],
+        "RoleName": "process-orders-role",
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              }
+            }
+          ]
+        },
+        "Arn": "arn:aws:iam::123456789012:role/process-orders-role",
+        "RoleId": "AROAEXAMPLE",
+        "RoleLastUsed": {
+          "LastUsedDate": "2026-01-15T09:30:00+00:00",
+          "Region": "us-east-1"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+$ ls -R sqs
+/us-east-1/sqs:
+orders/
+orders-dlq/
+
+/us-east-1/sqs/orders:
+metadata.json
+attributes.json
+metrics/
+
+/us-east-1/sqs/orders-dlq:
+metadata.json
+attributes.json
+metrics/
+$ ls -d sqs/orders
+sqs/orders/
+--- stderr
+Session: <session>
+--- exit 0

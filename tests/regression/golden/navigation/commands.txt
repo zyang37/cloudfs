@@ -1,0 +1,9 @@
+pwd
+cd sqs/orders
+pwd
+cd ../../ec2
+pwd
+cd -
+pwd
+cd
+pwd

@@ -1,0 +1,12 @@
+$ rel sqs/orders
+FROM                    REFERENCE TO                SOURCE
+/us-east-1/sqs/orders   /us-east-1/sqs/orders-dlq   /us-east-1/sqs/orders/metadata.json
+(known relationships only)
+$ rel lambda/functions/process-orders
+FROM                                         REFERENCE TO                                                  SOURCE
+/us-east-1/lambda/functions/process-orders   /global/iam/roles/process-orders-role                         /us-east-1/lambda/functions/process-orders/metadata.json
+/us-east-1/lambda/functions/process-orders   /us-east-1/logs/log-groups/%2Faws%2Flambda%2Fprocess-orders   /us-east-1/lambda/functions/process-orders/metadata.json
+(known relationships only)
+--- stderr
+Session: <session>
+--- exit 0

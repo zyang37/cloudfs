@@ -1,0 +1,37 @@
+$ ls -l /global/iam/roles
+total 1
+process-orders-role/
+$ ls -l /global/iam/roles/process-orders-role
+total 3
+                   metadata.json
+1 item             managed-policies/
+not looked up yet  used-by/
+$ cat /global/iam/roles/process-orders-role
+{
+  "Path": "/",
+  "ManagedPolicyArns": [
+    "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+  ],
+  "RoleName": "process-orders-role",
+  "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Action": "sts:AssumeRole",
+        "Effect": "Allow",
+        "Principal": {
+          "Service": "lambda.amazonaws.com"
+        }
+      }
+    ]
+  },
+  "Arn": "arn:aws:iam::123456789012:role/process-orders-role",
+  "RoleId": "AROAEXAMPLE",
+  "RoleLastUsed": {
+    "LastUsedDate": "2026-01-15T09:30:00+00:00",
+    "Region": "us-east-1"
+  }
+}
+--- stderr
+Session: <session>
+--- exit 0

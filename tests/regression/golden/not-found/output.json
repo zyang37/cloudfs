@@ -1,0 +1,53 @@
+{
+  "exit": 2,
+  "stderr": "",
+  "rows": [
+    {
+      "command": "startup",
+      "ok": true,
+      "error": null,
+      "output": {
+        "home": "/us-east-1",
+        "account": "123456789012",
+        "profile": null,
+        "writable": false,
+        "session_id": "<session>"
+      }
+    },
+    {
+      "command": "ls nope",
+      "ok": false,
+      "error": "/us-east-1/nope: No such file or directory",
+      "output": null,
+      "detail": "no such entry: /us-east-1/nope"
+    },
+    {
+      "command": "cat sqs/orders/nope",
+      "ok": false,
+      "error": "/us-east-1/sqs/orders/nope: No such file or directory",
+      "output": null,
+      "detail": "no such entry: /us-east-1/sqs/orders/nope"
+    },
+    {
+      "command": "cat ec2/instances/i-404/metadata.json",
+      "ok": false,
+      "error": "/us-east-1/ec2/instances/i-404/metadata.json: No such file or directory",
+      "output": null,
+      "detail": "GetResource: ResourceNotFoundException: i-404 not found"
+    },
+    {
+      "command": "ls 'sqs/zzz*'",
+      "ok": false,
+      "error": "/us-east-1/sqs/zzz*: No such file or directory",
+      "output": null,
+      "detail": "GetResource: ResourceNotFoundException: https://sqs.us-east-1.amazonaws.com/123456789012/zzz* not found"
+    },
+    {
+      "command": "cat s3/example-documents/nope",
+      "ok": false,
+      "error": "/us-east-1/s3/example-documents/nope: No such file or directory",
+      "output": null,
+      "detail": "no such object: s3://example-documents/nope"
+    }
+  ]
+}

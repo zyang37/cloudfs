@@ -1,0 +1,4 @@
+readlink sqs/orders/dead-letter-queue
+cd sqs/orders/dead-letter-queue
+pwd
+cat /us-east-1/sqs/orders/dead-letter-queue/metadata.json

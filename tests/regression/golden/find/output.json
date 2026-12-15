@@ -1,0 +1,86 @@
+{
+  "exit": 0,
+  "stderr": "",
+  "rows": [
+    {
+      "command": "startup",
+      "ok": true,
+      "error": null,
+      "output": {
+        "home": "/us-east-1",
+        "account": "123456789012",
+        "profile": null,
+        "writable": false,
+        "session_id": "<session>"
+      }
+    },
+    {
+      "command": "find sqs",
+      "ok": true,
+      "error": null,
+      "output": {
+        "matches": [
+          "sqs",
+          "sqs/orders",
+          "sqs/orders-dlq",
+          "sqs/orders/metadata.json",
+          "sqs/orders/attributes.json",
+          "sqs/orders/metrics",
+          "sqs/orders-dlq/metadata.json",
+          "sqs/orders-dlq/attributes.json",
+          "sqs/orders-dlq/metrics"
+        ],
+        "complete": true,
+        "stopped": null,
+        "skipped": [],
+        "partial": []
+      }
+    },
+    {
+      "command": "find sqs -name 'orders*' -type d",
+      "ok": true,
+      "error": null,
+      "output": {
+        "matches": [
+          "sqs/orders",
+          "sqs/orders-dlq"
+        ],
+        "complete": true,
+        "stopped": null,
+        "skipped": [],
+        "partial": []
+      }
+    },
+    {
+      "command": "find s3 -name '*.csv'",
+      "ok": true,
+      "error": null,
+      "output": {
+        "matches": [
+          "s3/example-documents/reports/daily.csv",
+          "s3/example-documents/reports/2026/january.csv"
+        ],
+        "complete": true,
+        "stopped": null,
+        "skipped": [],
+        "partial": []
+      }
+    },
+    {
+      "command": "find sqs -maxdepth 1",
+      "ok": true,
+      "error": null,
+      "output": {
+        "matches": [
+          "sqs",
+          "sqs/orders",
+          "sqs/orders-dlq"
+        ],
+        "complete": true,
+        "stopped": null,
+        "skipped": [],
+        "partial": []
+      }
+    }
+  ]
+}

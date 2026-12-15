@@ -1,0 +1,21 @@
+$ whoami
+account 123456789012, home /us-east-1
+$ ls /
+global/
+us-east-1/
+us-west-2/
+$ ls
+ec2/
+s3/
+sqs/
+sns/
+cloudwatch/
+lambda/
+logs/
+$ ls /us-west-2
+sqs/
+$ ls /global/iam
+roles/
+--- stderr
+Session: <session>
+--- exit 0

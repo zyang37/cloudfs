@@ -1,0 +1,17 @@
+$ pwd
+/us-east-1
+$ cd sqs/orders
+$ pwd
+/us-east-1/sqs/orders
+$ cd ../../ec2
+$ pwd
+/us-east-1/ec2
+$ cd -
+$ pwd
+/us-east-1/sqs/orders
+$ cd
+$ pwd
+/us-east-1
+--- stderr
+Session: <session>
+--- exit 0

@@ -1,0 +1,3 @@
+stat sqs/orders
+stat sqs/orders/metadata.json
+stat sqs/orders/dead-letter-queue

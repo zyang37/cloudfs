@@ -1,0 +1,5 @@
+ls -l sqs
+ls -l sqs/orders
+cat sqs/orders
+cat sqs/orders/attributes.json
+ls sqs/orders/metrics

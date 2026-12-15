@@ -1,0 +1,9 @@
+$ frob
+frob: command not found (try help)
+$ ls --bad
+ls: unknown option --bad
+$ cat
+cat: usage: cat PATH [--since 15m] [--period 60] [--stat Average]
+--- stderr
+Session: <session>
+--- exit 2

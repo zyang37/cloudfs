@@ -1,0 +1,88 @@
+$ ls -l ec2
+total 5
+1 item (index)   instances/
+2 items (index)  volumes/
+1 item (index)   security-groups/
+1 item (index)   vpcs/
+1 item (index)   subnets/
+(20 hidden: 20 empty; ls -a)
+((index): counted by the account's Resource Explorer index <age> ago; naming a directory lists it live)
+$ ls -l ec2/instances
+total 1
+running; t3.small; web-1  i-0a1b2c3d/
+$ ls -l ec2/instances/i-0a1b2c3d
+total 6
+        metadata.json
+1 item  volumes/
+1 item  security-groups/
+empty   network-interfaces/
+        subnet -> /us-east-1/ec2/subnets/subnet-0a1b2c3d
+        vpc -> /us-east-1/ec2/vpcs/vpc-0a1b2c3d
+$ cat ec2/instances/i-0a1b2c3d
+{
+  "InstanceId": "i-0a1b2c3d",
+  "InstanceType": "t3.small",
+  "State": {
+    "Code": "16",
+    "Name": "running"
+  },
+  "AvailabilityZone": "us-east-1a",
+  "SubnetId": "subnet-0a1b2c3d",
+  "VpcId": "vpc-0a1b2c3d",
+  "SecurityGroupIds": [
+    "sg-0a1b2c3d"
+  ],
+  "Volumes": [
+    {
+      "VolumeId": "vol-0a1b2c3d",
+      "Device": "/dev/xvda"
+    }
+  ],
+  "Tags": [
+    {
+      "Key": "Name",
+      "Value": "web-1"
+    }
+  ]
+}
+$ ls -l ec2/volumes
+total 2
+8 GiB gp3; in-use; us-east-1a  vol-0a1b2c3d/
+100 GiB gp2; available; us-east-1b  vol-0spare01/
+$ cat ec2/volumes/vol-0spare01
+{
+  "VolumeId": "vol-0spare01",
+  "VolumeType": "gp2",
+  "Size": 100,
+  "AutoEnableIO": false,
+  "AvailabilityZone": "us-east-1b",
+  "Tags": []
+}
+$ ls -l ec2/security-groups
+total 1
+web; vpc-0a1b2c3d; 1 in / 1 out rules; used by no interface  sg-0a1b2c3d/
+$ cat ec2/security-groups/sg-0a1b2c3d/rules.json
+{
+  "GroupId": "sg-0a1b2c3d",
+  "GroupName": "web",
+  "VpcId": "vpc-0a1b2c3d",
+  "Ingress": [
+    {
+      "CidrIp": "10.0.0.0/8",
+      "FromPort": 443,
+      "ToPort": 443,
+      "IpProtocol": "tcp"
+    }
+  ],
+  "Egress": [
+    {
+      "CidrIp": "0.0.0.0/0",
+      "FromPort": -1,
+      "ToPort": -1,
+      "IpProtocol": "-1"
+    }
+  ]
+}
+--- stderr
+Session: <session>
+--- exit 0

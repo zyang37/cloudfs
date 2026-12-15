@@ -1,0 +1,23 @@
+$ find sqs
+sqs
+sqs/orders
+sqs/orders-dlq
+sqs/orders/metadata.json
+sqs/orders/attributes.json
+sqs/orders/metrics
+sqs/orders-dlq/metadata.json
+sqs/orders-dlq/attributes.json
+sqs/orders-dlq/metrics
+$ find sqs -name 'orders*' -type d
+sqs/orders
+sqs/orders-dlq
+$ find s3 -name '*.csv'
+s3/example-documents/reports/daily.csv
+s3/example-documents/reports/2026/january.csv
+$ find sqs -maxdepth 1
+sqs
+sqs/orders
+sqs/orders-dlq
+--- stderr
+Session: <session>
+--- exit 0
