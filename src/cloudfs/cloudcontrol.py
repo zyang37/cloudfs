@@ -37,7 +37,7 @@ class TypeInfo:
         return dict(self.__dict__)
 
     @classmethod
-    def from_json(cls, d: dict[str, Any]) -> "TypeInfo":
+    def from_json(cls, d: dict[str, Any]) -> TypeInfo:
         return cls(**d)
 
 
@@ -115,7 +115,7 @@ class CloudControl:
             if not isinstance(err, (Unavailable, NotFound)):
                 # Could not read the schema (denied, throttled, network): don't
                 # cache the failure, let the list try.
-                raise err
+                raise err  # noqa: B904 - may be `exc` itself
             info = TypeInfo(type_name, region, available=False, error=str(err))
             self._schemas[key] = info
             return info

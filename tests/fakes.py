@@ -11,8 +11,9 @@ from __future__ import annotations
 import io
 import json
 import time
+from collections.abc import Callable
 from dataclasses import replace
-from typing import Any, Callable
+from typing import Any
 
 import botocore.session
 from botocore import xform_name
@@ -23,9 +24,9 @@ from cloudfs.aws import AwsSession
 from cloudfs.guard import Budget, CallRecord, Guard
 from cloudfs.index import Index
 from cloudfs.nodes import ResourceDef, ServiceDef
+from cloudfs.prefetch import Lookahead
 from cloudfs.services import all_services, catalog as service_catalog
 from cloudfs.shell import Shell
-from cloudfs.prefetch import Lookahead
 from cloudfs.vfs import VFS, Ctx
 
 _BOTO = botocore.session.get_session()
@@ -47,7 +48,7 @@ def client_error(code: str, message: str = "", op: str = "Op", status: int = 400
 
 
 class FakeClient:
-    def __init__(self, factory: "FakeFactory", service: str, region: str):
+    def __init__(self, factory: FakeFactory, service: str, region: str):
         self._f, self._service, self._region = factory, service, region
         self.meta = type("Meta", (), {"region_name": region})()
 

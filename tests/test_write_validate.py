@@ -5,10 +5,9 @@ from __future__ import annotations
 import json
 
 from schema_examples import EXAMPLES, example
-from cloudfs.write import template as tpl
-from cloudfs.write import validate
-from cloudfs.write.schema import Schema
 
+from cloudfs.write import template as tpl, validate
+from cloudfs.write.schema import Schema
 
 URL = "https://sqs.us-east-2.amazonaws.com/123456789012/q"
 

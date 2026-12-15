@@ -39,7 +39,8 @@ a link to the tree.
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Any, Iterator
+from collections.abc import Iterator
+from typing import TYPE_CHECKING, Any
 
 from . import paths
 from .index import ScanRecord
@@ -99,7 +100,7 @@ class _Listings:
     """Whether a record's resource is gone: missing from a complete listing
     of its directory that is newer than the record."""
 
-    def __init__(self, ctx: "Ctx"):
+    def __init__(self, ctx: Ctx):
         self.index = ctx.index
         self.scans: dict[str, ScanRecord | None] = {}
         self.names: dict[str, set[str]] = {}
@@ -256,7 +257,7 @@ TYPE_ALIASES: dict[str, tuple[str, ...]] = {
 
 
 class Relations:
-    def __init__(self, ctx: "Ctx"):
+    def __init__(self, ctx: Ctx):
         self.ctx = ctx
         # A type's name in a shared vocabulary -> the CloudFormation names it
         # stands for in metadata records.

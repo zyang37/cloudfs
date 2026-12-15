@@ -27,7 +27,7 @@ def escape(name: str) -> str:
         return "%"
     if name in (".", ".."):
         return "%2E" * len(name)
-    return _NEEDS_QUOTE.sub(lambda m: "%%%02X" % ord(m.group()), name)
+    return _NEEDS_QUOTE.sub(lambda m: f"%{ord(m.group()):02X}", name)
 
 
 def unescape(segment: str) -> str:

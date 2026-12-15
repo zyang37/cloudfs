@@ -379,9 +379,9 @@ def test_plan_matches_the_written_formulas():
         plan = t.plan(a, now, pins)
         weights = a.weights(now)
         def sort_key(unit):
-            age = max(0.0, now - unit.hint) if unit.hint is not None else None
+            age = max(0.0, now - unit.hint) if unit.hint is not None else None  # noqa: B023 - used in this iteration only
             need = 1.0 if age is None else age / (age + CFG.ttl)
-            return -(CFG.epsilon + a.heat(unit, weights)) * need, unit.seq, unit.path
+            return -(CFG.epsilon + a.heat(unit, weights)) * need, unit.seq, unit.path  # noqa: B023
 
         expect = sorted((u for u in t.units.values() if t.due(u, u.key in pins) <= now), key=sort_key)
         assert [u.path for u in plan.scored] == [u.path for u in expect], now

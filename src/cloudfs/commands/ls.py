@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     from ..shell import Shell
 
 
-def run(sh: "Shell", a: Args, res: Result) -> None:
+def run(sh: Shell, a: Args, res: Result) -> None:
     targets = sh.expand(a.positional) or [None]
     long, show_all = "long" in a.flags, "all" in a.flags
     mode = "refresh" if "refresh" in a.flags else "next" if "next" in a.flags else "visit"

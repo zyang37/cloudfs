@@ -69,7 +69,7 @@ class Report:
                 f"Cloud Control instead ({', '.join(types)}); first: {self.rejected[0][2]}")
 
 
-def build(reader: Reader, shape: Shape, ctx: "Ctx", region: str, identifier: str) -> dict[str, Any]:
+def build(reader: Reader, shape: Shape, ctx: Ctx, region: str, identifier: str) -> dict[str, Any]:
     """The record `reader` builds, its properties in the order Cloud Control gives them in."""
     return shape.ordered(reader.read(ctx, region, identifier), by_name=reader.by_name)
 
@@ -82,7 +82,7 @@ class Reads:
     own API is asked first where the type has an entry (see the module's
     text). `report` says what was turned away."""
 
-    def __init__(self, ctx: "Ctx", mode: str = OFF):
+    def __init__(self, ctx: Ctx, mode: str = OFF):
         if mode not in MODES:
             raise ValueError(f"service-apis mode is one of {', '.join(MODES)}, not {mode!r}")
         self.ctx = ctx
@@ -101,7 +101,7 @@ class Reads:
                     self.describers.setdefault(c.type_name, lister)
 
     # --- which entry answers ----------------------------------------------------------------
-    def lister_of(self, rdef: "ResourceDef") -> Lister | None:
+    def lister_of(self, rdef: ResourceDef) -> Lister | None:
         """The native listing of `rdef`'s directory in this session (one not
         confirmed is believed only when empty, unless the mode trusts it:
         `shown`); None where Cloud Control lists. A type listed with an
@@ -136,7 +136,7 @@ class Reads:
             out |= reader.operations
         return frozenset(out)
 
-    def answered_by(self, rdef: "ResourceDef", region: str | None, kind: str) -> str:
+    def answered_by(self, rdef: ResourceDef, region: str | None, kind: str) -> str:
         """The boto3 service a first read of `kind` ("list" or "read") asks:
         the heat scheduler counts its requests against that service's rate."""
         if kind == "list":
@@ -157,7 +157,7 @@ class Reads:
         return offered is None or region in offered
 
     # --- a listing --------------------------------------------------------------------------
-    def list_page(self, rdef: "ResourceDef", region: str, token: str | None) -> tuple[list[Item], str | None]:
+    def list_page(self, rdef: ResourceDef, region: str, token: str | None) -> tuple[list[Item], str | None]:
         """One page of what Cloud Control lists of `rdef`'s type, for
         `rdef`'s directory: (identifier, properties) pairs and the token of
         the next page.
@@ -184,7 +184,7 @@ class Reads:
             raise  # a later page of a native listing has nowhere else to go
         return items, wrap(more)
 
-    def _probe(self, rdef: "ResourceDef", lister: Lister, region: str, token: str | None
+    def _probe(self, rdef: ResourceDef, lister: Lister, region: str, token: str | None
                ) -> tuple[list[Item], str | None]:
         """A listing not confirmed yet: believed only when it says "nothing
         here". With anything in it, or when it cannot be asked, the directory
@@ -200,7 +200,7 @@ class Reads:
                     return [], None
         return self._cloud_control_page(rdef, region, token)
 
-    def _cloud_control_page(self, rdef: "ResourceDef", region: str, token: str | None
+    def _cloud_control_page(self, rdef: ResourceDef, region: str, token: str | None
                             ) -> tuple[list[Item], str | None]:
         if token is not None and token.startswith(NATIVE):
             raise NodeError(f"{rdef.service}/{rdef.category}: not a token of this listing (it was listed with "
@@ -210,7 +210,7 @@ class Reads:
             cc.ensure(region, rdef.type_name, "list")
         return cc.list_page(region, rdef.type_name, token)
 
-    def list_cost(self, rdef: "ResourceDef", region: str) -> int:
+    def list_cost(self, rdef: ResourceDef, region: str) -> int:
         """Requests one page of `list_page` may take."""
         cc = rdef.scan_calls + (1 if rdef.type_check and not self.ctx.cc.cached(region, rdef.type_name) else 0)
         lister = self.lister_of(rdef)
@@ -270,7 +270,7 @@ class Reads:
             return None
 
 
-def _rdefs(services) -> list["ResourceDef"]:
+def _rdefs(services) -> list[ResourceDef]:
     from ..nodes import ResourceDef
 
     return [c for s in services for c in s.categories if isinstance(c, ResourceDef)]

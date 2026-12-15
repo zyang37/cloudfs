@@ -33,8 +33,23 @@ from ..nodes import ServiceDef
 def all_services() -> list[ServiceDef]:
     """Return the service directories, including resource types from the catalog."""
 
-    from . import (acm, backup, batch, catalog, cloudwatch, ec2, iam, kms, lambda_, logs, rbin, s3,
-                   serverlessrepo, sns, sqs)
+    from . import (
+        acm,
+        backup,
+        batch,
+        catalog,
+        cloudwatch,
+        ec2,
+        iam,
+        kms,
+        lambda_,
+        logs,
+        rbin,
+        s3,
+        serverlessrepo,
+        sns,
+        sqs,
+    )
 
     modules = [ec2.SERVICE, s3.SERVICE, sqs.SERVICE, sns.SERVICE, cloudwatch.SERVICE, acm.SERVICE]
     coverage = [backup.SERVICE, batch.SERVICE, rbin.SERVICE, serverlessrepo.SERVICE, iam.SERVICE, kms.SERVICE,

@@ -36,9 +36,8 @@ record seven requests to EC2 and SSM (services/readers.py: ec2_instance).
 
 from __future__ import annotations
 
-from typing import Any
-
 from collections import Counter
+from typing import Any
 
 from ..guard import GuardError
 from ..model import Entry, NodeError, NotFound, Page, ResourceRead, ResourceRecord, Status

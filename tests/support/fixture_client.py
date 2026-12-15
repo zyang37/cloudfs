@@ -56,7 +56,7 @@ class _Meta:
 class FixtureClient:
     """A boto3-compatible client that answers from fixtures."""
 
-    def __init__(self, factory: "FixtureClientFactory", service: str, region: str,
+    def __init__(self, factory: FixtureClientFactory, service: str, region: str,
                  on_call: OnCall | None = None) -> None:
         self._factory = factory
         self._service = service

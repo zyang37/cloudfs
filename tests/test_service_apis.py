@@ -11,15 +11,14 @@ import re
 
 import botocore.session
 import pytest
+from fakes import cc_schema, client_error, make_shell
 
-from cloudfs.service_apis import Reads, order
-from cloudfs.service_apis import NATIVE
-from cloudfs.service_apis.shape import Shape
 from cloudfs.model import NodeError
 from cloudfs.native import Lister, Reader, Unsure
 from cloudfs.nodes import CategoryNode, ResourceDef, resource_page
+from cloudfs.service_apis import NATIVE, Reads, order
+from cloudfs.service_apis.shape import Shape
 from cloudfs.services import all_services, readers
-from fakes import cc_schema, client_error, make_shell
 
 BOTO = botocore.session.get_session()
 # A member of a response that says "there is more".
@@ -363,7 +362,7 @@ def test_an_operation_that_lists_for_several_types_is_marked_shared():
         by_call.setdefault((lister.service, lister.operation, lister.items, args), []).append(lister)
     for call, listers in by_call.items():
         types = {c.type_name for c in RDEFS if c.native_list in listers}
-        assert len(types) == 1 or all(l.shared for l in listers), f"{call[:2]} lists {sorted(types)}: shared=True"
+        assert len(types) == 1 or all(lister.shared for lister in listers), f"{call[:2]} lists {sorted(types)}: shared=True"
     shared = [c for c in RDEFS if c.native_list is not None and c.native_list.shared]
     assert len(shared) == 16 and all(c.native_list.kind is not None for c in shared)
 
@@ -521,8 +520,9 @@ def test_a_record_that_does_not_fit_the_schema_is_read_from_cloud_control_and_sa
 
 def test_the_write_engine_still_reads_through_cloud_control(tmp_path):
     """service-apis answers the read path (`ctx.reads`); `ctx.cc`, which the write engine reads with, is Cloud Control."""
-    from cloudfs.cloudcontrol import CloudControl
     from fakes import make_write_shell
+
+    from cloudfs.cloudcontrol import CloudControl
 
     props = {"QueueUrl": QUEUE, "QueueName": "orders", "VisibilityTimeout": 30}
     sh, cloud, _ = make_write_shell(tmp_path, {("us-east-1", "AWS::SQS::Queue", QUEUE): props}, service_apis="all")
@@ -680,7 +680,7 @@ def test_a_tag_is_hashed_key_first_whichever_way_the_schema_lists_the_two():
 def test_times_and_tags_as_cloud_control_writes_them():
     import datetime as dt
 
-    utc = dt.timezone.utc
+    utc = dt.UTC
     assert readers.instant(dt.datetime(2026, 1, 13, 19, 6, 35, tzinfo=utc)) == "2026-01-13T19:06:35Z"
     assert readers.instant(dt.datetime(2024, 2, 8, 2, 58, 59, 97000, tzinfo=utc)) == "2024-02-08T02:58:59.097Z"
     assert readers.instant(dt.datetime(2024, 2, 8, 2, 58, 59, 97123, tzinfo=utc)) == "2024-02-08T02:58:59.097123Z"
@@ -780,7 +780,7 @@ def test_a_managed_policy_record_has_cloud_controls_dates_and_its_set_order(buil
     import datetime as dt
 
     arn = "arn:aws:iam::123456789012:policy/deploy"
-    when = dt.datetime(2026, 1, 13, 19, 6, 35, tzinfo=dt.timezone.utc)
+    when = dt.datetime(2026, 1, 13, 19, 6, 35, tzinfo=dt.UTC)
     document = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": ["s3:ListBucket"], "Resource": "*"}]}
 
     def world(f):

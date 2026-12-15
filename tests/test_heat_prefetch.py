@@ -13,16 +13,16 @@ import time
 from types import SimpleNamespace
 
 import pytest
-
-from cloudfs.cli import build
-from cloudfs.guard import Budget
-from cloudfs.model import Status
-from cloudfs.debug import DebugLog
-from cloudfs.scheduler import HEAT, Scheduler, Snapshot, bucket_of
 from fakes import make_shell
 from test_commands import empty_setup
 from test_core import queues_setup
 from test_prefetch import queues_world
+
+from cloudfs.cli import build
+from cloudfs.debug import DebugLog
+from cloudfs.guard import Budget
+from cloudfs.model import Status
+from cloudfs.scheduler import HEAT, Scheduler, Snapshot, bucket_of
 
 TTL = 0.6
 SQS = "/us-east-1/sqs"

@@ -19,6 +19,7 @@ cloudfs = "cloudfs.cli:app"
 [dependency-groups]
 dev = [
     "pytest>=8",
+    "ruff>=0.17",
 ]
 
 [build-system]
@@ -34,3 +35,6 @@ packages = ["src/cloudfs"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = ["online: read-only AWS checks enabled with --online"]
+
+[tool.ruff]
+extend = ".github/ruff.toml"

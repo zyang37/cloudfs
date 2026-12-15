@@ -25,7 +25,7 @@ if TYPE_CHECKING:
     from ..shell import Shell
 
 
-def subject(sh: "Shell", logical: str) -> Node:
+def subject(sh: Shell, logical: str) -> Node:
     """The resource or the resource type directory `logical` is about: the
     node itself, or the resource it sits under."""
     node = sh.node(logical)
@@ -38,7 +38,7 @@ def subject(sh: "Shell", logical: str) -> Node:
     return node
 
 
-def run(sh: "Shell", a: Args, res: Result) -> None:
+def run(sh: Shell, a: Args, res: Result) -> None:
     if len(a.positional) > 1:
         raise UsageError("usage: rel [-a] [PATH]")
     logical = sh.abs_path(a.positional[0] if a.positional else None)

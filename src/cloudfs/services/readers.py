@@ -13,13 +13,14 @@ from __future__ import annotations
 
 import datetime as dt
 import json
-from typing import Any, Iterable, Mapping
+from collections.abc import Iterable, Mapping
+from typing import Any
 
 from ..model import NodeError, NotFound
 from ..native import Reader, Unsure, reader, trusted
 from ..service_apis.order import bucket, table_size
 
-UTC = dt.timezone.utc
+UTC = dt.UTC
 
 
 def partition(region: str) -> str:

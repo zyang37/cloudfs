@@ -7,10 +7,10 @@ import threading
 import time
 
 import pytest
-
-from cloudfs.prefetch import Lookahead
 from fakes import ACCOUNT, cc_schema, make_shell
 from test_parallel import world
+
+from cloudfs.prefetch import Lookahead
 
 OPEN: list = []
 

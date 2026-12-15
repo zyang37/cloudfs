@@ -10,9 +10,9 @@ from __future__ import annotations
 import json
 
 import pytest
+from fakes import client_error, make_shell
 
 from cloudfs.services import all_services, logs
-from fakes import client_error, make_shell
 
 LOG_GROUP, FUNCTION = "AWS::Logs::LogGroup", "AWS::Lambda::Function"
 GROUPS = [f"/aws/lambda/fleet-{i:04d}" for i in range(250)] + ["zz-app-api", "zz-app-worker", "zz-batch"]

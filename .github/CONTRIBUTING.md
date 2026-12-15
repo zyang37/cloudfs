@@ -7,10 +7,11 @@ Please read these guides before making changes:
 - [Development guide](../docs/development.md): setup, tests, and code layout
 - [Architecture guide](../docs/architecture.md): how requests flow through CloudFS
 
-Before opening a pull request, run the offline test suite from the repository root:
+Before opening a pull request, run the linter and the offline test suite from the repository root:
 
 ```sh
 uv sync
+uv run ruff check
 uv run pytest -q
 ```
 

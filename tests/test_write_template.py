@@ -6,13 +6,10 @@ from __future__ import annotations
 import re
 
 import pytest
-
 from schema_examples import EXAMPLES, example
+
 from cloudfs.write import template as tpl
 from cloudfs.write.schema import Schema, covered
-
-
-
 
 
 def uncomment_all(text: str) -> str:

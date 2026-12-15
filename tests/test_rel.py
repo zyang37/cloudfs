@@ -11,12 +11,12 @@ import json
 import time
 
 import pytest
-
-from cloudfs import relations, render
-from cloudfs.views import RelRow, RelView
 from fakes import ACCOUNT, FakeCloudControl, make_shell
 from test_ec2 import NetWorld, World, ops_since, shell as ec2_shell
 from test_rbin import RULE, world as rbin_world
+
+from cloudfs import relations, render
+from cloudfs.views import RelRow, RelView
 
 NOTE = "(known relationships only)"
 VPC = "vpc-0a1b2c3d4e5f67890"

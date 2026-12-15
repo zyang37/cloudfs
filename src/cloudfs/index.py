@@ -33,10 +33,11 @@ import os
 import sqlite3
 import threading
 import time
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterable, Iterator
+from typing import Any
 
 from . import paths
 from .model import Entry, Kind, Page, ResourceRecord, Status
@@ -189,7 +190,7 @@ class Index:
         with self._lock:
             self._db.close()
 
-    def _x(self, sql: str, args: tuple = ()) -> "_Rows":
+    def _x(self, sql: str, args: tuple = ()) -> _Rows:
         """Run one statement and read its rows while holding the lock: a
         look-ahead thread shares this connection, and rows read after the lock
         is released could come from its statement instead (seen as a NULL

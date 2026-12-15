@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import pytest
-
-from cloudfs import grep
-from cloudfs.model import UsageError
 from fakes import make_shell
 from test_parallel import session
 from test_s3 import shell as s3_shell
 from test_sqs import sqs_world
+
+from cloudfs import grep
+from cloudfs.model import UsageError
 
 
 def sqs():

@@ -24,26 +24,26 @@ from __future__ import annotations
 import re
 import threading
 import time
+from collections.abc import Callable, Iterable, Iterator
 from concurrent.futures import FIRST_EXCEPTION, wait
 from contextlib import contextmanager
-from typing import Any, Callable, Iterable, Iterator, TypeVar
+from typing import Any, TypeVar
 
 from . import paths
 from .cloudcontrol import CloudControl
+from .discovery import PRESENT, Discovery
 from .errors import classify
 from .explorer import DISCOVERY, Explorer
 from .guard import Budget, BudgetExceeded, Cancelled, Guard, GuardError
-
 from .index import Index
-from .service_apis import Reads
 from .model import Kind, Listing, NodeError, NotADirectory, Status, UsageError
 from .nodes import GLOBAL, GLOBAL_SERVICES, Node, ResourceNode, RootNode, ServiceDef
-from .discovery import PRESENT, Discovery
-from .projection import Projection
-from .relations import RESOURCE, TYPE, Relations
-from .reader import ReadEngine
-from .views import DirectoryView, FileView, RelView
 from .pool import Pool
+from .projection import Projection
+from .reader import ReadEngine
+from .relations import RESOURCE, TYPE, Relations
+from .service_apis import Reads
+from .views import DirectoryView, FileView, RelView
 
 REGION_RE = re.compile(r"^[a-z]{2}(-gov|-iso[a-z]*)?-[a-z]+-\d+$")
 

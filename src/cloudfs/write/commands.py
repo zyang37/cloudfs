@@ -28,8 +28,7 @@ from ..commands.base import Args, ArgSpec, Command, Result
 from ..globbing import GLOB
 from ..model import NotFound, UsageError
 from ..views import count_text
-from . import editor, target
-from . import undo as undoing
+from . import editor, target, undo as undoing
 from .store import PLANNED, Action
 from .target import Refused
 
@@ -112,7 +111,7 @@ def number(token: str) -> int:
 class Commands:
     """The nine commands of one write session."""
 
-    def __init__(self, session: "Session"):
+    def __init__(self, session: Session):
         self.session = session
         self.engine = session.engine
         self.store = session.store
@@ -172,7 +171,7 @@ class Commands:
             out.append(known[int(t)])
         return out
 
-    def show(self, sh: "Shell", a: Action, res: Result, with_type: bool = False, check: bool = False,
+    def show(self, sh: Shell, a: Action, res: Result, with_type: bool = False, check: bool = False,
              also: str = "") -> None:
         """Put the action's file in front of whoever works on it. A person at
         a terminal gets their editor, and the action is checked when it
@@ -190,7 +189,7 @@ class Commands:
         res.text = one_line(a, with_type) + also + shown
         res.output = {"action": a.to_json(), "file": self.where(a), "directory": str(self.store.dir)}
 
-    def resource(self, sh: "Shell", res: Result, token: str | None, what: str, inside_ok: bool = False
+    def resource(self, sh: Shell, res: Result, token: str | None, what: str, inside_ok: bool = False
                  ) -> target.Target:
         """The resource a planning command works on: the path given, or the
         resource the working directory is inside."""
@@ -212,7 +211,7 @@ class Commands:
         return t
 
     # --- planning -------------------------------------------------------------
-    def new(self, sh: "Shell", a: Args, res: Result) -> None:
+    def new(self, sh: Shell, a: Args, res: Result) -> None:
         """Where a create goes: the path given (a type directory, or the new
         resource's own path), or the type of the directory you are in."""
         if len(a.positional) > 1:
@@ -229,19 +228,19 @@ class Commands:
             t = target.named(sh.vfs, res.path)
         self.show(sh, self.engine.plan_new(t), res, with_type=True)
 
-    def update(self, sh: "Shell", a: Args, res: Result) -> None:
+    def update(self, sh: Shell, a: Args, res: Result) -> None:
         if len(a.positional) > 1:
             raise UsageError("usage: update [PATH]")
         t = self.resource(sh, res, a.positional[0] if a.positional else None, "update", inside_ok=True)
         self.show(sh, self.engine.plan_update(t), res)
 
-    def cp(self, sh: "Shell", a: Args, res: Result) -> None:
+    def cp(self, sh: Shell, a: Args, res: Result) -> None:
         if len(a.positional) > 1:
             raise UsageError("usage: cp [SRC] (no destination: the copy is created beside SRC, and its file names it)")
         t = self.resource(sh, res, a.positional[0] if a.positional else None, "cp")
         self.show(sh, self.engine.plan_copy(t), res, with_type=True)
 
-    def rm(self, sh: "Shell", a: Args, res: Result) -> None:
+    def rm(self, sh: Shell, a: Args, res: Result) -> None:
         made: list[Action] = []
 
         def plan(token: str | None) -> None:
@@ -255,7 +254,7 @@ class Commands:
         res.text = "\n".join(one_line(x) for x in made) or None   # nothing to edit, so no file line: status N has it
         res.output = {"actions": [x.to_json() for x in made], "directory": str(self.store.dir)}
 
-    def edit(self, sh: "Shell", a: Args, res: Result) -> None:
+    def edit(self, sh: Shell, a: Args, res: Result) -> None:
         if len(a.positional) != 1:
             raise UsageError("usage: edit N")
         (action,) = self.by_number(a.positional, "edit N")
@@ -334,7 +333,7 @@ class Commands:
         rows += [("depends on", f"{label(n)}: {', '.join(dict.fromkeys(how))}") for n, how in sorted(seen.items())]
         return rows
 
-    def status(self, sh: "Shell", a: Args, res: Result) -> None:
+    def status(self, sh: Shell, a: Args, res: Result) -> None:
         if len(a.positional) > 1:
             raise UsageError("usage: status [N]")
         wanted = number(a.positional[0]) if a.positional else None
@@ -373,7 +372,7 @@ class Commands:
         w = max((len(k) for k, _ in rows), default=0)
         return [f"{a.label}: {message}", *(f"  {k:<{w}}  {v}" for k, v in rows)]
 
-    def push(self, sh: "Shell", a: Args, res: Result) -> None:
+    def push(self, sh: Shell, a: Args, res: Result) -> None:
         ids = [number(t) for t in a.positional]
         try:
             timeout = float(a.values.get("timeout", 300))
@@ -439,7 +438,7 @@ class Commands:
         res.text = "\n".join(after if live else lines + after) or None   # the action lines were said as they happened
 
     # --- drop -----------------------------------------------------------------
-    def drop(self, sh: "Shell", a: Args, res: Result) -> None:
+    def drop(self, sh: Shell, a: Args, res: Result) -> None:
         dropped = self.by_number(a.positional, "drop N...")
         for action in dropped:
             self.engine.drop(action)
@@ -448,7 +447,7 @@ class Commands:
 
 
     # --- undo -----------------------------------------------------------------
-    def undo(self, sh: "Shell", a: Args, res: Result) -> None:
+    def undo(self, sh: Shell, a: Args, res: Result) -> None:
         """Plan the reverse of one completed action and stage it. The words
         are the plan: one line per action staged, in the order push sends
         them, each with what it reverses."""

@@ -8,9 +8,9 @@ import re
 from pathlib import Path
 
 import pytest
+from fakes import ACCOUNT, make_write_shell
 
 from cloudfs.commands import WRITE_NAMES
-from fakes import ACCOUNT, make_write_shell
 
 R = "us-east-1"
 Q = "AWS::SQS::Queue"
@@ -460,9 +460,10 @@ def test_the_banner_names_the_directory_and_leaving_with_work_left_says_how_to_r
 def test_the_plan_is_kept_in_action_state_where_cloudfs_was_started(tmp_path, monkeypatch):
     """So an agent sees and edits the action files beside its own work, and
     the next run started there (each `exec` is its own process) finds them."""
+    from fakes import make_shell
+
     from cloudfs import write as write_mode
     from cloudfs.cli import _action_state
-    from fakes import make_shell
 
     work = tmp_path / "work"
     work.mkdir()

@@ -11,13 +11,13 @@ import datetime as dt
 import json
 
 import pytest
+from fakes import RequestLog, cached_count, cc_schema, client_error, make_shell
 
 from cloudfs import paths
 from cloudfs.model import Kind, Status
 from cloudfs.services import s3 as s3svc
-from fakes import RequestLog, cached_count, cc_schema, client_error, make_shell
 
-T0 = dt.datetime(2026, 11, 3, 22, 10, tzinfo=dt.timezone.utc)
+T0 = dt.datetime(2026, 11, 3, 22, 10, tzinfo=dt.UTC)
 
 
 class FakeS3:
@@ -169,7 +169,7 @@ class FakeS3:
                     items.append(("v", ver["Key"], ver))
         start = 0
         if p.get("KeyMarker"):
-            for i, (kind, key, ver) in enumerate(items):
+            for i, (_, key, ver) in enumerate(items):
                 if key == p["KeyMarker"] and (ver is None or ver["VersionId"] == p.get("VersionIdMarker")):
                     start = i + 1
         page = items[start:start + p.get("MaxKeys", 1000)]
@@ -774,7 +774,7 @@ def test_real_client_create_session_goes_through_the_guard():
     with Stubber(c) as st:
         st.add_response("create_session", {"Credentials": {
             "AccessKeyId": "a", "SecretAccessKey": "b", "SessionToken": "c",
-            "Expiration": dt.datetime(2030, 1, 1, tzinfo=dt.timezone.utc)}}, {"Bucket": "b--use1-az4--x-s3"})
+            "Expiration": dt.datetime(2030, 1, 1, tzinfo=dt.UTC)}}, {"Bucket": "b--use1-az4--x-s3"})
         c.create_session(Bucket="b--use1-az4--x-s3")
     assert requests[-1].service == "s3" and requests[-1].operation == "CreateSession" and requests[-1].sent
 

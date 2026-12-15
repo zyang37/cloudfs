@@ -57,7 +57,7 @@ def test_the_directory_is_private(tmp_path):
 
 def test_ids_count_up_and_are_never_reused(tmp_path):
     s = Store(tmp_path)
-    a, b = add(s), add(s)
+    _, b = add(s), add(s)
     s.drop(b)
     assert add(s).id == 3                       # not 2 again: `edit 2` means one action for the whole session
     assert [x.id for x in s.actions()] == [1, 3]

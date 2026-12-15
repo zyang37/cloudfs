@@ -11,7 +11,6 @@ import copy
 import json
 
 import pytest
-
 from fakes import ACCOUNT, cached_view, cc_schema, client_error, make_shell, names, status
 
 PRIMARY = {"AWS::EC2::Instance": "InstanceId", "AWS::EC2::Volume": "VolumeId", "AWS::EC2::SecurityGroup": "Id"}

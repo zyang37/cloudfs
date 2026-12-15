@@ -4,7 +4,6 @@ import json
 import re
 
 import pytest
-
 from fakes import cached_view, cc_schema, make_shell, status
 from test_backup import SETTINGS, world as backup_world
 from test_core import queues_setup

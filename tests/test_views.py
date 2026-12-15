@@ -5,13 +5,12 @@ from __future__ import annotations
 import threading
 
 import pytest
+from fakes import make_shell
 
 from cloudfs import render
 from cloudfs.index import Index, ResourceRecord
 from cloudfs.model import Entry, Kind, Listing, Page, Status
 from cloudfs.views import DirectoryView, EntryView, FileView
-from fakes import make_shell
-
 
 PATH = "/us-east-1/sqs"
 

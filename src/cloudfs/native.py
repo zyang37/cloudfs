@@ -15,9 +15,10 @@ from __future__ import annotations
 
 import contextlib
 import functools
+from collections.abc import Callable, Mapping
 from contextvars import ContextVar
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Callable, Mapping
+from typing import TYPE_CHECKING, Any
 
 from botocore import xform_name
 
@@ -48,7 +49,7 @@ def trusted() -> bool:
     return _trusting.get()
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def paging(service: str, operation: str) -> dict[str, Any] | None:
     """How botocore says the operation pages (its paginator model: the token
     it takes, the token it returns, a "there is more" flag); None when it
@@ -131,9 +132,9 @@ class Lister:
     service: str
     operation: str
     items: str
-    id: str | Callable[[Any, "Ctx", str], str | None] = ""
+    id: str | Callable[[Any, Ctx, str], str | None] = ""
     key: str = ""
-    args: Mapping[str, Any] | Callable[["Ctx", str], Mapping[str, Any]] = field(default_factory=dict)
+    args: Mapping[str, Any] | Callable[[Ctx, str], Mapping[str, Any]] = field(default_factory=dict)
     also: Mapping[str, str] = field(default_factory=dict)
     tokens: tuple[str, str] | None = None
     more: str = ""
@@ -154,7 +155,7 @@ class Lister:
     def operations(self) -> frozenset[tuple[str, str]]:
         return frozenset({(self.service, self.operation)})
 
-    def page(self, ctx: "Ctx", region: str, token: str | None, mine: bool = False) -> tuple[list[Item], str | None]:
+    def page(self, ctx: Ctx, region: str, token: str | None, mine: bool = False) -> tuple[list[Item], str | None]:
         """One page, as Cloud Control's listing gives it: (identifier,
         properties) pairs and the token of the next page. `mine`: only the
         items of this type's `kind` (a shared listing shown as a directory)."""
@@ -174,7 +175,7 @@ class Lister:
             out.append((ident, props))
         return out, more
 
-    def described(self, ctx: "Ctx", region: str, identifier: str, pages: int = DESCRIBED_PAGES) -> dict[str, Any] | None:
+    def described(self, ctx: Ctx, region: str, identifier: str, pages: int = DESCRIBED_PAGES) -> dict[str, Any] | None:
         """What the listing itself says of the resource `identifier`: its
         item as the service gives it (as JSON), with the identifier under
         its property name; None when the first `pages` pages do not list it.
@@ -195,7 +196,7 @@ class Lister:
                 break
         return None
 
-    def _read(self, ctx: "Ctx", region: str, token: str | None) -> tuple[list[tuple[str, Any]], str | None]:
+    def _read(self, ctx: Ctx, region: str, token: str | None) -> tuple[list[tuple[str, Any]], str | None]:
         """One response of the operation: (identifier, item) pairs and the token of the next."""
         kwargs = dict(self.args(ctx, region) if callable(self.args) else self.args)
         how = self.how_it_pages()
@@ -246,14 +247,14 @@ class Reader:
     bucket come by name, not in the order the schema declares them
     (service_apis/order.py): an EC2 instance's handler puts them in that way."""
 
-    read: Callable[["Ctx", str, str], dict[str, Any]]
+    read: Callable[[Ctx, str, str], dict[str, Any]]
     operations: frozenset[tuple[str, str]]
     beyond: frozenset[str] = frozenset()
     by_name: bool = False
 
 
 def reader(service: str, *operations: str, beyond: str = ""
-           ) -> Callable[[Callable[["Ctx", str, str], dict[str, Any]]], Reader]:
+           ) -> Callable[[Callable[[Ctx, str, str], dict[str, Any]]], Reader]:
     """`@reader("ec2", "DescribeKeyPairs")` over a function: the `Reader` it
     is, with the operations of `service` it may send (`beyond`: see Reader;
     names with spaces between)."""

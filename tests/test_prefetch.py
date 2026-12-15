@@ -6,12 +6,12 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
-
-from cloudfs.prefetch import Lookahead, Signal, child_directories
 from fakes import RequestLog, make_shell
 from test_commands import empty_setup
 from test_core import queues_setup
 from test_parallel import world
+
+from cloudfs.prefetch import Lookahead, Signal, child_directories
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -97,10 +97,10 @@ def test_a_listing_a_node_filled_in_part_after_a_cancel_is_not_stored():
 
 @pytest.mark.parametrize("commands, expected", [(["cd ec2"], set()), (["cd ec2", "cd /us-east-1"], {2})])
 def test_exec_only_sends_speculative_requests_between_commands(monkeypatch, commands, expected):
+    from support.fixture_client import FixtureClientFactory
     from typer.testing import CliRunner
 
     from cloudfs import cli
-    from support.fixture_client import FixtureClientFactory
 
     calls = []
 

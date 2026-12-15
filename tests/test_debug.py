@@ -8,12 +8,13 @@ import re
 
 import boto3
 import pytest
+from botocore.exceptions import ClientError
 from botocore.stub import Stubber
+from fakes import make_shell
+from test_core import queues_setup
 
 from cloudfs.debug import DebugLog, brief, want_color
 from cloudfs.guard import Guard, OperationNotAllowed
-from fakes import make_shell
-from test_core import queues_setup
 
 ANSI = re.compile(r"\033\[[0-9;]*m")
 
@@ -43,7 +44,7 @@ def test_an_api_error_prints_its_code():
     c = real_client(g)
     with Stubber(c) as stub:
         stub.add_client_error("list_queues", "AccessDenied", "no", 403)
-        with pytest.raises(Exception):
+        with pytest.raises(ClientError):
             c.list_queues()
     assert re.fullmatch(r"aws us-east-1 sqs ListQueues  AccessDenied \d+ms", out.getvalue().strip())
 

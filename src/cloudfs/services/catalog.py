@@ -60,8 +60,7 @@ from __future__ import annotations
 import functools
 from typing import Any
 
-from ..native import Lister as L
-from ..native import Reader
+from ..native import Lister as L, Reader
 from ..nodes import ResourceDef, ServiceDef, metadata_file
 from . import readers
 from .readers import partition

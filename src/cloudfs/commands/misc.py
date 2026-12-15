@@ -15,14 +15,14 @@ if TYPE_CHECKING:
     from ..shell import Shell
 
 
-def run_whoami(sh: "Shell", a: Args, res: Result) -> None:
+def run_whoami(sh: Shell, a: Args, res: Result) -> None:
     account = sh.ctx.account()
     profile = getattr(sh.ctx.aws, "profile", None)
     res.output = {"account": account, "profile": profile, "home": sh.start}
     res.text = f"account {account}" + (f" (profile {profile})" if profile else "") + f", home {sh.start}"
 
 
-def run_clear(sh: "Shell", a: Args, res: Result) -> None:
+def run_clear(sh: Shell, a: Args, res: Result) -> None:
     """Like clear(1), and the cloud is read afresh: every cached listing,
     resource and file is dropped, so the next command reads the cloud."""
     if a.positional:
@@ -35,15 +35,15 @@ def run_clear(sh: "Shell", a: Args, res: Result) -> None:
     # message says.
 
 
-def run_help(sh: "Shell", a: Args, res: Result) -> None:
+def run_help(sh: Shell, a: Args, res: Result) -> None:
     res.text = res.output = help_text(sh.command_list, sh.writable)
 
 
-def run_exit(sh: "Shell", a: Args, res: Result) -> None:
+def run_exit(sh: Shell, a: Args, res: Result) -> None:
     res.exit = True
 
 
-def run_refresh(sh: "Shell", a: Args, res: Result) -> None:
+def run_refresh(sh: Shell, a: Args, res: Result) -> None:
     if len(a.positional) > 1:
         raise UsageError("usage: refresh [PATH]")
     logical = sh.abs_path(a.positional[0] if a.positional else None)

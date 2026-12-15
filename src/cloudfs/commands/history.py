@@ -91,7 +91,7 @@ class Scope:
                 "type": self.type_name, "resource": self.name}
 
 
-def scope_of(sh: "Shell", logical: str) -> Scope:
+def scope_of(sh: Shell, logical: str) -> Scope:
     """The scope a path names. Resolution is structural, so a resource that no
     longer exists (the point of asking) still has a scope; a service or
     region that never existed is No such file or directory."""
@@ -124,7 +124,7 @@ def scope_of(sh: "Shell", logical: str) -> Scope:
     return Scope(path, "resource", region, service.name, rdef.type_name, name, _candidates(sh, path, region, rdef, name))
 
 
-def _candidates(sh: "Shell", path: str, region: str, rdef: ResourceDef, name: str) -> list[str]:
+def _candidates(sh: Shell, path: str, region: str, rdef: ResourceDef, name: str) -> list[str]:
     """The names CloudTrail may record the resource under: its Cloud Control
     identifier (an id, a name, a queue URL, a topic ARN), its ARN, its
     directory name. An event is the resource's when `Resources` has any."""
@@ -194,7 +194,7 @@ def limit_of(a: Args) -> int:
     return n
 
 
-def _scope_target(sh: "Shell", a: Args) -> str:
+def _scope_target(sh: Shell, a: Args) -> str:
     """The logical path the scope comes from: PATH, `--scope PATH`, or
     `--scope region|service|type|resource` cut from the working directory."""
     word = a.values.get("scope")
@@ -266,13 +266,13 @@ class View:
                 "interface": self.interface, "shown": self.shown}
 
     @classmethod
-    def from_state(cls, d: dict[str, Any]) -> "View":
+    def from_state(cls, d: dict[str, Any]) -> View:
         return cls(Scope(**d["scope"]), d["window"], dt.datetime.fromisoformat(d["start"]),
                    dt.datetime.fromisoformat(d["end"]), bool(d.get("failed")), d.get("action"), d.get("user"),
                    d.get("interface"), d.get("shown", 0))
 
 
-def run(sh: "Shell", a: Args, res: Result) -> None:
+def run(sh: Shell, a: Args, res: Result) -> None:
     ctx = sh.ctx
     limit = limit_of(a)
     if "next" in a.flags:
@@ -304,7 +304,7 @@ def run(sh: "Shell", a: Args, res: Result) -> None:
         res.path = logical
         scope = scope_of(sh, logical)
         res.path = scope.path
-        now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+        now = dt.datetime.now(dt.UTC).replace(microsecond=0)
         start, end, text = window(a, now)
         view = View(scope, text, start, end, "failed" in a.flags, a.values.get("action"), a.values.get("user"),
                     a.values.get("interface"))
@@ -319,7 +319,7 @@ def run(sh: "Shell", a: Args, res: Result) -> None:
     res.text = _text(view, lookup, rows, cont, long="long" in a.flags)
 
 
-def _differs(sh: "Shell", a: Args, view: View) -> str | None:
+def _differs(sh: Shell, a: Args, view: View) -> str | None:
     """`--next` with the last command's options pasted again is fine (round
     20: users re-typed the whole line); an option that names another query is
     not, and this says which (None: the same query, or no option given)."""
@@ -328,7 +328,7 @@ def _differs(sh: "Shell", a: Args, view: View) -> str | None:
         if path != view.scope.path:
             return f"the scope {path}"
     if a.values.get("since") or a.values.get("until"):
-        text = window(a, dt.datetime.now(dt.timezone.utc))[2]
+        text = window(a, dt.datetime.now(dt.UTC))[2]
         if text != view.window:
             return f"the window {text}"
     for k, v in view.filters.items():
@@ -350,7 +350,7 @@ def _json(view: View, lk: Lookup, rows: list[Action], limit: int) -> dict[str, A
         "skipped": dict(lk.skipped), "failed_attempts": dict(lk.failed_actions),
         "more": lk.more, "exhausted": lk.exhausted, "source": SOURCE, "region": view.scope.region,
         "cache": {"events": len(st.events), "pages": st.pages, "from_cache": lk.from_cache,
-                  "read_at": dt.datetime.fromtimestamp(st.fetched_at, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                  "read_at": dt.datetime.fromtimestamp(st.fetched_at, dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
                   if st.fetched_at else None},
     }
 

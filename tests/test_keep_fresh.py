@@ -3,14 +3,14 @@
 import threading
 
 import pytest
+from fakes import client_error, make_shell
+from test_core import queues_setup
+from test_parallel import world
 from typer.testing import CliRunner
 
 from cloudfs.cli import app
 from cloudfs.guard import Budget, BudgetExceeded, Cancelled
 from cloudfs.prefetch import refreshable
-from fakes import client_error, make_shell
-from test_core import queues_setup
-from test_parallel import world
 
 
 def test_what_may_be_kept_fresh():

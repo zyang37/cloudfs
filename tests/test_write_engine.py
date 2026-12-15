@@ -6,13 +6,13 @@ from __future__ import annotations
 import json
 
 import pytest
-
+from fakes import ACCOUNT, client_error, make_write_shell
 from schema_examples import example
+
 from cloudfs.guard import BudgetExceeded
 from cloudfs.model import NotFound
 from cloudfs.write import target
 from cloudfs.write.store import Store
-from fakes import ACCOUNT, client_error, make_write_shell
 
 R = "us-east-1"
 Q = "AWS::SQS::Queue"
@@ -959,7 +959,7 @@ def test_an_update_of_a_resource_that_is_gone_or_cannot_be_re_read_is_not_sent(t
 def test_created_resource_directory_is_visible(tmp_path):
     sh, cloud, engine, store = session(tmp_path, catalog=True, budget=300)
     assert sh.run("ls logs").text is None                                           # hidden: empty
-    a = plan_new(sh, engine, "logs/log-groups/app")
+    plan_new(sh, engine, "logs/log-groups/app")
     push(sh, engine)
     assert store.get(1).state == "succeeded"
     assert sh.run("ls logs").text == "log-groups/"                                  # shown: its own listing decides

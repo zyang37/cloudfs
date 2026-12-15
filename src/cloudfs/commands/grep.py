@@ -5,13 +5,12 @@ walk and read side by side in batches the request budget left covers."""
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Callable, NamedTuple
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 from .. import paths, render, walk
 from ..globbing import in_part
-from ..grep import HELP as GREP_HELP
-from ..grep import USAGE, Options, Search
-from ..grep import parse as parse_grep
+from ..grep import HELP as GREP_HELP, USAGE, Options, Search, parse as parse_grep
 from ..guard import BudgetExceeded, GuardError
 from ..model import IsADirectory, Kind, NodeError, UsageError
 from ..nodes import FileNode, Node, plural
@@ -30,7 +29,7 @@ class _File(NamedTuple):
     named: bool
 
 
-def run(sh: "Shell", a: Args, res: Result) -> None:
+def run(sh: Shell, a: Args, res: Result) -> None:
     """Files are read in order, side by side in batches the request budget
     left covers (as the walk lists directories), so what it prints is the
     same as one at a time; when the budget runs out it stops, and what it
@@ -49,7 +48,7 @@ class GrepRun:
     """One grep: its operands, the files found and not read yet, what went
     wrong on the way, and why it stopped early."""
 
-    def __init__(self, sh: "Shell", o: Options, operands: list[str | None]):
+    def __init__(self, sh: Shell, o: Options, operands: list[str | None]):
         self.sh = sh
         self.o = o
         self.operands = operands

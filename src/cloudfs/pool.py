@@ -12,11 +12,12 @@ from __future__ import annotations
 import queue
 import threading
 import weakref
+from collections.abc import Callable
 from concurrent.futures import Future
-from typing import Any, Callable
+from typing import Any
 
 
-def _work(q: "queue.SimpleQueue", marker: threading.local) -> None:
+def _work(q: queue.SimpleQueue, marker: threading.local) -> None:
     marker.active = True
     while True:
         item = q.get()
@@ -34,7 +35,7 @@ def _work(q: "queue.SimpleQueue", marker: threading.local) -> None:
         del fut, fn, args
 
 
-def _stop(q: "queue.SimpleQueue", n: int) -> None:
+def _stop(q: queue.SimpleQueue, n: int) -> None:
     for _ in range(n):
         q.put(None)
 

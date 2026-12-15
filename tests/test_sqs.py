@@ -7,7 +7,7 @@ import json
 
 from fakes import ACCOUNT, cached_count, cached_view, cc_schema, client_error, make_shell, names
 
-UTC = dt.timezone.utc
+UTC = dt.UTC
 
 
 def url(region: str, name: str) -> str:

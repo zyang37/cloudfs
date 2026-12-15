@@ -14,8 +14,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-from cloudfs.write import editor
 from fakes import make_write_shell
+
+from cloudfs.write import editor
 
 TESTS = Path(__file__).resolve().parent
 DRIVER = """

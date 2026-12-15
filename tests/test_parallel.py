@@ -11,6 +11,9 @@ import time
 from collections import Counter
 
 import pytest
+from fakes import ACCOUNT, RequestLog, make_shell
+from test_core import regions_setup
+from test_ec2 import World
 
 from cloudfs.aws import client_config
 from cloudfs.debug import DebugLog
@@ -18,9 +21,6 @@ from cloudfs.guard import Budget, BudgetExceeded, Guard, OperationNotAllowed
 from cloudfs.index import Index
 from cloudfs.prefetch import Lookahead, Signal
 from cloudfs.vfs import Ctx
-from fakes import ACCOUNT, RequestLog, make_shell
-from test_core import regions_setup
-from test_ec2 import World
 
 DELAY = 0.05  # seconds per fake AWS call
 REGIONS = ["us-east-1", "us-west-2", "eu-west-1", "ap-south-1"]
@@ -575,8 +575,9 @@ def test_dropped_sessions_leave_no_threads_behind():
 
 
 def test_a_find_over_a_bucket_of_many_pages_stops_where_one_at_a_time_does(monkeypatch):
-    from cloudfs.services import s3
     from test_s3 import FakeS3
+
+    from cloudfs.services import s3
 
     monkeypatch.setattr(s3, "PAGE", 2)   # 24 prefixes of 30 keys: 15 pages each, 10 loaded
 

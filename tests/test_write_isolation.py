@@ -14,11 +14,11 @@ import sys
 from pathlib import Path
 
 import pytest
+from fakes import make_shell
 
 from cloudfs import write as write_mode
 from cloudfs.commands import COMMANDS, WRITE_NAMES
 from cloudfs.guard import Budget, Guard, OperationNotAllowed, default_allowlist
-from fakes import make_shell
 
 SRC = Path(__file__).resolve().parent.parent / "src" / "cloudfs"
 WRITES = sorted(write_mode.WRITES)

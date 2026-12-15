@@ -5,10 +5,10 @@ from __future__ import annotations
 import time
 
 import pytest
-
-from schema_examples import example
-from cloudfs.write.schema import NoSchema, collect, load, strip
 from fakes import FakeCloudControl, client_error, make_shell
+from schema_examples import example
+
+from cloudfs.write.schema import NoSchema, collect, load, strip
 
 
 def test_a_type_without_an_update_handler_has_nothing_mutable():

@@ -30,9 +30,10 @@ def test_public_options(command, specific):
 @pytest.mark.parametrize("command", ["shell", "serve"])
 @pytest.mark.parametrize("policy", [None, "heat", "learned", "invalid"])
 def test_prefetch_selection(command, policy, tmp_path, monkeypatch):
+    from fakes import FakeFactory
+
     from cloudfs import cli
     from cloudfs.serve import Server
-    from fakes import FakeFactory
 
     monkeypatch.setattr(cli, "default_index_path", lambda *_: ":memory:")
     monkeypatch.setattr(cli, "Boto3Factory", lambda guard, **kwargs: FakeFactory(guard))
@@ -67,8 +68,9 @@ def test_prefetch_selection(command, policy, tmp_path, monkeypatch):
 @pytest.mark.parametrize("text", [False, True], ids=["json", "text"])
 def test_exec_stops_on_startup_error(monkeypatch, tmp_path, text):
     from botocore.exceptions import NoCredentialsError
-    from cloudfs import cli
     from fakes import FakeFactory
+
+    from cloudfs import cli
 
     def missing_credentials(region, params):
         raise NoCredentialsError()
@@ -98,8 +100,9 @@ def test_exec_stops_on_startup_error(monkeypatch, tmp_path, text):
 def test_exec_cache_follows_aws_identity_across_profile_switches(monkeypatch, tmp_path):
     import os
 
-    from cloudfs import cli
     from fakes import FakeFactory
+
+    from cloudfs import cli
 
     profiles = {
         "dev": ("111111111111", "reader", "first"),

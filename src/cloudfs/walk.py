@@ -11,8 +11,9 @@ from __future__ import annotations
 
 import fnmatch
 from collections import deque
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
-from typing import Any, Callable, Iterator
+from typing import Any
 
 from . import globbing, paths
 from .guard import BudgetExceeded, GuardError

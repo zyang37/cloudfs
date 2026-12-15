@@ -9,14 +9,13 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
+from fakes import make_shell
 
 from cloudfs.guard import Budget, BudgetExceeded, Cancelled
 from cloudfs.index import Index
 from cloudfs.model import Denied, Entry, Kind, NodeError, NotFound, Page, ResourceRead, ResourceRecord, Status
 from cloudfs.nodes import FileNode, Node, ResourceDef, ResourceNode
 from cloudfs.services import ec2, kms, sns
-from fakes import make_shell
-
 
 PATH = "/us-east-1/sqs"
 
