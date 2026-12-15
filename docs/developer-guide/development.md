@@ -59,7 +59,7 @@ and `tests/test_write_commands.py`: add a row there for each new command.
 
 The demos on the home page are drawn by `docs/assets/make_demo.py`, which runs the
 real shell on fake AWS answers. After changing what `ls`, `cd` or `tree` print,
-draw them again (on macOS, for its font) and look at the result:
+draw them again (on macOS, for its fonts) and look at the result:
 
 ```sh
 uv run --with pillow python docs/assets/make_demo.py

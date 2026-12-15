@@ -21,11 +21,11 @@ Built for AI agents and programmers.
 
 <picture class="cfs-demo cfs-demo--light">
   <source srcset="assets/demo-browse-light.png" media="(prefers-reduced-motion: reduce)">
-  <img src="assets/demo-browse-light.gif" loading="lazy" width="1648" height="680" alt="Browsing through your cloud infrastructure. Listing EC2 instances, SQS queues, S3 buckets and Lambda functions takes a different AWS CLI command for each: ec2 describe-instances, sqs list-queues, s3 ls and lambda list-functions. CloudFS lists the services in a region with ls, then uses ls, ll and cd for all of them.">
+  <img src="assets/demo-browse-light.gif" loading="lazy" width="1648" height="768" alt="Browsing through your cloud infrastructure. Listing EC2 instances, SQS queues, S3 buckets and Lambda functions takes a different AWS CLI command for each: ec2 describe-instances, sqs list-queues, s3 ls and lambda list-functions. CloudFS lists the services in a region with ls, then uses ls, ll and cd for all of them.">
 </picture>
 <picture class="cfs-demo cfs-demo--dark">
   <source srcset="assets/demo-browse-dark.png" media="(prefers-reduced-motion: reduce)">
-  <img src="assets/demo-browse-dark.gif" loading="lazy" width="1648" height="680" alt="Browsing through your cloud infrastructure. Listing EC2 instances, SQS queues, S3 buckets and Lambda functions takes a different AWS CLI command for each: ec2 describe-instances, sqs list-queues, s3 ls and lambda list-functions. CloudFS lists the services in a region with ls, then uses ls, ll and cd for all of them.">
+  <img src="assets/demo-browse-dark.gif" loading="lazy" width="1648" height="768" alt="Browsing through your cloud infrastructure. Listing EC2 instances, SQS queues, S3 buckets and Lambda functions takes a different AWS CLI command for each: ec2 describe-instances, sqs list-queues, s3 ls and lambda list-functions. CloudFS lists the services in a region with ls, then uses ls, ll and cd for all of them.">
 </picture>
 
 </div>
@@ -145,11 +145,11 @@ different command. In CloudFS, `tree -a` shows both, under `.versions/` and
 
 <picture class="cfs-demo cfs-demo--light">
   <source srcset="assets/demo-bucket-light.png" media="(prefers-reduced-motion: reduce)">
-  <img src="assets/demo-bucket-light.gif" loading="lazy" width="1648" height="680" alt="What is in my S3 bucket? With the AWS CLI, s3 ls prints nothing, and list-object-versions and list-multipart-uploads then show an old version and an unfinished upload. In CloudFS, tree -a shows both.">
+  <img src="assets/demo-bucket-light.gif" loading="lazy" width="1648" height="768" alt="What is in my S3 bucket? With the AWS CLI, s3 ls prints nothing, and list-object-versions and list-multipart-uploads then show an old version and an unfinished upload. In CloudFS, tree -a shows both.">
 </picture>
 <picture class="cfs-demo cfs-demo--dark">
   <source srcset="assets/demo-bucket-dark.png" media="(prefers-reduced-motion: reduce)">
-  <img src="assets/demo-bucket-dark.gif" loading="lazy" width="1648" height="680" alt="What is in my S3 bucket? With the AWS CLI, s3 ls prints nothing, and list-object-versions and list-multipart-uploads then show an old version and an unfinished upload. In CloudFS, tree -a shows both.">
+  <img src="assets/demo-bucket-dark.gif" loading="lazy" width="1648" height="768" alt="What is in my S3 bucket? With the AWS CLI, s3 ls prints nothing, and list-object-versions and list-multipart-uploads then show an old version and an unfinished upload. In CloudFS, tree -a shows both.">
 </picture>
 
 ## Ways to run it

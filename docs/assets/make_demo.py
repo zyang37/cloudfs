@@ -6,13 +6,15 @@ site's light and dark colors: demo-browse (listing an account) and demo-bucket
 
 The CloudFS panes run the real shell on fake AWS answers (tests/fakes.py and
 tests/regression/account.py). The AWS CLI panes are what aws-cli 2.25.5 printed
-for the same resources, served by a local stand-in for AWS. The font is Menlo,
-so run this on macOS.
+for the same resources, served by a local stand-in for AWS. The fonts are San
+Francisco and SF Mono, so run this on macOS.
 """
 
 from __future__ import annotations
 
 import datetime as dt
+import functools
+import re
 import sys
 import textwrap
 from collections.abc import Callable
@@ -123,33 +125,51 @@ def cloudfs(setup: Callable[[FakeFactory], None], *commands: str, **options) -> 
 
 # --- drawing ----------------------------------------------------------------------
 SCALE = 2  # every size below is in points; the GIF has twice as many pixels
-W, HEADER, FOOTER, ROW, ROWS, SIDE = 824, 38, 42, 17, 14, 204
-H = HEADER + ROWS * ROW + 22 + FOOTER
+W, HEADER, PAD, ROW, ROWS = 824, 74, 24, 20, 14
+H = HEADER + 14 + ROWS * ROW + 16
 THEMES = {
-    "light": {"window": "#ffffff", "bar": "#eef1f5", "line": "#cfd6e0", "text": "#3a4454", "muted": "#667184",
-              "bright": "#0d1017", "orange": "#c8430f", "gold": "#8a5b00", "teal": "#0b7570"},
-    "dark": {"window": "#161b24", "bar": "#1f2632", "line": "#343f50", "text": "#c9d1dc", "muted": "#8793a5",
-             "bright": "#ffffff", "orange": "#ff7a45", "gold": "#f5c451", "teal": "#5cc8c2"},
+    "light": {"window": "#ffffff", "panel": "#f1f3f6", "pill": "#ffffff", "line": "#e4e7ec", "faint": "#b9c0cc",
+              "text": "#3f4856", "muted": "#687182", "bright": "#0d1017", "orange": "#c8430f", "blue": "#1f5fd0",
+              "green": "#16744a", "gold": "#8a5b00", "teal": "#0b7570"},
+    "dark": {"window": "#141922", "panel": "#1e2530", "pill": "#333d4d", "line": "#28303d", "faint": "#4a5568",
+             "text": "#bcc5d1", "muted": "#8793a5", "bright": "#f5f7fa", "orange": "#ff7a45", "blue": "#82b4ff",
+             "green": "#86d3a5", "gold": "#f5c451", "teal": "#5cc8c2"},
 }
 color = dict(THEMES["light"])  # the theme being drawn
+TABS = (("AWS CLI", "bright"), ("CloudFS", "orange"))
 FOUND = {"ledger.csv": ("48.3 GB old version", "gold"), "export.bin": ("unfinished upload", "teal")}
 
+# What gets a color, as (pattern, color, bold). The first match at a position wins.
+OUTPUT = [(f'"?{re.escape(name)}["/]?', accent, True) for name, (_, accent) in FOUND.items()] + [
+    (r'"[^"]*"(?=:)', "blue", False),  # a JSON key
+    (r'"(?:\\.|[^"\\])*"', "green", False),  # a JSON string
+    (r"[\w.-]+/(?=\s|$)", "blue", False),  # a directory
+]
+COMMAND = [(r"^\S+( (ec2|sqs|s3|s3api|lambda) [a-z-]+(?= |$))?", "bright", True),
+           (r'"[^"]*"?', "green", False), (r"(?<= )--?[a-z-]+", "muted", False)]
 
-def font(size: float, bold: bool = False) -> ImageFont.FreeTypeFont:
-    return ImageFont.truetype("/System/Library/Fonts/Menlo.ttc", round(size * SCALE), index=int(bold))
+
+def font(file: str, size: float, weight: str) -> ImageFont.FreeTypeFont:
+    face = ImageFont.truetype(f"/System/Library/Fonts/{file}.ttf", round(size * SCALE))
+    face.set_variation_by_name(weight)
+    return face
 
 
-BODY, BODY_BOLD, HEAD, SMALL, TINY = font(13), font(13, True), font(16, True), font(12, True), font(10.5)
+MONO, MONO_BOLD = font("SFNSMono", 12.5, "Regular"), font("SFNSMono", 12.5, "Semibold")
+CHIP = font("SFNSMono", 11.5, "Semibold")
+TITLE, NOTE, TAB, SMALL = (font("SFNS", 16, "Semibold"), font("SFNS", 13, "Regular"), font("SFNS", 12.5, "Medium"),
+                           font("SFNS", 11, "Regular"))
+CELL = MONO.getlength("M") / SCALE  # the width of one character
 
 
 @dataclass
 class Pane:
     name: str
-    accent: str
-    note: str  # what to notice, beside the name
+    note: str  # what to notice, under the task
     cols: int  # where its text wraps
     bucket: bool = False  # draw the bucket beside the text
-    lines: list[tuple[str, str, int]] = field(default_factory=list)  # (text, color, length of its prompt)
+    typing: bool = True  # show the cursor
+    lines: list[tuple[str, int]] = field(default_factory=list)  # (text, length of its prompt)
     caption: str = ""
     chips: dict[str, float] = field(default_factory=dict)  # name -> how far above its place it still is
 
@@ -158,61 +178,139 @@ def xy(*points: float) -> list[int]:
     return [round(p * SCALE) for p in points]
 
 
-def draw_line(d: ImageDraw.ImageDraw, x: float, y: float, text: str, tone: str, prompt: int) -> None:
+SMOOTH = 4  # Pillow draws shapes with hard edges, so draw them larger and shrink them
+
+
+@functools.cache
+def rounded(w: float, h: float, radius: float) -> Image.Image:
+    big = Image.new("L", xy(w * SMOOTH, h * SMOOTH))
+    ImageDraw.Draw(big).rounded_rectangle((0, 0, big.width - 1, big.height - 1), radius * SCALE * SMOOTH, 255)
+    return big.resize(xy(w, h), Image.Resampling.LANCZOS)
+
+
+def box(img: Image.Image, x: float, y: float, w: float, h: float, radius: float, fill: str, edge: str = "") -> None:
+    if edge:
+        box(img, x, y, w, h, radius, edge)
+        x, y, w, h, radius = x + 1, y + 1, w - 2, h - 2, radius - 1
+    img.paste(color[fill], tuple(xy(x, y)), rounded(w, h, radius))
+
+
+def spans(text: str, rules: list[tuple[str, str, bool]], tone: str) -> list[tuple[int, str, str, bool]]:
+    """Split `text` into (column, part, color, bold) by the first rule matching at each position."""
+    found, at = [], 0
+    while at < len(text):
+        hits = [(m.start(), n, m) for n, (pattern, _, _) in enumerate(rules)
+                if (m := re.compile(pattern).search(text, at)) and m.group()]
+        if not hits:
+            break
+        start, n, match = min(hits, key=lambda hit: hit[:2])
+        found += [(at, text[at:start], tone, False), (start, match.group(), *rules[n][1:])]
+        at = match.end()
+    return [*found, (at, text[at:], tone, False)]
+
+
+def draw_line(d: ImageDraw.ImageDraw, x: float, y: float, text: str, prompt: int) -> None:
+    """One row of the terminal, `y` being its middle."""
     if prompt:
-        d.text(xy(x, y), text[:prompt], color["muted"], BODY)
-        d.text((x * SCALE + BODY.getlength(text[:prompt]), y * SCALE), text[prompt:], color["bright"], BODY_BOLD)
-        return
-    d.text(xy(x, y), text, color[tone], BODY)
-    for name, (_, accent) in FOUND.items():  # the two names worth finding keep one color everywhere
-        if name in text:
-            d.text((x * SCALE + BODY.getlength(text[:text.index(name)]), y * SCALE), name, color[accent], BODY_BOLD)
+        path = re.match(r"(cloudfs:)(.*)(\$ )$", text[:prompt])
+        parts = [(0, path[1], "muted", False), (len(path[1]), path[2], "orange", False),
+                 (prompt - 2, "$", "muted", False)] if path else [(0, "$", "muted", False)]
+        parts += [(prompt + column, *rest) for column, *rest in spans(text[prompt:], COMMAND, "text")]
+    else:
+        branches = len(text) - len(text.lstrip("│├└─ \xa0"))
+        for column, char in enumerate(text[:branches]):  # joined up, which the font's own are not at this spacing
+            left, middle = x + column * CELL, x + (column + 0.5) * CELL
+            if char in "│├└":
+                d.line(xy(middle, y - ROW / 2, middle, y if char == "└" else y + ROW / 2), color["faint"], SCALE)
+            if char in "├└─":
+                d.line(xy(left if char == "─" else middle, y, left + CELL, y), color["faint"], SCALE)
+        parts = [(branches + column, *rest) for column, *rest in spans(text[branches:], OUTPUT, "text")]
+    for column, part, tone, bold in parts:
+        d.text(xy(x + column * CELL, y), part, color[tone], MONO_BOLD if bold else MONO, anchor="lm")
 
 
-def draw_bucket(d: ImageDraw.ImageDraw, cx: float, top: float, pane: Pane) -> None:
-    top += 24
-    wide, narrow, deep = 94, 78, 144
-    d.polygon(xy(cx - wide, top, cx + wide, top, cx + narrow, top + deep, cx - narrow, top + deep), color["bar"])
-    d.line(xy(cx - wide, top, cx - narrow, top + deep, cx + narrow, top + deep, cx + wide, top), color["muted"],
-           2 * SCALE, "curve")
+@functools.cache
+def bucket_shape(wide: float, narrow: float, deep: float, lip: float, inset: float) -> Image.Image:
+    """A bucket seen from the side, filled, `inset` smaller all round."""
+    size, bend = SCALE * SMOOTH, 16 - inset
+    big = Image.new("L", (round(2 * wide * size), round((deep + 2 * lip) * size)))
+    d = ImageDraw.Draw(big)
+    brim, foot, floor = wide - inset, narrow - inset, lip + deep - inset
+    lean = (brim - foot) / (floor - lip)  # how far a side moves in for each point down
+    start, corner, end = (foot + lean * bend, floor - bend), (foot, floor), (foot - bend, floor)
+    curve = [tuple((1 - t) ** 2 * p + 2 * t * (1 - t) * q + t * t * r for p, q, r in zip(start, corner, end, strict=True))
+             for t in (step / 24 for step in range(25))]
+    right = [(brim, lip), *curve]
+    d.polygon([((wide + x) * size, y * size) for x, y in right + [(-x, y) for x, y in reversed(right)]], 255)
+    d.ellipse([v * size for v in (inset, inset, 2 * wide - inset, 2 * lip - inset)], 255)
+    return big.resize((big.width // SMOOTH, big.height // SMOOTH), Image.Resampling.LANCZOS)
+
+
+def draw_bucket(img: Image.Image, cx: float, top: float, pane: Pane) -> None:
+    wide, narrow, deep, lip = 94, 80, 168, 9
+    corner = tuple(xy(cx - wide, top))
+    img.paste(color["faint"], corner, bucket_shape(wide, narrow, deep, lip, 0))
+    img.paste(color["panel"], corner, bucket_shape(wide, narrow, deep, lip, 1.5))
+    for inset, tone in ((0, "faint"), (1.5, "window")):  # the opening
+        img.paste(color[tone], tuple(xy(cx - wide + inset, top + inset)),
+                  rim(2 * (wide - inset), 2 * (lip - inset)))
+    d = ImageDraw.Draw(img)
     for slot, (name, lift) in enumerate(pane.chips.items()):
         note, accent = FOUND[name]
-        y = top + deep - 54 - slot * 50 - lift
-        d.rounded_rectangle(xy(cx - 70, y, cx + 70, y + 44), 6 * SCALE, color["window"], color[accent], SCALE)
-        d.text(xy(cx, y + 14), name, color[accent], SMALL, anchor="mm")
-        d.text(xy(cx, y + 31), note, color["text"], TINY, anchor="mm")
-    d.ellipse(xy(cx - wide, top - 9, cx + wide, top + 9), outline=color["muted"], width=2 * SCALE)
-    d.text(xy(cx, top + deep + 22), pane.caption, color["text"], SMALL, anchor="mm")
+        y = top + lip + deep - 60 - slot * 54 - lift
+        box(img, cx - 69, y, 138, 47, 8, "window", "line")
+        box(img, cx - 58, y + 13, 7, 7, 3.5, accent)
+        d.text(xy(cx - 44, y + 16.5), name, color[accent], CHIP, anchor="lm")
+        d.text(xy(cx - 44, y + 32.5), note, color["muted"], SMALL, anchor="lm")
+    d.text(xy(cx, top + deep + 2 * lip + 14), pane.caption, color["text"], TAB, anchor="mm")
 
 
-def theme_palette() -> Image.Image:
-    """The theme's colors, and the steps between each and its background that smooth the text."""
-    steps = []
-    for ground in (color["window"], color["bar"]):
-        back = ImageColor.getrgb(ground)
-        for value in color.values():
-            ink = ImageColor.getrgb(value)
-            steps += [round(b + (f - b) * step / 5) for step in range(1, 6) for b, f in zip(back, ink, strict=True)]
+@functools.cache
+def rim(w: float, h: float) -> Image.Image:
+    big = Image.new("L", xy(w * SMOOTH, h * SMOOTH))
+    ImageDraw.Draw(big).ellipse((0, 0, big.width - 1, big.height - 1), 255)
+    return big.resize(xy(w, h), Image.Resampling.LANCZOS)
+
+
+def to_palette(frames: list[Image.Image]) -> list[Image.Image]:
+    """`frames` in the theme's colors and the steps between each and its background that smooth the text."""
+    inks = [ImageColor.getrgb(value) for value in color.values()]
+    steps = [tuple(round(b + (f - b) * step / 8) for b, f in zip(ImageColor.getrgb(ground), ink, strict=True))
+             for ground in (color["window"], color["panel"]) for ink in inks for step in range(1, 8)]
+    # Pillow rounds a color down to a multiple of 4 before looking for the nearest. Round the palette
+    # down too, and put the real colors back after, or white comes out gray.
+    real: dict[tuple[int, ...], tuple[int, ...]] = {}
+    for rgb in inks + steps:
+        real.setdefault(tuple(v & ~3 for v in rgb), rgb)
     palette = Image.new("P", (1, 1))
-    palette.putpalette(steps)
-    return palette
+    palette.putpalette([v for rgb in real for v in rgb])
+    drawn = [frame.quantize(palette=palette, dither=Image.Dither.NONE) for frame in frames]
+    for frame in drawn:
+        frame.putpalette([v for rgb in real.values() for v in rgb])
+    return drawn
 
 
 def draw(task: str, pane: Pane) -> Image.Image:
-    """The interface and a note on top, its terminal text, and the task at the bottom."""
+    """The task and a note on top, beside the two interfaces as tabs, and the terminal under them."""
     img = Image.new("RGB", (W * SCALE, H * SCALE), color["window"])
     d = ImageDraw.Draw(img)
-    for top, bottom, edge in ((0, HEADER, HEADER), (H - FOOTER, H, H - FOOTER)):
-        d.rectangle(xy(0, top, W, bottom), color["bar"])
-        d.line(xy(0, edge, W, edge), color["line"], SCALE)
-    d.text(xy(16, HEADER / 2), pane.name, color[pane.accent], HEAD, anchor="lm")
-    d.text((16 * SCALE + HEAD.getlength(pane.name + " ") + 6 * SCALE, HEADER / 2 * SCALE), pane.note, color["text"], BODY,
-           anchor="lm")
-    d.text(xy(W / 2, H - FOOTER / 2), task, color["bright"], HEAD, anchor="mm")
-    for row, (text, tone, prompt) in enumerate(pane.lines[-ROWS:]):
-        draw_line(d, 16, HEADER + 10 + row * ROW, text, tone, prompt)
+    d.text(xy(PAD, 27), task, color["bright"], TITLE, anchor="lm")
+    d.text(xy(PAD, 49), pane.note, color["muted"], NOTE, anchor="lm")
+    tab, left = 78, W - PAD - 2 * 78 - 6
+    box(img, left, 21, 2 * tab + 6, 32, 9, "panel")
+    for n, (name, accent) in enumerate(TABS):
+        x, shown = left + 3 + n * tab, name == pane.name
+        if shown:
+            box(img, x, 24, tab, 26, 6.5, "pill")
+        d.text(xy(x + tab / 2, 37), name, color[accent if shown else "muted"], TAB, anchor="mm")
+    d.line(xy(0, HEADER, W, HEADER), color["line"], SCALE)
+    rows = pane.lines[-ROWS:]
+    for row, (text, prompt) in enumerate(rows):
+        draw_line(d, PAD, HEADER + 14 + (row + 0.5) * ROW, text, prompt)
+    if pane.typing and rows:
+        box(img, PAD + len(rows[-1][0]) * CELL + 1, HEADER + 14 + (len(rows) - 1) * ROW + 2, CELL, ROW - 4, 1.5, "muted")
     if pane.bucket:
-        draw_bucket(d, W - SIDE / 2, HEADER + 6, pane)
+        draw_bucket(img, W - PAD - 94, HEADER + 22, pane)
     return img
 
 
@@ -236,17 +334,19 @@ class Film:
             at_once: int = 100) -> None:
         """Type `command`, then print `output`, `at_once` lines a frame."""
         pane = self.pane
-        if pane.lines and pane.lines[-1][2] == 0:
-            pane.lines.append(("", "text", 0))
-        pane.lines.append((prompt, "bright", len(prompt)))
+        if pane.lines and pane.lines[-1][1] == 0:
+            pane.lines.append(("", 0))
+        pane.lines.append((prompt, len(prompt)))
+        pane.typing = True
         for end in range(0, len(command) + 3, 3):
-            pane.lines[-1] = (prompt + command[:end], "bright", len(prompt))
+            pane.lines[-1] = (prompt + command[:end], len(prompt))
             self.shot(60)
         self.shot(250)
+        pane.typing = False
         lines = [part for line in output.expandtabs().splitlines()
                  for part in (textwrap.wrap(line, pane.cols, break_on_hyphens=False) if len(line) > pane.cols else [line])]
         for i in range(0, len(lines), at_once):
-            pane.lines += [(line, "text", 0) for line in lines[i:i + at_once]]
+            pane.lines += [(line, 0) for line in lines[i:i + at_once]]
             self.shot(60)
 
     def drop(self, *names: str) -> None:
@@ -257,8 +357,7 @@ class Film:
     def save(self, name: str) -> None:
         """Write name.gif, and name.png for readers who asked for less motion."""
         self.frames[-1].save(HERE / f"{name}.png", optimize=True)
-        palette = theme_palette()
-        frames = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in self.frames]
+        frames = to_palette(self.frames)
         path = HERE / f"{name}.gif"
         frames[0].save(path, save_all=True, append_images=frames[1:], duration=self.times, loop=0, optimize=True)
         print(f"{path.name}: {len(frames)} frames, {sum(self.times) / 1000:.1f} s, {path.stat().st_size / 1024:.0f} KB")
@@ -266,13 +365,13 @@ class Film:
 
 def browse() -> Film:
     film = Film("Browsing through your cloud infrastructure")
-    film.start(Pane("AWS CLI", "bright", "1000+ service- and resource-specific commands", 96))
+    film.start(Pane("AWS CLI", "1000+ service- and resource-specific commands", 96))
     for command, output in AWS_LISTS:
         film.run(command, output)
         film.shot(700)
     film.shot(2200)
 
-    film.start(Pane("CloudFS", "orange", "commands coding agents and programmers already know", 96))
+    film.start(Pane("CloudFS", "Commands coding agents and programmers already know", 96))
     for prompt, command, output in cloudfs(
             account.setup, "ls", "ll ec2/instances", "ls sqs", "ls s3", "cd lambda/functions", "ls",
             catalog=True, explorer=True, budget=200, service_apis="all"):
@@ -285,7 +384,7 @@ def browse() -> Film:
 def bucket() -> Film:
     listing, tree = cloudfs(pilot_data, "ls -l s3/pilot-data", "tree -a s3/pilot-data")
     film = Film("What is in my S3 bucket?")
-    aws = Pane("AWS CLI", "bright", "old versions and uploads each need their own command", 72, bucket=True)
+    aws = Pane("AWS CLI", "Old versions and uploads each need their own command", 72, bucket=True)
     film.start(aws)
     film.run("aws s3 ls s3://pilot-data")
     aws.caption = "looks empty"
@@ -299,7 +398,7 @@ def bucket() -> Film:
     film.drop("export.bin")
     film.shot(1800)
 
-    cfs = Pane("CloudFS", "orange", "old versions and uploads are directories in the bucket", 72, bucket=True)
+    cfs = Pane("CloudFS", "Old versions and uploads are directories in the bucket", 72, bucket=True)
     film.start(cfs)
     film.run(listing[1], listing[2], prompt=listing[0])
     film.shot(1800)
