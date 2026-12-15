@@ -28,6 +28,7 @@ and the corresponding user documentation together.
 - Keep the default suite offline. Use `tests/fakes.py` and `tests/fixtures/` instead of real AWS clients.
 - Run the focused tests listed in the development guide while working, then the full suite before finishing.
 - Never run `--update-golden` just to make a regression test pass. Use it only for an intended output change, and review the diff.
+- When changing how CloudFS reads, caches, or prefetches, run `uv run pytest -q tests/perf --perf`. Use `--update-baseline` only for an intended change, and review the diff.
 - Report skipped tests. The emulator undo test is skipped when `aws-emulator` is not installed.
 
 ## Commit messages

@@ -29,6 +29,28 @@ the offline suite. To run it alone, use `uv run pytest -q tests/regression`.
 
 Write mode, `history` and background prefetch are not covered here. They have their own tests.
 
+### Performance tests
+
+`tests/perf/` measures CloudFS on a made-up account, without AWS. It takes a few minutes, so it
+runs only when asked:
+
+```sh
+uv run pytest -q tests/perf --perf
+```
+
+| File | Measures | Fails when |
+|---|---|---|
+| `test_requests.py` | AWS requests per command, in a small and a large account | a command sends more than its baseline: any increase up to 19 requests, over 5% above that |
+| `test_waiting.py` | time spent waiting on AWS, when every request takes 50 ms | it is over 25% above the baseline, plus half a request |
+| `test_hit_rate.py` | how often prefetch has the answer ready, and the requests it spends | the hit rate drops more than 2 points, or background requests rise more than 10% |
+| `test_own_cost.py` | CloudFS's own time, start, memory and cache size | time grows much faster than the directory, or a long session keeps growing |
+
+The numbers are printed at the end of each run. Seconds and megabytes depend on the machine, so
+they are only printed. The rest is compared with `tests/perf/baseline.json`.
+
+After an intended change, or an improvement worth keeping, run with `--perf --update-baseline` and
+review the diff. The limits are in `tests/perf/conftest.py`.
+
 ## Linting
 
 Run `uv run ruff check` to lint the code, and `uv run ruff check --fix` to apply
