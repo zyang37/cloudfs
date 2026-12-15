@@ -12,7 +12,7 @@ Read the [README](README.md), [development guide](docs/development.md), and
 
 ## Checks
 
-Run `uv sync` and `uv run pytest -q`. Keep behavior changes, regression tests,
+Run `uv sync`, `uv run ruff check`, and `uv run pytest -q`. Keep behavior changes, regression tests,
 and the corresponding user documentation together.
 
 ## Implementation rules

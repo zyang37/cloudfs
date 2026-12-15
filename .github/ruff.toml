@@ -1,0 +1,16 @@
+line-length = 120
+
+[lint]
+# BLE001: a broad `except Exception` needs a `noqa` that says why.
+select = ["E4", "E7", "E9", "F", "W", "I", "B", "BLE", "UP"]
+ignore = [
+    "B905",  # zip() without strict=
+    "UP042", # StrEnum changes how (str, Enum) members print
+]
+
+[lint.per-file-ignores]
+# By file name: a path here would be relative to .github/.
+"test_*.py" = ["E731"] # short lambda helpers
+
+[lint.isort]
+combine-as-imports = true

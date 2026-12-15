@@ -17,6 +17,13 @@ starts its own local emulator if `aws-emulator` is on `PATH` or
 `AWS_EMULATOR_BIN` points to the executable. Pytest skips that test when the
 binary is unavailable.
 
+## Linting
+
+Run `uv run ruff check` to lint the code, and `uv run ruff check --fix` to apply
+safe fixes. The rules are in `.github/ruff.toml`. When a line needs an exception, add a
+`noqa` comment with the rule code and the reason. The project does not use
+`ruff format`.
+
 ## Code layout
 
 | Change | Start here | Verification |
