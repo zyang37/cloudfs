@@ -181,5 +181,18 @@ All three are read-only unless you add `--write`.
 
 ## Paper
 
-[CloudFS: An Agent-Native Interface for Cloud Infrastructure Management](https://zyang37.github.io/files/cloudfs.pdf).
-Zhenning Yang, Minghao Li, Kaden Gruizenga, Yiming Qiu, Hui Guan, Ang Chen.
+For the design and evaluation of CloudFS, read the paper,
+[*CloudFS: An Agent-Native Interface for Cloud Infrastructure Management*](https://arxiv.org/abs/2612.23711).
+If you use CloudFS in your research, please cite:
+
+```bibtex
+@misc{yang2026cloudfsagentnativeinterfacecloud,
+      title={CloudFS: An Agent-Native Interface for Cloud Infrastructure Management},
+      author={Zhenning Yang and Minghao Li and Kaden Gruizenga and Yiming Qiu and Hui Guan and Ang Chen},
+      year={2026},
+      eprint={2612.23711},
+      archivePrefix={arXiv},
+      primaryClass={cs.DC},
+      url={https://arxiv.org/abs/2612.23711},
+}
+```
