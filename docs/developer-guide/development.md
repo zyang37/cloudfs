@@ -93,6 +93,32 @@ macOS, for its fonts) and look at the result:
 uv run --with pillow python docs/assets/make_demo.py
 ```
 
+## Releasing
+
+The **Release** workflow (`.github/workflows/release.yml`) tests CloudFS, builds the
+wheel and source archive, and uploads them as the package `cfs`. The command and the
+Python import are still named `cloudfs`.
+
+1. On GitHub, open **Actions > Release > Run workflow** and keep the branch on `main`.
+2. Enter the version without a `v`, such as `0.1.0` or `0.2.0a1`
+   ([version format](https://packaging.python.org/en/latest/discussions/versioning/)).
+   To release something other than the latest commit, enter a commit from `main`.
+3. Leave **Upload to PyPI** unchecked for a trial run. It uploads to TestPyPI and
+   creates no tag or release.
+4. Run it again with **Upload to PyPI** checked. After the upload, the workflow tags the
+   commit `v<version>` and drafts a GitHub release with generated notes.
+5. Open **Releases**, edit the draft, and publish it.
+
+A version uploaded to PyPI cannot be replaced, even if you delete it. If a job fails after
+the upload, use **Re-run failed jobs**.
+
+The workflow reads its upload tokens from the repository secrets `TEST_PYPI_API_TOKEN` and
+`PYPI_API_TOKEN`.
+
+The version in `src/cloudfs/__init__.py` is a placeholder that the workflow replaces, so a
+release needs no version change in the code. To build locally, run `uv build`. The files
+are saved in `dist/`.
+
 ## Code layout
 
 | Change | Start here | Verification |

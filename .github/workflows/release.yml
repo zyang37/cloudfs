@@ -1,0 +1,124 @@
+name: Release
+
+# Started by hand from the Actions tab. See "Releasing" in docs/development.md.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, without a "v" (for example 0.1.0)
+        required: true
+        type: string
+      commit:
+        description: Commit on main to release
+        default: main
+        required: true
+        type: string
+      live_run:
+        description: Upload to PyPI (unchecked uploads to TestPyPI only)
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      sha: ${{ steps.check.outputs.sha }}
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the version and commit
+        id: check
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+)*((a|b|rc)[0-9]+)?(\.post[0-9]+)?(\.dev[0-9]+)?$ ]]; then
+            echo "::error::'$VERSION' is not a version like 0.1.0 or 0.2.0a1."
+            exit 1
+          fi
+          if git rev-parse --verify --quiet "refs/tags/v$VERSION" > /dev/null; then
+            echo "::error::v$VERSION is already released."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::The commit to release is not on main."
+            exit 1
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false # build what is published from a clean state
+      - name: Set the version
+        run: |
+          sed -i -E "s/^__version__ = \"[^\"]*\".*/__version__ = \"$VERSION\"/" src/cloudfs/__init__.py
+      - name: Run tests
+        run: uv run --locked pytest -q
+      - name: Build the wheel and source archive
+        run: uv build
+      - name: Run the built wheel
+        run: uv run --isolated --no-project --with "dist/cfs-$VERSION-py3-none-any.whl" cloudfs --help
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      # --check-url skips files an earlier attempt already uploaded.
+      - name: Upload to TestPyPI
+        if: ${{ !inputs.live_run }}
+        env:
+          UV_PUBLISH_TOKEN: ${{ secrets.TEST_PYPI_API_TOKEN }}
+        run: uv publish --publish-url https://test.pypi.org/legacy/ --check-url https://test.pypi.org/simple/ dist/*
+      - name: Upload to PyPI
+        if: ${{ inputs.live_run }}
+        env:
+          UV_PUBLISH_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
+        run: uv publish --check-url https://pypi.org/simple/ dist/*
+
+  github-release:
+    if: ${{ inputs.live_run }}
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # create the tag and the draft release
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - name: Tag the commit and draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: v${{ inputs.version }}
+          SHA: ${{ needs.build.outputs.sha }}
+        run: |
+          # A draft release does not create its tag, so create it here. A re-run may find it already there.
+          if ! gh api "repos/$GH_REPO/git/ref/tags/$TAG" --silent 2> /dev/null; then
+            gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$SHA" --silent
+          fi
+          gh release create "$TAG" dist/* --verify-tag --draft --title "$TAG" --generate-notes
