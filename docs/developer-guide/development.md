@@ -53,6 +53,10 @@ uv run --group docs mkdocs build   # build into site/
 The build is strict: a broken link between pages, a missing `#anchor` or a
 page left out of `nav` fails it. CI runs the same build.
 
+`.github/workflows/docs.yml` publishes the site to GitHub Pages when a change to
+it reaches `main`, or when started by hand from the Actions tab. It is skipped
+until a repository admin sets **Settings > Pages > Source** to **GitHub Actions**.
+
 The command tables in [Commands](../usage/commands.md) and
 [Write mode](../write-mode/index.md) are checked by `tests/test_commands.py`
 and `tests/test_write_commands.py`: add a row there for each new command.
