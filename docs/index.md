@@ -16,7 +16,7 @@ Built for AI agents and programmers.
 { .cfs-lead }
 
 [Get started](getting-started/quickstart.md){ .md-button .md-button--primary }
-[Paper](https://zyang37.github.io/files/cloudfs.pdf){ .md-button }
+[Paper](https://arxiv.org/abs/2612.23711){ .md-button }
 [GitHub](https://github.com/zyang37/cloudfs-aws){ .md-button }
 
 <picture class="cfs-demo cfs-demo--light">
