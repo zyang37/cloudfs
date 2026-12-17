@@ -154,7 +154,7 @@ def footer(view: DirectoryView, shown: list[EntryView], details: list[str]) -> l
             and known is not None and known[1] and known[0] != len(lst.entries)):
         age = _age(view.index_at, now=view.at)
         out.append(f"(listed {len(lst.entries)}; the Resource Explorer index counted {known[0]}, {age} ago)")
-    hidden = [row.entry for row in view.entries if row not in shown]
+    hidden = [row.entry for row in view.entries if row.entry.hidden] if len(shown) < len(view.entries) else []
     if hidden:
         kinds = Counter("empty" if (e.note or "").startswith("empty") else "not indexed"
                         if e.note == "not indexed" else "other" for e in hidden)

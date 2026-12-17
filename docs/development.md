@@ -19,15 +19,38 @@ binary is unavailable.
 
 ### Regression tests
 
-`tests/regression/` runs real commands on a made-up account and compares the text,
-JSON and exit status with the output saved in `tests/regression/golden/`, one folder per case. It is part of
-the offline suite. To run it alone, use `uv run pytest -q tests/regression`.
+`tests/regression/` runs real commands on a made-up account and compares the text, JSON
+and exit status with saved output. Each folder in `tests/regression/golden/` is one case.
+These tests are part of the offline suite. To run them alone, use
+`uv run pytest -q tests/regression`.
 
-- **A test fails:** the failure shows what changed. Fix the code, or if you meant the change, run `uv run pytest -q tests/regression --update-golden` and review the diff in `golden/` before committing it.
-- **A bug is fixed:** add a folder to `golden/` with a `commands.txt` that shows the fixed behavior, one command per line, then save its output with `--update-golden`.
-- **A case needs new AWS data:** add it to `account.py`. These tests never use AWS: a network connection, or a request `account.py` has no answer for, fails the case.
+When a test fails, it shows which lines changed. Fix the code, or if you meant to change
+the output, save the new version and review the diff in `golden/`:
 
-Write mode, `history` and background prefetch are not covered here. They have their own tests.
+```sh
+uv run pytest -q tests/regression --update-golden
+```
+
+When you fix a bug, add a case for it. Create a folder in `golden/` with a `commands.txt`
+that shows the fixed behavior, one command per line, then save its output with the command
+above. If it needs AWS data the account does not have, add that to
+`tests/regression/account.py`. A case fails if it opens a network connection or sends a
+request the account cannot answer.
+
+Write mode, `history` and background prefetch have their own tests.
+
+### Performance tests
+
+Run `uv run pytest -q tests/perf --perf`. These tests use a made-up account, never AWS.
+
+| Test | What it checks |
+|---|---|
+| `test_requests.py` | How many AWS requests each command sends |
+| `test_waiting.py` | How long commands wait on AWS, and whether requests run in parallel |
+| `test_hit_rate.py` | How often prefetch has the answer ready, and how many requests it uses |
+| `test_own_cost.py` | CloudFS's own speed on large directories, startup time, and memory in long sessions |
+
+After an intended change, add `--update-baseline` to save the new numbers, and review the diff.
 
 ## Linting
 
