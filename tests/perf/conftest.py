@@ -2,17 +2,17 @@
 
 Every limit is in LIMITS, and every failure reads the same:
 
-    Operation:  ls (20 of each type)
-    Metric:     AWS requests
-    Threshold:  at most 5 (baseline 5)
-    Measured:   134
-    AWS calls:  cloudcontrol:ListResources 0 -> 14, datasync:ListLocations 0 -> 11, and 97 more
+    Operation:  cat /global/iam/roles/role-00003
+    Metric:     AWS requests, 20 resources of each type
+    Threshold:  at most 4 (baseline 4)
+    Measured:   5
+    AWS calls:  2 iam:GetRole, 1 cloudformation:DescribeType, 1 iam:ListAttachedRolePolicies, 1 iam:ListRolePolicies
 
     Look for a lost cache, or a read that is made twice.
     If this is intended, run with --update-baseline and review the diff.
 
-    Test:       tests/perf/test_requests.py:55 (test_requests_per_command)
-    Run it:     uv run pytest -q --perf tests/perf/test_requests.py::test_requests_per_command
+    Test:       tests/perf/test_requests.py:49 (test_requests_per_command[20])
+    Run it:     uv run pytest -q --perf 'tests/perf/test_requests.py::test_requests_per_command[20]'
 """
 
 from __future__ import annotations
@@ -27,8 +27,7 @@ from pathlib import Path
 import pytest
 
 BASELINE = Path(__file__).resolve().parent / "baseline.json"
-CALLS = "calls"  # in the baseline: which AWS calls each command made
-CALLS_SHOWN = 3
+CALLS_SHOWN = 5
 
 
 @dataclass(frozen=True)
@@ -39,6 +38,7 @@ class Limit:
     advice: str
     higher_is_better: bool = False
     fixed: bool = False
+    digits: int = 3  # kept after the decimal point
     show: Callable[[float], str] = "{:g}".format  # a value, with its unit
 
     def broken(self, value: float, worst: float) -> bool:
@@ -55,14 +55,15 @@ PERCENT, TIMES, TIMES_AS_LONG = "{:.1%}".format, "{:.2f} times".format, "{:.1f} 
 LIMITS = {
     # --- against the baseline ---
     # Counts are the same on every run. Up to 19 requests any increase fails; above that, more than 5%.
-    "AWS requests": Limit(
+    **dict.fromkeys(("AWS requests, 20 resources of each type", "AWS requests, 200 resources of each type"), Limit(
         lambda baseline: math.floor(baseline * 1.05),
-        "Look for a lost cache, or a read that is made twice."),
+        "Look for a lost cache, or a read that is made twice.")),
     # Waiting is measured in real time, so a slow machine adds a little. Requests that no longer run
     # side by side add several times as much.
     "time waiting on AWS, in requests one after another": Limit(
         lambda baseline: baseline * 1.25 + 0.5,
-        "If the command sends no more requests than before, some no longer run side by side."),
+        "If the command sends no more requests than before, some no longer run side by side.",
+        digits=1),
     # The same on every run: 2 points is more than a harmless change of order costs.
     "cache hit rate": Limit(
         lambda baseline: baseline - 0.02,
@@ -71,7 +72,8 @@ LIMITS = {
     # Counts of a whole simulated session: a small change of order moves them a little.
     "background requests per command": Limit(
         lambda baseline: baseline * 1.10,
-        "Look at how often prefetch reads the same thing again, and at its rate limits."),
+        "Look at how often prefetch reads the same thing again, and at its rate limits.",
+        digits=1),
     # --- fixed ---
     "AWS requests when a command is repeated": fixed(
         0, "The cache should answer a repeated command. Look at what is not stored, or is called stale."),
@@ -101,13 +103,11 @@ class Measurements:
     def check(self, metric: str, values: Mapping[str, float], *, shown: Mapping[str, str] | None = None,
               calls: Mapping[str, Mapping[str, int]] | None = None) -> None:
         """Fail when a value is past LIMITS[metric]. `values`: by operation. `shown`: what to print at the
-        end instead of the bare value. `calls`: the AWS calls behind each value, to say which changed."""
+        end instead of the bare value. `calls`: the AWS calls behind each value, for the failure message."""
         limit = LIMITS[metric]
-        values = {operation: round(value, 3) for operation, value in values.items()}
+        values = {operation: round(value, limit.digits) for operation, value in values.items()}
         if self.update and not limit.fixed:
             self.baseline[metric] = values
-            if calls is not None:
-                self.baseline[CALLS] = {operation: dict(sorted(made.items())) for operation, made in calls.items()}
         saved = {} if limit.fixed else self.baseline.get(metric, {})
         self._print(metric, limit, values, saved, shown or {})
 
@@ -124,8 +124,8 @@ class Measurements:
                 threshold = "none, it is not in the baseline"
             lines = [f"Operation:  {operation}", f"Metric:     {metric}", f"Threshold:  {threshold}",
                      f"Measured:   {'nothing, no test runs it' if value is None else limit.show(value)}"]
-            if calls is not None and operation in calls:
-                lines += self._changed(calls[operation], {} if limit.fixed else self.baseline.get(CALLS, {}).get(operation, {}))
+            if calls and calls.get(operation):
+                lines.append(f"AWS calls:  {self._most_frequent(calls[operation])}")
             failures.append("\n".join(lines))
         if failures:
             advice = limit.advice + ("" if limit.fixed else "\nIf this is intended, run with --update-baseline and review the diff.")
@@ -137,15 +137,10 @@ class Measurements:
                 f"Run it:     uv run pytest -q --perf {shlex.quote(self.test.nodeid)}")
 
     @staticmethod
-    def _changed(now: Mapping[str, int], before: Mapping[str, int]) -> list[str]:
-        """The line that says which AWS calls changed, the largest increase first."""
-        changes = [(now.get(call, 0) - before.get(call, 0), call) for call in now.keys() | before.keys()]
-        changes = sorted((x for x in changes if x[0]), key=lambda x: (-x[0], x[1]))
-        if not changes:
-            return []
-        first = ", ".join(f"{call} {before.get(call, 0)} -> {now.get(call, 0)}" for _, call in changes[:CALLS_SHOWN])
-        more = f", and {len(changes) - CALLS_SHOWN} more" if len(changes) > CALLS_SHOWN else ""
-        return [f"AWS calls:  {first}{more}"]
+    def _most_frequent(calls: Mapping[str, int]) -> str:
+        ordered = sorted(calls.items(), key=lambda x: (-x[1], x[0]))
+        others = f", and {len(ordered) - CALLS_SHOWN} others" if len(ordered) > CALLS_SHOWN else ""
+        return ", ".join(f"{count} {call}" for call, count in ordered[:CALLS_SHOWN]) + others
 
     def _print(self, metric: str, limit: Limit, values: Mapping[str, float], saved: Mapping[str, float],
                shown: Mapping[str, str]) -> None:
@@ -161,11 +156,9 @@ class Measurements:
         self.groups.setdefault(metric, {}).update(values)
 
     def save(self) -> None:
-        """One line a name, so that a diff shows what changed."""
-        groups = [f"  {json.dumps(group)}: {{\n" + ",\n".join(
-            f"    {json.dumps(name)}: {json.dumps(value)}" for name, value in values.items()) + "\n  }"
-            for group, values in sorted(self.baseline.items())]
-        BASELINE.write_text("{\n" + ",\n".join(groups) + "\n}\n")
+        """In the order of LIMITS, without metrics that are no longer there."""
+        kept = {metric: self.baseline[metric] for metric in LIMITS if metric in self.baseline}
+        BASELINE.write_text(json.dumps(kept, indent=2) + "\n")
 
 
 KEY = pytest.StashKey[Measurements]()

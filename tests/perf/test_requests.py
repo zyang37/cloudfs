@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 
+import pytest
 from fake_account import Account
 from simulation import run, session
 
@@ -45,16 +46,16 @@ def calls_of(sh, factory, command: str) -> Counter[str]:
     return sent(factory, before)
 
 
-def test_requests_per_command(measurements):
-    calls = {}
-    for size in (SMALL, LARGE):
-        account = Account(size)
-        with session(account) as (_, factory):
-            calls[f"opening a session ({size} of each type)"] = sent(factory)
-        for command in COMMANDS:
-            with session(account) as (sh, factory):
-                calls[f"{command} ({size} of each type)"] = calls_of(sh, factory, command)
-    measurements.check("AWS requests", {name: made.total() for name, made in calls.items()}, calls=calls)
+@pytest.mark.parametrize("size", [SMALL, LARGE])
+def test_requests_per_command(size, measurements):
+    account, calls = Account(size), {}
+    with session(account) as (_, factory):
+        calls["opening a session"] = sent(factory)
+    for command in COMMANDS:
+        with session(account) as (sh, factory):
+            calls[command] = calls_of(sh, factory, command)
+    measurements.check(f"AWS requests, {size} resources of each type",
+                       {name: made.total() for name, made in calls.items()}, calls=calls)
 
 
 def test_a_repeated_command_is_answered_from_the_cache(measurements):
