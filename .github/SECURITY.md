@@ -4,7 +4,7 @@ The CloudFS team and community take security issues seriously. We appreciate you
 
 ## Reporting a Vulnerability
 
-To report a security issue, please use GitHub's **["Report a vulnerability"](https://github.com/zyang37/cloudfs-aws/security/advisories/new)** form. This is the only accepted channel for vulnerability reports. Please do **not** disclose issues in public issues, pull requests, or discussions.
+To report a security issue, please use GitHub's **["Report a vulnerability"](https://github.com/zyang37/cloudfs/security/advisories/new)** form. This is the only accepted channel for vulnerability reports. Please do **not** disclose issues in public issues, pull requests, or discussions.
 
 Remove AWS credentials, account IDs, and other sensitive resource data from any output you include.
 

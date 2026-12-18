@@ -17,7 +17,7 @@ every service.
 
 [:material-rocket-launch-outline: Get started](getting-started/quickstart.md){ .md-button .md-button--primary }
 [:simple-arxiv: Paper](https://arxiv.org/abs/2612.23711){ .md-button }
-[:fontawesome-brands-github: GitHub](https://github.com/zyang37/cloudfs-aws){ .md-button }
+[:fontawesome-brands-github: GitHub](https://github.com/zyang37/cloudfs){ .md-button }
 
 <picture class="cfs-demo cfs-demo--light">
   <source srcset="assets/demo-browse-light.png" media="(prefers-reduced-motion: reduce)">
