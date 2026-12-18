@@ -96,7 +96,7 @@ uv run --with pillow python docs/assets/make_demo.py
 ## Releasing
 
 The **Release** workflow (`.github/workflows/release.yml`) tests CloudFS, builds the
-wheel and source archive, and uploads them as the package `cfs`. The command and the
+wheel and source archive, and uploads them as the package `cloudfs-cli`. The command and the
 Python import are still named `cloudfs`.
 
 1. On GitHub, open **Actions > Release > Run workflow** and keep the branch on `main`.

@@ -1,5 +1,5 @@
 [project]
-name = "cfs" # the command and the import are `cloudfs`
+name = "cloudfs-cli" # the command and the import are `cloudfs`
 dynamic = ["version"]
 description = "Browse AWS resources like a read-only filesystem"
 readme = "README.md"
