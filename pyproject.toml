@@ -20,8 +20,8 @@ dependencies = [
 cloudfs = "cloudfs.cli:app"
 
 [project.urls]
-Repository = "https://github.com/zyang37/cloudfs-aws"
-Issues = "https://github.com/zyang37/cloudfs-aws/issues"
+Repository = "https://github.com/zyang37/cloudfs"
+Issues = "https://github.com/zyang37/cloudfs/issues"
 
 [dependency-groups]
 dev = [
