@@ -9,10 +9,10 @@ hide:
 
 <img class="cfs-logo" src="assets/logo.svg" alt="" width="92" height="77">
 
-# Your cloud, as a filesystem
+# Cloud as Filesystem
 
-CloudFS makes managing complex cloud infrastructure as intuitive as managing files.
-Built for AI agents and programmers.
+Browse an AWS account with `ls`, `cd`, `cat` and `grep`: one set of commands for
+every service.
 { .cfs-lead }
 
 [Get started](getting-started/quickstart.md){ .md-button .md-button--primary }
@@ -30,11 +30,11 @@ Built for AI agents and programmers.
 
 </div>
 
-## Welcome to CloudFS
+## Start here
 
-CloudFS is a shell for your cloud and currently supports AWS. Each region, service and resource is a directory.
-`ls` lists resources, and `cat` prints a resource's configuration, an S3
-object's metadata, or a CloudWatch metric.
+CloudFS turns an AWS account into a directory tree. `ls` lists resources, and
+`cat` prints a resource's configuration, an S3 object's metadata, or a
+CloudWatch metric.
 
 Where to start depends on what you want to do:
 
@@ -77,6 +77,21 @@ a relationship between two resources is a link. This is part of a sample account
 Run `tree` in any directory to see your own. [Directory layout](usage/filesystem.md)
 lists the path of each service.
 
+## The bucket `aws s3 ls` calls empty
+
+`aws s3 ls` prints nothing for this bucket, but it is still storing a 48.3 GB old
+version and an unfinished upload. The AWS CLI needs a different command for each.
+In CloudFS, `tree -a` shows both, under `.versions/` and `.uploads/`.
+
+<picture class="cfs-demo cfs-demo--light">
+  <source srcset="assets/demo-bucket-light.png" media="(prefers-reduced-motion: reduce)">
+  <img src="assets/demo-bucket-light.gif" loading="lazy" width="1648" height="768" alt="What is in my S3 bucket? With the AWS CLI, s3 ls prints nothing, and list-object-versions and list-multipart-uploads then show an old version and an unfinished upload. In CloudFS, tree -a shows both.">
+</picture>
+<picture class="cfs-demo cfs-demo--dark">
+  <source srcset="assets/demo-bucket-dark.png" media="(prefers-reduced-motion: reduce)">
+  <img src="assets/demo-bucket-dark.gif" loading="lazy" width="1648" height="768" alt="What is in my S3 bucket? With the AWS CLI, s3 ls prints nothing, and list-object-versions and list-multipart-uploads then show an old version and an unfinished upload. In CloudFS, tree -a shows both.">
+</picture>
+
 ## Features
 
 <div class="grid cards cfs-features" markdown>
@@ -90,7 +105,7 @@ lists the path of each service.
 
     [:octicons-arrow-right-24: Directory layout](usage/filesystem.md)
 
--   :material-console:{ .lg .middle } **Shell commands**
+-   :material-console:{ .lg .middle } **Commands you already know**
 
     ---
 
@@ -108,7 +123,7 @@ lists the path of each service.
 
     [:octicons-arrow-right-24: `rel`](usage/commands.md)
 
--   :material-list-status:{ .lg .middle } **Labeled listings**
+-   :material-list-status:{ .lg .middle } **Listings that admit what they don't know**
 
     ---
 
@@ -116,7 +131,7 @@ lists the path of each service.
 
     [:octicons-arrow-right-24: Reading `ls`](usage/reading-ls.md)
 
--   :material-lock-outline:{ .lg .middle } **Read-only by default**
+-   :material-lock-outline:{ .lg .middle } **Read-only unless you say otherwise**
 
     ---
 
@@ -125,7 +140,7 @@ lists the path of each service.
 
     [:octicons-arrow-right-24: AWS credentials](getting-started/installation.md#aws-credentials)
 
--   :material-file-edit-outline:{ .lg .middle } **Staged changes**
+-   :material-file-edit-outline:{ .lg .middle } **Review before you push, undo after**
 
     ---
 
@@ -135,22 +150,6 @@ lists the path of each service.
     [:octicons-arrow-right-24: Write mode](write-mode/index.md)
 
 </div>
-
-## Example: what is in my S3 bucket?
-
-`aws s3 ls` prints nothing for this bucket, but it still holds an old object
-version and an unfinished multipart upload. The AWS CLI lists each with a
-different command. In CloudFS, `tree -a` shows both, under `.versions/` and
-`.uploads/`.
-
-<picture class="cfs-demo cfs-demo--light">
-  <source srcset="assets/demo-bucket-light.png" media="(prefers-reduced-motion: reduce)">
-  <img src="assets/demo-bucket-light.gif" loading="lazy" width="1648" height="768" alt="What is in my S3 bucket? With the AWS CLI, s3 ls prints nothing, and list-object-versions and list-multipart-uploads then show an old version and an unfinished upload. In CloudFS, tree -a shows both.">
-</picture>
-<picture class="cfs-demo cfs-demo--dark">
-  <source srcset="assets/demo-bucket-dark.png" media="(prefers-reduced-motion: reduce)">
-  <img src="assets/demo-bucket-dark.gif" loading="lazy" width="1648" height="768" alt="What is in my S3 bucket? With the AWS CLI, s3 ls prints nothing, and list-object-versions and list-multipart-uploads then show an old version and an unfinished upload. In CloudFS, tree -a shows both.">
-</picture>
 
 ## Ways to run it
 
