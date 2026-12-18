@@ -15,9 +15,9 @@ Browse an AWS account with `ls`, `cd`, `cat` and `grep`: one set of commands for
 every service.
 { .cfs-lead }
 
-[Get started](getting-started/quickstart.md){ .md-button .md-button--primary }
-[Paper](https://arxiv.org/abs/2612.23711){ .md-button }
-[GitHub](https://github.com/zyang37/cloudfs-aws){ .md-button }
+[:material-rocket-launch-outline: Get started](getting-started/quickstart.md){ .md-button .md-button--primary }
+[:simple-arxiv: Paper](https://arxiv.org/abs/2612.23711){ .md-button }
+[:fontawesome-brands-github: GitHub](https://github.com/zyang37/cloudfs-aws){ .md-button }
 
 <picture class="cfs-demo cfs-demo--light">
   <source srcset="assets/demo-browse-light.png" media="(prefers-reduced-motion: reduce)">

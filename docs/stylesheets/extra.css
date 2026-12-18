@@ -79,6 +79,21 @@
   color: var(--cfs-strong);
 }
 
+.md-typeset .cfs-hero .md-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+}
+
+.md-typeset .cfs-hero .md-button .twemoji {
+  height: 1.15em;
+}
+
+.md-typeset .cfs-hero .md-button .twemoji svg {
+  width: auto;
+  height: 100%;
+}
+
 .md-typeset .cfs-hero .md-button--primary {
   border-color: var(--cfs-accent);
   background: var(--cfs-accent);
