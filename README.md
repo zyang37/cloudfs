@@ -61,9 +61,6 @@ AWS, replace `--profile` with `--aws-emu`.
 
 ## Documentation
 
-The documentation is in [`docs/`](docs/index.md). To view it as a site, run
-`uv run --group docs mkdocs serve`.
-
 - **Getting started:** [installation](docs/getting-started/installation.md), [quick start](docs/getting-started/quickstart.md), [the AWS Emulator](docs/getting-started/aws-emulator.md)
 - **User guide:** [commands](docs/usage/commands.md), [directory layout](docs/usage/filesystem.md), [reading `ls`](docs/usage/reading-ls.md), [caching and prefetch](docs/usage/loading.md), [scripting](docs/usage/scripting.md), [socket sessions](docs/usage/socket-sessions.md), [S3 event notifications](docs/usage/s3-notifications.md), [options](docs/usage/options.md)
 - **Write mode:** [planning and pushing changes](docs/write-mode/index.md), [undo](docs/write-mode/undo.md)
@@ -89,4 +86,4 @@ If you use CloudFS in your research, please cite:
 
 ## Development
 
-Run the offline tests with `uv run pytest -q`. See the [development guide](docs/developer-guide/development.md) for test commands and the [architecture guide](docs/developer-guide/architecture.md) for how reads and writes work.
+See the [development guide](docs/developer-guide/development.md) for test commands and the [architecture guide](docs/developer-guide/architecture.md) for how reads and writes work.
