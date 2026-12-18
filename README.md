@@ -11,13 +11,12 @@
   <a href="docs/getting-started/quickstart.md">Quick start</a>
 </p>
 
-Browse an AWS account with familiar filesystem commands. Use `cd` to enter
-a region, `ls` to list resources, and `cat` to read a resource's configuration,
-an S3 object's metadata, or a CloudWatch metric.
+Browse an AWS account with `ls`, `cd`, `cat` and `grep`: one set of commands for
+every service.
 
-Sessions are read-only by default. S3 object contents and SQS message bodies
-stay in AWS. To change a resource, start a session with `--write`, review the
-local plan, and run `push` to apply it. See [Write mode](docs/write-mode/index.md).
+CloudFS turns an AWS account into a directory tree. `ls` lists resources, and
+`cat` prints a resource's configuration, an S3 object's metadata, or a
+CloudWatch metric.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/demo-browse-dark.gif">
