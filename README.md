@@ -1,9 +1,8 @@
 <h1 align="center">
-  <img src="docs/assets/logo.svg" width="48" height="40" alt="" align="absmiddle"> CloudFS
+  <img src="docs/assets/logo.svg" width="48" height="40" alt="" align="top"> CloudFS
 </h1>
 
 <p align="center">
-  <b>Cloud as Filesystem</b><br>
   <a href="https://arxiv.org/abs/2612.23711">Paper</a> ·
   <a href="docs/index.md">Documentation</a> ·
   <a href="docs/getting-started/quickstart.md">Quick start</a>
