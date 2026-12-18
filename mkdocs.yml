@@ -1,8 +1,8 @@
 site_name: CloudFS
 site_description: Browse AWS resources like a read-only filesystem
-site_url: https://zyang37.github.io/cloudfs-aws/
-repo_url: https://github.com/zyang37/cloudfs-aws
-repo_name: zyang37/cloudfs-aws
+site_url: https://zyang37.github.io/cloudfs/
+repo_url: https://github.com/zyang37/cloudfs
+repo_name: zyang37/cloudfs
 edit_uri: edit/main/docs/
 docs_dir: docs
 exclude_docs: |
@@ -117,4 +117,4 @@ markdown_extensions:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/zyang37/cloudfs-aws
+      link: https://github.com/zyang37/cloudfs

@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: Security vulnerability
-    url: https://github.com/zyang37/cloudfs-aws/security/policy
+    url: https://github.com/zyang37/cloudfs/security/policy
     about: Read the security policy to report a vulnerability privately. Please don't open an issue.

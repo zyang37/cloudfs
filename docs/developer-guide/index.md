@@ -20,7 +20,7 @@ in the same pull request. Branch from `main` and fill in the pull request
 template.
 
 By participating, you agree to follow the
-[Code of Conduct](https://github.com/zyang37/cloudfs-aws/blob/main/.github/CODE_OF_CONDUCT.md).
+[Code of Conduct](https://github.com/zyang37/cloudfs/blob/main/.github/CODE_OF_CONDUCT.md).
 To report a vulnerability, follow the
-[security policy](https://github.com/zyang37/cloudfs-aws/blob/main/.github/SECURITY.md)
+[security policy](https://github.com/zyang37/cloudfs/blob/main/.github/SECURITY.md)
 instead of opening an issue.

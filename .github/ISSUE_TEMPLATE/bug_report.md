@@ -6,7 +6,7 @@ labels: bug
 
 <!--
     Do not report security vulnerabilities here. Follow the security policy instead:
-    https://github.com/zyang37/cloudfs-aws/security/policy
+    https://github.com/zyang37/cloudfs/security/policy
 
     Remove AWS credentials, account IDs, ARNs, and other sensitive resource data
     from everything you paste below.

@@ -4,8 +4,8 @@ CloudFS requires Python 3.12 or later on a Unix-like system such as macOS or Lin
 From the repository root, use [`uv`](https://docs.astral.sh/uv/) to install CloudFS:
 
 ```sh
-git clone https://github.com/zyang37/cloudfs-aws.git
-cd cloudfs-aws
+git clone https://github.com/zyang37/cloudfs.git
+cd cloudfs
 uv sync
 ```
 
