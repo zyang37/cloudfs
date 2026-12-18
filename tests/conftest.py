@@ -7,6 +7,14 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
+PERF = Path(__file__).parent / "perf"
+
+# Typer renders help and usage errors as if on a terminal, with ANSI styles,
+# when GITHUB_ACTIONS, FORCE_COLOR or PY_COLORS is set, whatever CliRunner's
+# color=False says. The styles split option names, so tests that look for
+# "--write" in help text pass locally and fail in CI. Typer reads this at
+# import, so it is set here, before any test module imports cloudfs.cli.
+os.environ["_TYPER_FORCE_DISABLE_TERMINAL"] = "1"
 
 
 @pytest.fixture(autouse=True)
@@ -20,9 +28,16 @@ def _own_cache(tmp_path, monkeypatch):
 def pytest_addoption(parser):
     parser.addoption("--online", action="store_true", help="Include read-only AWS registry checks")
     parser.addoption("--update-golden", action="store_true", help="Save what the regression cases print as the expected output")
+    parser.addoption("--perf", action="store_true", help="Run the performance tests")
+    parser.addoption("--update-baseline", action="store_true", help="Save what the performance tests measure as the baseline")
 
 
 def pytest_collection_modifyitems(config, items):
+    if not config.getoption("--perf"):
+        skipped = pytest.mark.skip(reason="requires --perf")
+        for item in items:
+            if PERF in item.path.parents:
+                item.add_marker(skipped)
     if config.getoption("--online"):
         return
     offline = pytest.mark.skip(reason="requires --online and AWS registry access")

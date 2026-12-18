@@ -849,11 +849,12 @@ def test_a_window_the_cached_pages_never_reached_is_read_not_answered_empty():
     assert res.output["cache"]["from_cache"] is True and len(trail_calls(f)) == 2
     shown = [r[-1] for r in rows(res)]
     assert len(shown) > 50 and not {"vol-0", "vol-10", "vol-20"} & set(shown) and res.output["more"]
+    asked = dt.datetime.now(dt.UTC)  # not NOW: a full run can get here minutes after this file was loaded
     res = sh.run("history --since 7d --until 2d")
     assert [r[1] for r in rows(res)] == ["DeleteBucket"]
     assert len(trail_calls(f)) == 3 and res.output["cache"]["from_cache"] is False
     p = trail_calls(f)[-1]
-    assert NOW - p["EndTime"] >= dt.timedelta(days=2) - dt.timedelta(minutes=1)   # the window, asked server-side
+    assert asked - p["EndTime"] >= dt.timedelta(days=2) - dt.timedelta(minutes=1)   # the window, asked server-side
 
 
 def test_the_cache_expires_refresh_rereads_and_clear_drops_it(monkeypatch):
