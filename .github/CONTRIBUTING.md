@@ -15,6 +15,9 @@ uv run ruff check
 uv run pytest -q
 ```
 
+On every pull request to `main`, CI runs the linter, the regression tests, the
+whole offline suite and the [performance tests](../docs/development.md#performance-tests).
+
 Keep behavior changes, regression tests, and the corresponding documentation
 in the same pull request.
 
