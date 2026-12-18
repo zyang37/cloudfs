@@ -125,8 +125,8 @@ def cloudfs(setup: Callable[[FakeFactory], None], *commands: str, **options) -> 
 
 # --- drawing ----------------------------------------------------------------------
 SCALE = 2  # every size below is in points; the GIF has twice as many pixels
-W, HEADER, PAD, ROW, ROWS = 824, 74, 24, 20, 14
-H = HEADER + 14 + ROWS * ROW + 16
+W, PAD, ROW, ROWS = 824, 24, 20, 14
+TITLED, PLAIN = 74, 52  # the header's height, with a task and note above the terminal or only the tabs
 THEMES = {
     "light": {"window": "#ffffff", "panel": "#f1f3f6", "pill": "#ffffff", "line": "#e4e7ec", "faint": "#b9c0cc",
               "text": "#3f4856", "muted": "#687182", "bright": "#0d1017", "orange": "#c8430f", "blue": "#1f5fd0",
@@ -165,8 +165,8 @@ CELL = MONO.getlength("M") / SCALE  # the width of one character
 @dataclass
 class Pane:
     name: str
-    note: str  # what to notice, under the task
     cols: int  # where its text wraps
+    note: str = ""  # what to notice, under the task
     bucket: bool = False  # draw the bucket beside the text
     typing: bool = True  # show the cursor
     lines: list[tuple[str, int]] = field(default_factory=list)  # (text, length of its prompt)
@@ -291,26 +291,30 @@ def to_palette(frames: list[Image.Image]) -> list[Image.Image]:
 
 
 def draw(task: str, pane: Pane) -> Image.Image:
-    """The task and a note on top, beside the two interfaces as tabs, and the terminal under them."""
-    img = Image.new("RGB", (W * SCALE, H * SCALE), color["window"])
+    """The task and a note on top, beside the two interfaces as tabs, and the terminal under them.
+    Without a task, the header is only the tabs."""
+    header = TITLED if task else PLAIN
+    img = Image.new("RGB", (W * SCALE, (header + 14 + ROWS * ROW + 16) * SCALE), color["window"])
     d = ImageDraw.Draw(img)
-    d.text(xy(PAD, 27), task, color["bright"], TITLE, anchor="lm")
-    d.text(xy(PAD, 49), pane.note, color["muted"], NOTE, anchor="lm")
-    tab, left = 78, W - PAD - 2 * 78 - 6
-    box(img, left, 21, 2 * tab + 6, 32, 9, "panel")
+    tab, top = 78, (header - 32) / 2
+    left = W - PAD - 2 * tab - 6 if task else PAD
+    if task:
+        d.text(xy(PAD, 27), task, color["bright"], TITLE, anchor="lm")
+        d.text(xy(PAD, 49), pane.note, color["muted"], NOTE, anchor="lm")
+    box(img, left, top, 2 * tab + 6, 32, 9, "panel")
     for n, (name, accent) in enumerate(TABS):
         x, shown = left + 3 + n * tab, name == pane.name
         if shown:
-            box(img, x, 24, tab, 26, 6.5, "pill")
-        d.text(xy(x + tab / 2, 37), name, color[accent if shown else "muted"], TAB, anchor="mm")
-    d.line(xy(0, HEADER, W, HEADER), color["line"], SCALE)
+            box(img, x, top + 3, tab, 26, 6.5, "pill")
+        d.text(xy(x + tab / 2, top + 16), name, color[accent if shown else "muted"], TAB, anchor="mm")
+    d.line(xy(0, header, W, header), color["line"], SCALE)
     rows = pane.lines[-ROWS:]
     for row, (text, prompt) in enumerate(rows):
-        draw_line(d, PAD, HEADER + 14 + (row + 0.5) * ROW, text, prompt)
+        draw_line(d, PAD, header + 14 + (row + 0.5) * ROW, text, prompt)
     if pane.typing and rows:
-        box(img, PAD + len(rows[-1][0]) * CELL + 1, HEADER + 14 + (len(rows) - 1) * ROW + 2, CELL, ROW - 4, 1.5, "muted")
+        box(img, PAD + len(rows[-1][0]) * CELL + 1, header + 14 + (len(rows) - 1) * ROW + 2, CELL, ROW - 4, 1.5, "muted")
     if pane.bucket:
-        draw_bucket(img, W - PAD - 94, HEADER + 22, pane)
+        draw_bucket(img, W - PAD - 94, header + 22, pane)
     return img
 
 
@@ -364,14 +368,14 @@ class Film:
 
 
 def browse() -> Film:
-    film = Film("Browsing through your cloud infrastructure")
-    film.start(Pane("AWS CLI", "1000+ service- and resource-specific commands", 96))
+    film = Film("")
+    film.start(Pane("AWS CLI", 96))
     for command, output in AWS_LISTS:
         film.run(command, output)
         film.shot(700)
     film.shot(2200)
 
-    film.start(Pane("CloudFS", "Commands coding agents and programmers already know", 96))
+    film.start(Pane("CloudFS", 96))
     for prompt, command, output in cloudfs(
             account.setup, "ls", "ll ec2/instances", "ls sqs", "ls s3", "cd lambda/functions", "ls",
             catalog=True, explorer=True, budget=200, service_apis="all"):
@@ -384,7 +388,7 @@ def browse() -> Film:
 def bucket() -> Film:
     listing, tree = cloudfs(pilot_data, "ls -l s3/pilot-data", "tree -a s3/pilot-data")
     film = Film("What is in my S3 bucket?")
-    aws = Pane("AWS CLI", "Old versions and uploads each need their own command", 72, bucket=True)
+    aws = Pane("AWS CLI", 72, "Old versions and uploads each need their own command", bucket=True)
     film.start(aws)
     film.run("aws s3 ls s3://pilot-data")
     aws.caption = "looks empty"
@@ -398,7 +402,7 @@ def bucket() -> Film:
     film.drop("export.bin")
     film.shot(1800)
 
-    cfs = Pane("CloudFS", "Old versions and uploads are directories in the bucket", 72, bucket=True)
+    cfs = Pane("CloudFS", 72, "Old versions and uploads are directories in the bucket", bucket=True)
     film.start(cfs)
     film.run(listing[1], listing[2], prompt=listing[0])
     film.shot(1800)
