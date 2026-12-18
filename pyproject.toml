@@ -5,6 +5,12 @@ description = "Browse AWS resources like a read-only filesystem"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
+authors = [
+    { name = "Zhenning Yang" },
+    { name = "Minghao Li" },
+    { name = "Kaden Gruizenga" },
+]
+keywords = ["aws", "cloud", "filesystem", "shell", "cli", "cloud-control", "infrastructure", "agents"]
 requires-python = ">=3.12"
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -34,6 +40,9 @@ cloudfs = "cloudfs.cli:app"
 [project.urls]
 Repository = "https://github.com/zyang37/cloudfs"
 Issues = "https://github.com/zyang37/cloudfs/issues"
+Documentation = "https://zyang37.github.io/cloudfs/"
+Changelog = "https://github.com/zyang37/cloudfs/releases"
+Paper = "https://arxiv.org/abs/2612.23711"
 
 [dependency-groups]
 dev = [
