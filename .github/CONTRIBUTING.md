@@ -15,6 +15,8 @@ uv run ruff check
 uv run pytest -q
 ```
 
+CI runs the same linter and test suite on every pull request to `main`.
+
 Keep behavior changes, regression tests, and the corresponding documentation
 in the same pull request.
 
