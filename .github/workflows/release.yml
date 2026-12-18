@@ -62,8 +62,6 @@ jobs:
       - name: Set the version
         run: |
           sed -i -E "s/^__version__ = \"[^\"]*\".*/__version__ = \"$VERSION\"/" src/cloudfs/__init__.py
-      - name: Run tests
-        run: uv run --locked pytest -q
       - name: Build the wheel and source archive
         run: uv build
       - name: Run the built wheel
@@ -74,8 +72,38 @@ jobs:
           path: dist/
           if-no-files-found: error
 
-  publish:
+  # The offline suite on every supported Python, run only here: CI on pull requests
+  # tests the development version in .python-version. Keep this list and the
+  # "Programming Language :: Python" classifiers in pyproject.toml the same.
+  test:
     needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Run tests on Python ${{ matrix.python }}
+        run: uv run --locked --python ${{ matrix.python }} pytest -q -rs
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - name: Run the built wheel on Python ${{ matrix.python }}
+        run: uv run --isolated --no-project --python ${{ matrix.python }} --with "dist/cloudfs_cli-$VERSION-py3-none-any.whl" cloudfs --help
+
+  publish:
+    needs: [build, test]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

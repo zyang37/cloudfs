@@ -95,9 +95,13 @@ uv run --with pillow python docs/assets/make_demo.py
 
 ## Releasing
 
-The **Release** workflow (`.github/workflows/release.yml`) tests CloudFS, builds the
-wheel and source archive, and uploads them as the package `cloudfs-cli`. The command and the
-Python import are still named `cloudfs`.
+The **Release** workflow (`.github/workflows/release.yml`) builds the wheel and source
+archive, tests CloudFS and the built wheel on every supported Python (3.11 to 3.14), and
+uploads them as the package `cloudfs-cli`. The command and the Python import are still
+named `cloudfs`. CI on pull requests tests only the development version in
+`.python-version`. When support for a Python version is added or dropped, change the
+workflow's `test` matrix and the `Programming Language :: Python` classifiers in
+`pyproject.toml` together.
 
 1. On GitHub, open **Actions > Release > Run workflow** and keep the branch on `main`.
 2. Enter the version without a `v`, such as `0.1.0` or `0.2.0a1`
