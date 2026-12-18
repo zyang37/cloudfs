@@ -1,4 +1,15 @@
-# CloudFS
+<p align="center">
+  <img src="docs/assets/logo.svg" width="92" height="77" alt="">
+</p>
+
+<h1 align="center">CloudFS</h1>
+
+<p align="center">
+  <b>Cloud as Filesystem</b><br>
+  <a href="https://arxiv.org/abs/2612.23711">Paper</a> ·
+  <a href="docs/index.md">Documentation</a> ·
+  <a href="docs/getting-started/quickstart.md">Quick start</a>
+</p>
 
 Browse an AWS account with familiar filesystem commands. Use `cd` to enter
 a region, `ls` to list resources, and `cat` to read a resource's configuration,
@@ -7,6 +18,11 @@ an S3 object's metadata, or a CloudWatch metric.
 Sessions are read-only by default. S3 object contents and SQS message bodies
 stay in AWS. To change a resource, start a session with `--write`, review the
 local plan, and run `push` to apply it. See [Write mode](docs/write-mode/index.md).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/demo-browse-dark.gif">
+  <img src="docs/assets/demo-browse-light.gif" width="824" alt="Browsing through your cloud infrastructure. Listing EC2 instances, SQS queues, S3 buckets and Lambda functions takes a different AWS CLI command for each: ec2 describe-instances, sqs list-queues, s3 ls and lambda list-functions. CloudFS lists the services in a region with ls, then uses ls, ll and cd for all of them.">
+</picture>
 
 ## Quick start
 
