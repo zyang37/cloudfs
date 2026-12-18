@@ -2,7 +2,7 @@
 
 From the repository root, run `uv sync` to install CloudFS and its test
 dependencies. The project pins Python 3.13 for development and supports
-Python 3.12 or later.
+Python 3.11 or later.
 
 ## Tests
 

@@ -21,7 +21,7 @@ CloudWatch metric.
 
 ## Quick start
 
-CloudFS requires Python 3.12 or later on a Unix-like system such as macOS or Linux.
+CloudFS requires Python 3.11 or later on a Unix-like system such as macOS or Linux.
 From the repository root, use `uv` to install CloudFS.
 For a live account, configure AWS credentials with read access to the resources
 you want to browse. CloudFS uses your AWS configuration by default.
