@@ -20,7 +20,7 @@ To add a service (or a resource type to one):
    in a region, as files in its directory), `operations=` (every boto3
    operation its code calls: the guard refuses anything else) and
    `metric_tables=` (units for cloudwatch/metrics/).
-3. List it in `all_services()` (and drop it from the catalog), add a row to README's "What's where" table,
+3. List it in `all_services()` (and drop it from the catalog), add a row to the table in docs/usage/filesystem.md,
    and a test next to the service's (tests/test_<service>.py, with fakes.py).
    tests/test_services.py checks the declaration itself.
 """

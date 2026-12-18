@@ -12,7 +12,7 @@ from fakes import cc_schema, make_shell
 from cloudfs.commands import ALIASES, COMMANDS, ArgSpec, help_text, parse
 from cloudfs.model import UsageError
 
-README = Path(__file__).resolve().parent.parent / "README.md"
+COMMANDS_DOC = Path(__file__).resolve().parent.parent / "docs" / "usage" / "commands.md"
 VISIBLE = [c for c in COMMANDS if not c.hidden]
 
 
@@ -47,8 +47,8 @@ def test_help_lists_every_visible_command_and_only_those():
             assert re.search(rf"^  .*\b{c.name}\b", text, re.M)  # listed by name ("help, exit")
 
 
-def test_readme_command_table_covers_every_visible_command():
-    table = [line for line in README.read_text().splitlines() if line.startswith("| `")]
+def test_the_commands_page_has_a_row_for_every_visible_command():
+    table = [line for line in COMMANDS_DOC.read_text().splitlines() if line.startswith("| `")]
     documented = {re.match(r"\| `([^\s`]+)", line).group(1) for line in table}
     expected = {c.name for c in VISIBLE if c.summary}  # help and exit need no row
     assert expected <= documented, expected - documented

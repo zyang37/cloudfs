@@ -7,13 +7,15 @@ read-only. With `--write`, commands can stage changes locally and `push` sends
 them through Cloud Control. The project pins Python 3.13 for development.
 Source lives in `src/cloudfs/` and tests in `tests/`.
 
-Read the [README](README.md), [development guide](docs/development.md), and
-[architecture guide](docs/architecture.md) before making changes.
+Read the [README](README.md), [user documentation](docs/index.md), [development guide](docs/developer-guide/development.md), and
+[architecture guide](docs/developer-guide/architecture.md) before making changes.
 
 ## Checks
 
 Run `uv sync`, `uv run ruff check`, and `uv run pytest -q`. Keep behavior changes, regression tests,
-and the corresponding user documentation together.
+and the corresponding user documentation together. User documentation lives in `docs/`; after
+changing it, run `uv run --group docs mkdocs build`, which fails on a broken link or a page
+missing from `mkdocs.yml`'s `nav`.
 
 ## Implementation rules
 

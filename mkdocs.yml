@@ -1,0 +1,120 @@
+site_name: CloudFS
+site_description: Browse AWS resources like a read-only filesystem
+site_url: https://zyang37.github.io/cloudfs-aws/
+repo_url: https://github.com/zyang37/cloudfs-aws
+repo_name: zyang37/cloudfs-aws
+edit_uri: edit/main/docs/
+docs_dir: docs
+exclude_docs: |
+  /assets/make_demo.py
+strict: true
+
+# Every link between pages, and every #anchor, must resolve.
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - getting-started/installation.md
+      - getting-started/quickstart.md
+      - getting-started/aws-emulator.md
+  - User Guide:
+      - usage/commands.md
+      - usage/filesystem.md
+      - usage/reading-ls.md
+      - usage/loading.md
+      - usage/scripting.md
+      - usage/socket-sessions.md
+      - usage/s3-notifications.md
+      - usage/options.md
+  - Write Mode:
+      - write-mode/index.md
+      - write-mode/undo.md
+  - Developer Guide:
+      - developer-guide/index.md
+      - developer-guide/development.md
+      - developer-guide/architecture.md
+
+theme:
+  name: material
+  language: en
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: white
+      accent: deep orange
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: deep orange
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - content.action.edit
+    - content.code.copy
+    - content.tabs.link
+    - navigation.footer
+    - navigation.indexes
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.sections
+    - navigation.tabs
+    - navigation.top
+    - navigation.tracking
+    - search.highlight
+    - search.share
+    - search.suggest
+    - toc.follow
+
+plugins:
+  - search
+
+extra_css:
+  - stylesheets/extra.css
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/zyang37/cloudfs-aws
