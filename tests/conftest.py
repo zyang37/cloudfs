@@ -9,6 +9,13 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent))
 PERF = Path(__file__).parent / "perf"
 
+# Typer renders help and usage errors as if on a terminal, with ANSI styles,
+# when GITHUB_ACTIONS, FORCE_COLOR or PY_COLORS is set, whatever CliRunner's
+# color=False says. The styles split option names, so tests that look for
+# "--write" in help text pass locally and fail in CI. Typer reads this at
+# import, so it is set here, before any test module imports cloudfs.cli.
+os.environ["_TYPER_FORCE_DISABLE_TERMINAL"] = "1"
+
 
 @pytest.fixture(autouse=True)
 def _own_cache(tmp_path, monkeypatch):
