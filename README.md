@@ -1,8 +1,6 @@
-<p align="center">
-  <img src="docs/assets/logo.svg" width="92" height="77" alt="">
-</p>
-
-<h1 align="center">CloudFS</h1>
+<h1 align="center">
+  <img src="docs/assets/logo.svg" width="48" height="40" alt="" align="absmiddle"> CloudFS
+</h1>
 
 <p align="center">
   <b>Cloud as Filesystem</b><br>
