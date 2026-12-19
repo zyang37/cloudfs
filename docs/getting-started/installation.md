@@ -15,6 +15,9 @@ Check that it runs:
 uv run cloudfs --help
 ```
 
+The command is also installed as `cfs`, the name CloudFS uses in its messages.
+`cfs` and `cloudfs` run the same program.
+
 ## AWS credentials
 
 Configure AWS credentials with read access to the resources you want to browse.

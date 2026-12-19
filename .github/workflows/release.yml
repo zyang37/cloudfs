@@ -65,7 +65,10 @@ jobs:
       - name: Build the wheel and source archive
         run: uv build
       - name: Run the built wheel
-        run: uv run --isolated --no-project --with "dist/cloudfs_cli-$VERSION-py3-none-any.whl" cloudfs --help
+        run: |
+          for command in cloudfs cfs; do
+            uv run --isolated --no-project --with "dist/cloudfs_cli-$VERSION-py3-none-any.whl" "$command" --help
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
@@ -100,7 +103,12 @@ jobs:
           name: dist
           path: dist/
       - name: Run the built wheel on Python ${{ matrix.python }}
-        run: uv run --isolated --no-project --python ${{ matrix.python }} --with "dist/cloudfs_cli-$VERSION-py3-none-any.whl" cloudfs --help
+        run: |
+          for command in cloudfs cfs; do
+            uv run --isolated --no-project --python "$PYTHON" --with "dist/cloudfs_cli-$VERSION-py3-none-any.whl" "$command" --help
+          done
+        env:
+          PYTHON: ${{ matrix.python }}
 
   publish:
     needs: [build, test]
