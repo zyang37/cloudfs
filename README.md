@@ -8,8 +8,7 @@
   <a href="docs/getting-started/quickstart.md"><img src="https://img.shields.io/badge/quick_start-uv-c8430f?logo=uv&logoColor=white" alt="Quick start"></a>
 </p>
 
-Browse an AWS account with `ls`, `cd`, `cat` and `grep`: one set of commands for
-every service.
+Manage your cloud infrastructure as simply as your files.
 
 CloudFS turns an AWS account into a directory tree. `ls` lists resources, and
 `cat` prints a resource's configuration, an S3 object's metadata, or a

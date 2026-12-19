@@ -11,8 +11,7 @@ hide:
 
 # Cloud as Filesystem
 
-Browse an AWS account with `ls`, `cd`, `cat` and `grep`: one set of commands for
-every service.
+Manage your cloud infrastructure as simply as your files.
 { .cfs-lead }
 
 [:material-rocket-launch-outline: Get started](getting-started/quickstart.md){ .md-button .md-button--primary }
@@ -30,19 +29,38 @@ every service.
 
 </div>
 
-## Start here
+<div class="grid cards cfs-features" markdown>
 
-CloudFS turns an AWS account into a directory tree. `ls` lists resources, and
-`cat` prints a resource's configuration, an S3 object's metadata, or a
-CloudWatch metric.
+-   :material-console:{ .lg .middle } **Commands you already know**
 
-Where to start depends on what you want to do:
+    ---
 
-- Browse an AWS account: [Quick start](getting-started/quickstart.md)
-- Try CloudFS without an AWS account: [AWS Emulator](getting-started/aws-emulator.md)
-- Use CloudFS from a script or an agent: [Scripting](usage/scripting.md) and [Socket sessions](usage/socket-sessions.md)
-- Create, update or delete resources: [Write mode](write-mode/index.md)
-- Contribute to CloudFS: [Developer guide](developer-guide/index.md)
+    `ls`, `cd`, `cat`, `find` and `grep` work the same on every service,
+    where the AWS CLI has a different command for each.
+
+    [:octicons-arrow-right-24: Commands](usage/commands.md)
+
+-   :material-lightning-bolt-outline:{ .lg .middle } **Adaptive prefetching**
+
+    ---
+
+    CloudFS reads ahead between commands, starting with what is near your
+    current directory and what you visited recently. Moving around feels
+    almost like a local filesystem.
+
+    [:octicons-arrow-right-24: Caching and prefetch](usage/loading.md#prefetch)
+
+-   :material-file-edit-outline:{ .lg .middle } **Writes from a template**
+
+    ---
+
+    `new`, `update` and `rm` resolve the resource type from the path and
+    generate a template for the operation. `push` sends it, and `status`
+    tracks every operation, including those still in progress.
+
+    [:octicons-arrow-right-24: Write mode](write-mode/index.md)
+
+</div>
 
 ## Your account as a directory tree
 
@@ -77,106 +95,11 @@ a relationship between two resources is a link. This is part of a sample account
 Run `tree` in any directory to see your own. [Directory layout](usage/filesystem.md)
 lists the path of each service.
 
-## The bucket `aws s3 ls` calls empty
+## Start here
 
-`aws s3 ls` prints nothing for this bucket, but it is still storing a 48.3 GB old
-version and an unfinished upload. The AWS CLI needs a different command for each.
-In CloudFS, `tree -a` shows both, under `.versions/` and `.uploads/`.
-
-<picture class="cfs-demo cfs-demo--light">
-  <source srcset="assets/demo-bucket-light.png" media="(prefers-reduced-motion: reduce)">
-  <img src="assets/demo-bucket-light.gif" loading="lazy" width="1648" height="768" alt="What is in my S3 bucket? With the AWS CLI, s3 ls prints nothing, and list-object-versions and list-multipart-uploads then show an old version and an unfinished upload. In CloudFS, tree -a shows both.">
-</picture>
-<picture class="cfs-demo cfs-demo--dark">
-  <source srcset="assets/demo-bucket-dark.png" media="(prefers-reduced-motion: reduce)">
-  <img src="assets/demo-bucket-dark.gif" loading="lazy" width="1648" height="768" alt="What is in my S3 bucket? With the AWS CLI, s3 ls prints nothing, and list-object-versions and list-multipart-uploads then show an old version and an unfinished upload. In CloudFS, tree -a shows both.">
-</picture>
-
-## Features
-
-<div class="grid cards cfs-features" markdown>
-
--   :material-file-tree:{ .lg .middle } **One directory tree**
-
-    ---
-
-    Resources have paths such as `/us-east-1/sqs/orders` and
-    `/global/iam/roles/<name>`. Every region has the same layout.
-
-    [:octicons-arrow-right-24: Directory layout](usage/filesystem.md)
-
--   :material-console:{ .lg .middle } **Commands you already know**
-
-    ---
-
-    `ls`, `cd`, `cat`, `tree`, `find` and `grep` work on any resource. Add
-    `--json` for JSON output.
-
-    [:octicons-arrow-right-24: Commands](usage/commands.md)
-
--   :material-link-variant:{ .lg .middle } **Relationships**
-
-    ---
-
-    A Lambda function has a link to its role, and an SQS queue has a link to its
-    dead-letter queue. `rel` lists references in both directions.
-
-    [:octicons-arrow-right-24: `rel`](usage/commands.md)
-
--   :material-list-status:{ .lg .middle } **Listings that admit what they don't know**
-
-    ---
-
-    `ls` marks results that are partial, out of date or not checked.
-
-    [:octicons-arrow-right-24: Reading `ls`](usage/reading-ls.md)
-
--   :material-lock-outline:{ .lg .middle } **Read-only unless you say otherwise**
-
-    ---
-
-    Only a session started with `--write` can change resources. CloudFS never
-    reads S3 object contents or SQS message bodies.
-
-    [:octicons-arrow-right-24: AWS credentials](getting-started/installation.md#aws-credentials)
-
--   :material-file-edit-outline:{ .lg .middle } **Review before you push, undo after**
-
-    ---
-
-    Each change is a local YAML file until you run `push`. `undo` plans the
-    reverse of a change you pushed.
-
-    [:octicons-arrow-right-24: Write mode](write-mode/index.md)
-
-</div>
-
-## Ways to run it
-
-=== "Interactive shell"
-
-    ```sh
-    uv run cloudfs shell --region us-east-1
-    ```
-
-=== "Scripts"
-
-    `exec` runs the commands you pass and prints JSON. See [Scripting](usage/scripting.md).
-
-    ```sh
-    uv run cloudfs exec --region us-east-1 "cd ec2/volumes" "ls -l"
-    ```
-
-=== "Socket session"
-
-    `serve` keeps one session open for several processes. See
-    [Socket sessions](usage/socket-sessions.md).
-
-    ```sh
-    uv run cloudfs serve --socket PATH
-    ```
-
-All three are read-only unless you add `--write`.
+- Browse an AWS account: [Quick start](getting-started/quickstart.md)
+- Try CloudFS without an AWS account: [AWS Emulator](getting-started/aws-emulator.md)
+- CloudFS for AI agents: [Scripting](usage/scripting.md) and [Socket sessions](usage/socket-sessions.md)
 
 ## Paper
 

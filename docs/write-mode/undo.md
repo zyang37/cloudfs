@@ -19,7 +19,7 @@ cloudfs[write]:/us-east-1$ push
 | Action N was | Its reverse |
 |---|---|
 | a create | a delete of what it made |
-| a delete | a create with the settings the resource had: what cloudfs asked for when it made it, at the values last read; for one it did not make, its last reading |
+| a delete | a create with the settings the resource had. For a resource CloudFS made, those are the settings it asked for, at the values last read. For any other resource, they are the settings as last read |
 | an update | an update that puts back the values it changed, and only those |
 
 ## How it works

@@ -26,6 +26,15 @@ services and are under `/global/`.
 | `logs/account-policies/` | the account's log policies of every policy type, in one directory |
 | `dynamodb/tables/<name>/`, `ecs/clusters/<name>/`, … | resource properties in `metadata.json` |
 
+## Hidden S3 directories
+
+`aws s3 ls` prints nothing for this bucket, but it is still storing a 48.3 GB old
+version and an unfinished upload. `tree -a` shows both, under `.versions/` and
+`.uploads/`.
+
+![In CloudFS, tree -a on an S3 bucket shows an old 48.3 GB version of ledger.csv under .versions/ and an unfinished upload of export.bin under .uploads/.](../assets/demo-bucket-light.png#only-light){ .cfs-shot width=1648 height=768 loading=lazy }
+![In CloudFS, tree -a on an S3 bucket shows an old 48.3 GB version of ledger.csv under .versions/ and an unfinished upload of export.bin under .uploads/.](../assets/demo-bucket-dark.png#only-dark){ .cfs-shot width=1648 height=768 loading=lazy }
+
 ## `used-by/`
 
 `used-by/` lists the resources that use a resource. CloudFS looks them up only

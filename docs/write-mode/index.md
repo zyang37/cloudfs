@@ -53,41 +53,42 @@ each and reads the resource back. To reverse a pushed change, use
 
 | Command | Notes |
 |---|---|
-| `new [PATH]` | plan a create. `PATH` is a type directory (`sqs`, `logs/log-groups`) or the new resource's path (`sqs/orders` names it); none: the type of where you are. The file is a form: every setting the type takes is a line to fill in, and a value left as its `"<...>"` placeholder is not set |
-| `update [PATH]` | plan an update of a resource (or the one you are in). The file is its current settings: what you change is what `push` changes; a deleted line removes the setting |
-| `cp [SRC]` | plan a create that starts from `SRC`'s settings. No destination: the copy is created beside `SRC`, and you name it in the file |
-| `rm [-f] [PATH...]` | plan a delete of each resource; `-f`: a missing one is no error. One resource per path: no directories, no globs |
-| `edit N` | reopen action N's file and check it; a rejected or failed action becomes a new attempt |
-| `status [N]` | every action and its state; `status N`: one in full (what is wrong, each change, the exact request, the IAM actions it needs, the result and the resource as read back). A request that ended since the last look (after `^C` or a timeout in `push`) is reported above the table, with what AWS returned |
-| `push [N...] [--timeout S] [--no-wait] [-k]` | send the valid actions, or the named ones. Waits up to 300 s for each, prints what AWS returned (a new resource's identifier, the resource as read back) and stops at the first that does not succeed (`-k` keeps going). `--no-wait` returns once a request is accepted; the interactive shell only: `exec` always waits |
-| `push --retry N...` | send failed actions again as they are, each as a new request under its own number (failed ones only; to change one first, edit its file and `push N`). `status N` keeps what the earlier attempts ended with. A failed create may have left a resource behind: its line says so, and a retry can then make a second one |
-| `drop N...` | take actions out of the plan (deleting an action's file does not: the action waits as a draft until the file is back or it is dropped) |
-| `undo N` | plan the reverse of succeeded action N, with whatever else has to be reversed for that to work, in order. It plans ordinary actions and sends nothing: `status` lists them and `push` sends them ([Undo](undo.md)) |
+| `new [PATH]` | Plans a create. `PATH` is a type directory (`sqs`, `logs/log-groups`) or the path of the new resource (`sqs/orders` also names it). With no `PATH`, `new` uses the type of the directory you are in. The file is a form with one line for each setting the type takes. A value left as its `"<...>"` placeholder is not set. |
+| `update [PATH]` | Plans an update of a resource, or of the one you are in. The file holds its current settings. `push` changes only what you changed, and deleting a line removes that setting. |
+| `cp [SRC]` | Plans a create that starts from `SRC`'s settings. `cp` takes no destination. The copy is created beside `SRC`, and you name it in the file. |
+| `rm [-f] [PATH...]` | Plans a delete of each resource. With `-f`, a missing resource is not an error. Each path must name one resource; directories and globs are not accepted. |
+| `edit N` | Reopens action N's file and checks it. A rejected or failed action becomes a new attempt. |
+| `status [N]` | Lists every action and its state. `status N` shows one action in full: what is wrong with it, each change, the exact request, the IAM actions it needs, the result, and the resource as read back. If a request ended since the last `status` (after `^C` or a timeout in `push`), it is reported above the table with what AWS returned. |
+| `push [N...] [--timeout S] [--no-wait] [-k]` | Sends the valid actions, or only the ones you name. It waits up to 300 s for each, prints what AWS returned (a new resource's identifier and the resource as read back), and stops at the first action that does not succeed unless you add `-k`. `--no-wait` returns once a request is accepted. It is available in the interactive shell only; `exec` always waits. |
+| `push --retry N...` | Sends failed actions again unchanged, each as a new request with its own number. It takes failed actions only. To change one first, edit its file and run `push N`. `status N` still shows how the earlier attempts ended. A failed create may have left a resource behind. Its line says so, and a retry can then create a second one. |
+| `drop N...` | Takes actions out of the plan. Deleting an action's file does not do this: the action stays as a draft until the file is back or the action is dropped. |
+| `undo N` | Plans the reverse of succeeded action N, with anything else that must be reversed for that to work, in order. It plans ordinary actions and sends nothing. `status` lists them and `push` sends them. See [Undo](undo.md). |
 
 ## Action states
 
 | State | Meaning |
 |---|---|
-| `draft` | the file does not pass the checks yet; `status N` says why |
-| `valid` | passes every check that can be made without AWS; `push` will send it |
-| `rejected` | Cloud Control refused the call at once; nothing changed |
-| `accepted` | Cloud Control is working on it; `status` asks again |
-| `succeeded` | done, and the resource was read back |
-| `failed` | accepted, then failed; `status N` says what, if anything, it left behind. `push N` does not send it again as it is: `push --retry N` does, or edit its file and `push N` |
+| `draft` | The file does not pass the checks yet. `status N` says why. |
+| `valid` | The action passes every check that can be made without AWS. `push` will send it. |
+| `rejected` | Cloud Control refused the call immediately. Nothing changed. |
+| `accepted` | Cloud Control is working on it. `status` asks again. |
+| `succeeded` | The action is done, and the resource was read back. |
+| `failed` | Cloud Control accepted the request, and it then failed. `status N` says what it left behind, if anything. `push N` will not send it again unchanged. Use `push --retry N`, or edit its file and run `push N`. |
 
 ## Editing action files
 
-- **A person at the shell** gets their editor (`$VISUAL`, else `$EDITOR`, else `vi`) from `new`, `update`, `cp` and
-  `edit`, and the action is checked when the editor closes.
+- **In the interactive shell**, `new`, `update`, `cp` and `edit` open your editor
+  (`$VISUAL`, else `$EDITOR`, else `vi`). The action is checked when the editor closes.
 - **In `exec` and `serve`**, the command returns the file's path. Edit it
   with your own tools. The next `status` or `push` checks it.
 - Fill in the values you want and leave the rest. CloudFS ignores a line that
   still has its `"<...>"` placeholder. You must replace the placeholders of
   required settings, and `"<CHANGE: ...>"` in a copy.
 - A create must set at least one value, even if the type requires none.
-- An update is refused as stale when the resource changed after the file was
-  written, and a setting AWS fixes at creation cannot be updated: `cp` to a
-  new resource, then `rm` the old one.
-- A setting AWS never shows again (a password) is typed into the file in
+- An update is refused as stale if the resource changed after the file was
+  written.
+- A setting that AWS fixes at creation cannot be updated. To change it, `cp` to
+  a new resource and then `rm` the old one.
+- A setting that AWS never returns, such as a password, is typed into the file in
   plain text. The directory is private to you, and such a value is masked in
   `status`, the logs and the engine's records.

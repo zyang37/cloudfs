@@ -165,3 +165,15 @@
   opacity: 0.8;
   font-style: normal;
 }
+
+/* A still from a demo. Its selector is no more specific than the theme's
+   #only-light and #only-dark rules, which hide one of each pair. */
+.md-typeset .cfs-shot {
+  display: block;
+  width: 100%;
+  max-width: 36rem;
+  height: auto;
+  margin: 1.2rem auto;
+  border: 1px solid var(--cfs-line);
+  border-radius: 0.4rem;
+}
