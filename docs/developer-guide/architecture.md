@@ -52,7 +52,7 @@ and restores the session when the next command arrives.
 | Renderer (`render.py`) | text/JSON formatting; document text that grep searches | touch VFS, SQLite or AWS |
 | Look-ahead (`prefetch.py`) | first-page reads of child directories between exec commands | keep its own scan-and-store code |
 | Background scheduler (`scheduler.py`, `learned.py`, active in shell and serve) | ranks due reads by heat or learned demand, refreshes active directories, and enforces rates per service and region on its worker pool; takes look-ahead's place in the session | read or store except through the reader; run inside a command |
-| Guard (`guard.py`) | the read allowlist, the write set and the per-thread write scope, request budgets, live debug events | let through an operation nobody declared |
+| Guard (`guard.py`) | the read allowlist, the write set and the per-thread write scope, request budgets, live debug events | allow an operation that nothing declared |
 | Write mode (`write/`, only with `--write`) | planned actions and their files, the offline check, Cloud Control's three writes, the wait and the read-back | be imported by the read side; send outside `push`; touch the index except through `Ctx.changed` |
 
 The index also stores S3 bucket-resolution facts and the CloudTrail streams
@@ -122,8 +122,8 @@ relationship state to keep in step with the records.
   transient failures after 30 seconds, independently of `--ttl`. A regional
   `ls --refresh` bypasses these snapshots. S3 bucket-resolution facts have
   their own TTLs.
-- **Checked on read**, so cached views may show stale data.
-- **Kept fresh**: in long-lived sessions the background scheduler refreshes pinned directories as they reach 80% of the listing TTL.
+- **Checked on read.** Freshness is checked when data is read, so a cached view may show stale data.
+- **Kept fresh.** In long-lived sessions the background scheduler refreshes pinned directories as they reach 80% of the listing TTL.
 - **Modes.** `visit` scans unless fresh. `cached` never scans, even for more
   pages. `refresh` always rescans. `next` (`ls --next`) follows the saved
   token, even after expiry. A rescan that fails transiently keeps the last
@@ -189,7 +189,8 @@ password may be in them. `--debug` tags a call made in the write scope
 
 ## Guarantees
 
-- **Observed, not omniscient.** Unknown is not empty; denied is not empty.
+- **Unknown is not empty.** A directory that CloudFS could not read, or was
+  denied access to, is never shown as empty.
 - **One resource record.** Links and resource-backed files reuse it;
   `metadata.json` is never stored as a separate document.
 - **Atomic.** A page commits with its resource, document and fact
@@ -199,21 +200,21 @@ password may be in them. `--debug` tags a call made in the write scope
 - **Bounded.** Budgets, phase logging, cancellation and the session pool apply
   to commands, traversal and speculative reads. A speculative read never
   commits a page the budget cut short.
-- **Clear stays clear.** `clear` starts a new epoch; writes from an older one
-  are dropped with their observations. A transient refresh failure keeps the
+- **Late writes do not undo `clear`.** `clear` starts a new epoch. A write from an older epoch
+  is dropped with its observations. A transient refresh failure keeps the
   previous listing rather than showing an empty directory.
 - **Read-only unless `--write`.** The guard and allowlist refuse mutations and
   body reads. A write session adds only Cloud Control's three writes, sent
   only by `push`; body reads and native service writes are refused there too.
-- **Nothing is sent unplanned.** A write is a file on disk first, checked,
-  then sent with a client token saved before the call, so a retry is the same
-  request.
-- **Undo** is a fifth planning command, not a second engine. `undo N`
+- **Every write is planned first.** A write is saved as a file on disk,
+  checked, and then sent with a client token that was saved before the call,
+  so a retry is the same request.
+- **Undo uses the same engine.** It is a fifth planning command. `undo N`
   (`write/undo.py`) reads the same records as a history of completed
   operations (`write/history.py`: before, after, what depends on what), with
   the identity of each resource across deletion and recreation
   (`write/identity.py`), and stages ordinary `rm`, `new` and `update` actions
-  in the order they must run. It sends nothing; `push` does.
+  in the order they must run. It sends nothing, and `push` sends them.
 
 Code: start with `vfs.py`, `discovery.py`, `reader.py`, `index.py`,
 `projection.py`, `views.py` and `render.py` in `src/cloudfs/`; for write mode,
