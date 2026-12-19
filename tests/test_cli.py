@@ -152,3 +152,9 @@ def test_exec_cache_follows_aws_identity_across_profile_switches(monkeypatch, tm
     wrong_identity = invoke("--session", session_id)
     assert wrong_identity.exit_code == 2
     assert "current AWS identity" in json.loads(wrong_identity.stdout)["error"]
+
+
+def test_the_package_installs_the_command_as_cloudfs_and_cfs():
+    from importlib.metadata import distribution
+    scripts = {ep.name: ep.value for ep in distribution("cloudfs-cli").entry_points if ep.group == "console_scripts"}
+    assert scripts == {"cloudfs": "cloudfs.cli:app", "cfs": "cloudfs.cli:app"}

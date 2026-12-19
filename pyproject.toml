@@ -1,8 +1,32 @@
 [project]
-name = "cloudfs"
-version = "0.1.0"
+name = "cloudfs-cli" # the import is `cloudfs`; the command is `cloudfs` or `cfs`
+dynamic = ["version"]
 description = "Browse AWS resources like a read-only filesystem"
-requires-python = ">=3.12"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Zhenning Yang" },
+    { name = "Minghao Li" },
+    { name = "Kaden Gruizenga" },
+]
+keywords = ["aws", "cloud", "filesystem", "shell", "cli", "cloud-control", "infrastructure", "agents"]
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: System :: Systems Administration",
+    "Topic :: Utilities",
+]
 dependencies = [
     "boto3>=1.35",
     "typer>=0.27.3",
@@ -15,6 +39,14 @@ dependencies = [
 
 [project.scripts]
 cloudfs = "cloudfs.cli:app"
+cfs = "cloudfs.cli:app" # the shorter name CloudFS uses for itself in its output
+
+[project.urls]
+Repository = "https://github.com/zyang37/cloudfs"
+Issues = "https://github.com/zyang37/cloudfs/issues"
+Documentation = "https://zyang37.github.io/cloudfs/"
+Changelog = "https://github.com/zyang37/cloudfs/releases"
+Paper = "https://arxiv.org/abs/2612.23711"
 
 [dependency-groups]
 dev = [
@@ -28,6 +60,9 @@ docs = [
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/cloudfs/__init__.py"
 
 [tool.hatch.build.targets.sdist]
 include = ["/src/cloudfs", "/tests", "/docs", "/README.md", "/LICENSE", "/pyproject.toml", "/uv.lock"]

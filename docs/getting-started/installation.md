@@ -1,6 +1,6 @@
 # Installation
 
-CloudFS requires Python 3.12 or later on a Unix-like system such as macOS or Linux.
+CloudFS requires Python 3.11 or later on a Unix-like system such as macOS or Linux.
 From the repository root, use [`uv`](https://docs.astral.sh/uv/) to install CloudFS:
 
 ```sh
@@ -14,6 +14,9 @@ Check that it runs:
 ```sh
 uv run cloudfs --help
 ```
+
+The command is also installed as `cfs`, the name CloudFS uses in its messages.
+`cfs` and `cloudfs` run the same program.
 
 ## AWS credentials
 
