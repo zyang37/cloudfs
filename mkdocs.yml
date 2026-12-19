@@ -1,5 +1,5 @@
 site_name: CloudFS
-site_description: Browse AWS resources like a read-only filesystem
+site_description: Manage your cloud infrastructure as simply as your files
 site_url: https://zyang37.github.io/cloudfs/
 repo_url: https://github.com/zyang37/cloudfs
 repo_name: zyang37/cloudfs
