@@ -83,7 +83,7 @@ def build(profile: str | None, region: str | None, *, ttl: float, budget: int, j
                 error = f"cannot identify the account: {exc}"
                 result = Result(command="startup", ok=False, error=error,
                                 output={"home": current or "/", "writable": write})
-                print(json.dumps(result.to_json()) if json_mode else f"cfs: {error}",
+                print(json.dumps(result.to_json()) if json_mode else f"cloudfs: {error}",
                       file=err or sys.stdout)
                 raise typer.Exit(2) from exc
             finally:
@@ -359,7 +359,7 @@ def _greeting(sh: Shell, res) -> str:
     """What a scripted session (`exec --session`, `serve`) says before its
     first command, from its startup: where you are, once."""
     info = res.output or {}
-    return (f"cfs: {_account(sh, info)}; you are in {sh.start} (your region). "
+    return (f"cloudfs: {_account(sh, info)}; you are in {sh.start} (your region). "
             f"{_mode(sh)} Type help for commands.")
 
 

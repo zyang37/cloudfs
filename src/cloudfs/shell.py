@@ -356,7 +356,7 @@ class Shell:
             if res.text:
                 parts.append(res.text)
             if res.error:
-                parts.extend(f"{res.name or 'cfs'}: {line}" for line in res.error.splitlines())
+                parts.extend(f"{res.name or 'cloudfs'}: {line}" for line in res.error.splitlines())
             if parts:
                 self.out.write("\n".join(parts) + "\n")
         self.out.flush()

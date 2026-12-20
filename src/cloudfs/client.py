@@ -79,7 +79,7 @@ def main(argv: list[str] | None = None) -> int:
             except OSError:
                 if a.stop:
                     return 0  # nothing to stop
-                print(f"cfs: no session at {a.socket}", file=sys.stderr)
+                print(f"cloudfs: no session at {a.socket}", file=sys.stderr)
                 return 1
             return _exchange(sock, {"control": "stop" if a.stop else "ping"})
         sock = connect(a.socket, serve, a.wait)
@@ -92,7 +92,7 @@ def main(argv: list[str] | None = None) -> int:
             req["budget"] = a.budget
         return _exchange(sock, req)
     except Failed as exc:
-        print(f"cfs: {exc}", file=sys.stderr)
+        print(f"cloudfs: {exc}", file=sys.stderr)
         return 2
     except BrokenPipeError:  # `cfs find … | head`: the reader has what it wanted; end as any tool does
         try:

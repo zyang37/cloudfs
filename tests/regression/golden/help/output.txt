@@ -1,5 +1,5 @@
 $ help
-cfs: your cloud as a read-only file system.
+cloudfs: your cloud as a read-only file system.
 
   ls [-l] [-a] [-R] [-d] [PATH]
                              list a directory (-l details: Name tag, state, counts; -a hidden entries,

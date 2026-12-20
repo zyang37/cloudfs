@@ -90,7 +90,7 @@ def test_exec_stops_on_startup_error(monkeypatch, tmp_path, text):
     assert not (tmp_path / "xdg-cache/cloudfs/identities").exists()
     message = "cannot identify the account: Unable to locate credentials"
     if text:
-        assert result.stdout.strip() == f"cfs: {message}"
+        assert result.stdout.strip() == f"cloudfs: {message}"
     else:
         startup = json.loads(result.stdout)
         assert startup["command"] == "startup" and startup["ok"] is False

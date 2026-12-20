@@ -157,8 +157,8 @@ class Command:
 # --------------------------------------------------------------------------
 # help: assembled from the commands, so a new one appears by being listed
 # --------------------------------------------------------------------------
-HELP_HEAD = "cfs: your cloud as a read-only file system."
-HELP_HEAD_WRITE = "cfs: your cloud as a file system. Write mode: changes are planned first, and only push sends them."
+HELP_HEAD = "cloudfs: your cloud as a read-only file system."
+HELP_HEAD_WRITE = "cloudfs: your cloud as a file system. Write mode: changes are planned first, and only push sends them."
 HELP_FOOT = """\
 Paths look like /us-east-1/ec2/instances/i-0abc/volumes or /us-east-1/s3/my-bucket/logs.
 *, ? and [...] in paths match names, as in a shell: '/*/sqs' is sqs in every region.

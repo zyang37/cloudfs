@@ -454,7 +454,7 @@ def test_cat_object_is_metadata_with_uri_and_no_body():
     out = cat(sh, f"{B}/logs/app.log")
     assert ops_since(f, n) == ["HeadObject"]
     assert out["URI"] == "s3://logs-bkt/logs/app.log" and out["Size"] == 1_250_000
-    assert out["Body"] == "not shown: cfs reads metadata only"
+    assert out["Body"] == "not shown: cloudfs reads metadata only"
     assert "Fetch" not in out and out["StorageClass"] == "STANDARD" and out["ContentType"] == "text/plain"
     assert all(c[2] != "GetObject" for c in f.calls)
 

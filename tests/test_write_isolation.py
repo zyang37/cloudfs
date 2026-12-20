@@ -177,7 +177,7 @@ def test_the_banner_prompt_and_help_say_write_mode():
     assert sh.startup().output["writable"] is True
     assert _mode(sh).startswith("Write mode:")
     text = sh.run("help").text
-    assert text.startswith("cfs: your cloud as a file system. Write mode")
+    assert text.startswith("cloudfs: your cloud as a file system. Write mode")
     assert "Nothing can be changed" not in text and "push sends them" in text
     ro, _, _ = make_shell()
     assert _mode(ro) == "Read-only." and "Nothing can be changed" in ro.run("help").text

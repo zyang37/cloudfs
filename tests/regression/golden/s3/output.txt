@@ -29,7 +29,7 @@ $ cat s3/example-documents/reports/daily.csv
   "Metadata": {
     "source": "example"
   },
-  "Body": "not shown: cfs reads metadata only"
+  "Body": "not shown: cloudfs reads metadata only"
 }
 --- stderr
 Session: <session>
