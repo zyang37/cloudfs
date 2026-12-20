@@ -6,7 +6,7 @@ works with `shell`, `exec` and `serve`. No request goes to AWS.
 
 ```console
 $ aws-emulator &
-$ uv run cloudfs shell --aws-emu
+$ uv run cfs shell --aws-emu
 cloudfs: AWS Emulator at https://127.0.0.1:9297, account 000000000000, home /us-east-1. Read-only. Type help for commands.
 ```
 

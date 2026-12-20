@@ -1,13 +1,13 @@
 $ new sqs/new-queue
-new: this session is read-only (start cloudfs with --write)
+new: this session is read-only (start cfs with --write)
 $ update sqs/orders
-update: this session is read-only (start cloudfs with --write)
+update: this session is read-only (start cfs with --write)
 $ cp sqs/orders sqs/copy
-cp: this session is read-only (start cloudfs with --write)
+cp: this session is read-only (start cfs with --write)
 $ rm sqs/orders
-rm: this session is read-only (start cloudfs with --write)
+rm: this session is read-only (start cfs with --write)
 $ push
-push: this session is read-only (start cloudfs with --write)
+push: this session is read-only (start cfs with --write)
 --- stderr
 Session: <session>
 --- exit 2

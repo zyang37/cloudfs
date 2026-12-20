@@ -1,8 +1,8 @@
-"""`cloudfs serve` and `cloudfs.client`: a session kept open for an agent's commands.
+"""`cfs serve` and `cloudfs.client`: a session kept open for an agent's commands.
 
 Two kinds of server here, both real processes with a real Unix socket:
 
-- `cloudfs serve` with offline AWS responses, started by the client itself
+- `cfs serve` with offline AWS responses, started by the client itself
   (`--serve`), as an agent's wrapper starts it;
 - a session over the fakes (FAKE_SERVER) whose queue listing can be made
   slow, for what needs a command that is still running: a client that goes

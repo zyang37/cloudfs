@@ -1,4 +1,4 @@
-"""undo on a real AWS Emulator, through the command line: `cloudfs exec --aws-emu --write`.
+"""undo on a real AWS Emulator, through the command line: `cfs exec --aws-emu --write`.
 
 Not part of the offline run: it needs the emulator's binary, named by $AWS_EMULATOR_BIN or found
 as `aws-emulator` on PATH, and is skipped without one. Each run starts an emulator of its own on a

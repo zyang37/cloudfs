@@ -134,7 +134,7 @@ relationship state to keep in step with the records.
   revalidates. Resource and document observations keep their own timestamps.
 - **Shared writers.** An append is stored only while the listing still ends
   at the token it was read with. If a look-ahead thread or another
-  `cloudfs exec` on the same file already stored that page or restarted the
+  `cfs exec` on the same file already stored that page or restarted the
   scan, the page and its observations are dropped, and loading continues from
   the current token for at most twice the requested pages of requests. Write
   transactions use `BEGIN IMMEDIATE`, so the check holds across processes.

@@ -38,8 +38,8 @@ access or an API error, they name it, skip it and continue.
 
 In `shell` and `serve`, CloudFS reads ahead between commands. The default policy,
 `--prefetch heat`, prioritizes reads near your current directory and recently
-visited paths. Use `cloudfs shell --prefetch learned` or
-`cloudfs serve --socket PATH --prefetch learned` to prioritize reads based on
+visited paths. Use `cfs shell --prefetch learned` or
+`cfs serve --socket PATH --prefetch learned` to prioritize reads based on
 what you usually open after visiting a directory and how much time each AWS
 request could save. `learned` starts with the same order as
 `heat` and adjusts as the session builds up history. Both policies refresh active directories.

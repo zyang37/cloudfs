@@ -28,11 +28,11 @@ you want to browse. CloudFS uses your AWS configuration by default.
 
 ```sh
 uv sync
-uv run cloudfs shell --region us-east-1
+uv run cfs shell --region us-east-1
 ```
 
 To choose a named AWS profile, add `--profile NAME`. For scripts, run
-`uv run cloudfs exec --region us-east-1 "cd ec2/volumes" "ls -l"`.
+`uv run cfs exec --region us-east-1 "cd ec2/volumes" "ls -l"`.
 To keep a session open across processes, see [Socket sessions](docs/usage/socket-sessions.md).
 
 Example session, in an account with an SQS queue named `orders`:
