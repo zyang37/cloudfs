@@ -177,3 +177,36 @@
   border: 1px solid var(--cfs-line);
   border-radius: 0.4rem;
 }
+
+/* Example sessions (```console blocks): the prompt in blue, as the shell draws it; what
+   is typed in the text color, not colored as if it were bash; the output lighter; a
+   `# note` after a command lighter still, in italics. */
+[data-md-color-scheme="default"] {
+  --cfs-prompt: #1f5bc4;
+}
+
+[data-md-color-scheme="slate"] {
+  --cfs-prompt: #79a6ff;
+}
+
+.md-typeset .language-console code {
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset .language-console code .gp {
+  color: var(--cfs-prompt);
+  font-weight: 700;
+}
+
+.md-typeset .language-console code .go {
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .language-console code :is(.k, .m, .mi, .nb, .nv, .o, .p, .s1, .s2, .se, .si, .w) {
+  color: inherit;
+}
+
+.md-typeset .language-console code .c1 {
+  color: var(--md-default-fg-color--lighter);
+  font-style: italic;
+}
