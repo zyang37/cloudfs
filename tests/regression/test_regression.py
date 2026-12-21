@@ -36,9 +36,11 @@ def run(tmp_path: Path, commands: list[str], *options: str) -> subprocess.Comple
 
 
 def steady(text: str) -> str:
-    """`text` without what differs from run to run: the session's ID, when a listing was read, and its age."""
+    """`text` without what differs from run to run: the session's ID, when a listing was read, and how
+    long ago something was read (`rel`'s ages are real seconds: a slow runner makes 0.0 into 0.2)."""
     text = re.sub(r'(Session: |"session_id": ")[0-9a-f-]{36}', r"\1<session>", text)
     text = re.sub(r'("scanned_at": )[\d.]+', r'\1"<time>"', text)
+    text = re.sub(r'("(?:oldest_)?age_seconds": )[\d.]+', r'\1"<age>"', text)
     return re.sub(r"\b\d+s ago\b", "<age> ago", text)
 
 
