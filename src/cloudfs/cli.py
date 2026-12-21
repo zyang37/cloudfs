@@ -15,7 +15,7 @@ from uuid import UUID, uuid4
 
 import typer
 
-from . import paths
+from . import paths, style
 from .aws import AwsSession, Boto3Factory
 from .commands import COMMANDS, Result
 from .guard import Budget, Guard
@@ -392,10 +392,13 @@ def _close(sh: Shell) -> None:
 
 
 def repl(sh: Shell) -> None:
+    sh.interactive = True  # on a terminal: a colored prompt, ls in columns
+    editing = False
     try:
         import readline  # noqa: F401 - line editing and history
 
         _setup_completion(sh)
+        editing = True
     except ImportError:
         pass
     res = sh.startup()
@@ -407,7 +410,7 @@ def repl(sh: Shell) -> None:
         sh.emit(res)
     while True:
         try:
-            line = prompt(sh)
+            line = prompt(sh, editing)
         except EOFError:
             sys.stdout.write("\n")
             break
@@ -424,15 +427,20 @@ def repl(sh: Shell) -> None:
             break
 
 
-def prompt(sh: Shell) -> str:
-    """Read one line at the prompt. A --debug line that arrives meanwhile
-    from a background read is printed above the prompt, which is then
-    redrawn with what was typed (debug.OverPrompt)."""
+def prompt(sh: Shell, editing: bool = False) -> str:
+    """Read one line at the prompt, in color when the shell colors
+    (Shell.color). `editing`: readline is loaded; input() uses it when
+    stdin and stdout are terminals, and it must be told which characters of
+    the prompt take no room. A --debug line that arrives meanwhile from a
+    background read is printed above the prompt, which is then redrawn with
+    what was typed (debug.OverPrompt)."""
     from .debug import DebugLog, OverPrompt
 
-    text = sh.prompt
+    shown = sh.styled_prompt()  # what the terminal shows, for the redraw
+    wrap = editing and style.isatty(sys.stdin) and style.isatty(sys.stdout)
+    text = sh.styled_prompt(wrap=True) if wrap and sh.color else shown
     logs = [x for x in sh.guard.listeners if isinstance(x, DebugLog)]
-    streams = [log.redirect(OverPrompt(log.stream, text)) for log in logs]
+    streams = [log.redirect(OverPrompt(log.stream, shown)) for log in logs]
     try:
         return input(text)
     finally:

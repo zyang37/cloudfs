@@ -1,0 +1,92 @@
+"""Color and layout for a terminal: the interactive shell's prompt and its
+`ls` columns, and the colors of --debug lines.
+
+Color follows the terminal: NO_COLOR (any non-empty value) turns it off and
+FORCE_COLOR forces it on. Nothing here decides whether the interactive shell
+is running; callers pass what they found (Shell.color, Shell.columns).
+"""
+
+from __future__ import annotations
+
+import os
+import re
+from typing import TextIO
+
+RESET = "\033[0m"
+BOLD, DIM = "\033[1m", "\033[2m"
+RED, GREEN, YELLOW, BLUE, MAGENTA, CYAN = "\033[31m", "\033[32m", "\033[33m", "\033[34m", "\033[35m", "\033[36m"
+
+# readline counts every character of a prompt as one column unless it sits
+# between these two: without them line editing puts the cursor in the wrong place.
+RL_START, RL_END = "\001", "\002"
+
+GAP = 2  # spaces between two columns of names, as ls puts them
+
+_ESCAPE = re.compile(r"\033\[[0-9;]*m|[\001\002]")
+
+
+def want_color(stream: TextIO) -> bool:
+    """Whether to color what is written to `stream`."""
+    if os.environ.get("NO_COLOR"):
+        return False
+    if os.environ.get("FORCE_COLOR") or os.environ.get("CLICOLOR_FORCE"):
+        return True
+    return isatty(stream)
+
+
+def isatty(stream: TextIO) -> bool:
+    fn = getattr(stream, "isatty", None)
+    return bool(fn and fn())
+
+
+def paint(code: str, text: str, wrap: bool = False) -> str:
+    """`text` in `code`'s style. `wrap`: for a readline prompt, each escape
+    sequence between RL_START and RL_END."""
+    if not text:
+        return text
+    if wrap:
+        return f"{RL_START}{code}{RL_END}{text}{RL_START}{RESET}{RL_END}"
+    return f"{code}{text}{RESET}"
+
+
+def visible(text: str) -> str:
+    """`text` without color codes or readline's markers: what a terminal shows."""
+    return _ESCAPE.sub("", text)
+
+
+def prompt(cwd: str, writable: bool, color: bool = False, wrap: bool = False) -> str:
+    """`cloudfs:/us-east-1$ `, or `cloudfs[write]:...` in write mode. With
+    `color`: `cloudfs` dim, `[write]` bold yellow and the path bold blue;
+    the text is the same. `wrap`: for readline (see paint)."""
+    if not color:
+        return f"cloudfs{'[write]' if writable else ''}:{cwd}$ "
+    mode = paint(BOLD + YELLOW, "[write]", wrap) if writable else ""
+    return f"{paint(DIM, 'cloudfs', wrap)}{mode}:{paint(BOLD + BLUE, cwd, wrap)}$ "
+
+
+def columns(cells: list[str], width: int) -> list[str]:
+    """`cells` (names, maybe colored) laid out in as few rows as fit in
+    `width` columns, filled top to bottom and then left to right, as ls does
+    on a terminal. Widths are measured on the visible text. A name wider
+    than `width` leaves one name a line. The last column is not padded."""
+    if not cells:
+        return []
+    widths = [len(visible(c)) for c in cells]
+    n = len(cells)
+    for rows in range(1, n + 1):
+        cols = -(-n // rows)
+        col_widths = [max(widths[c * rows:(c + 1) * rows]) for c in range(cols)]
+        if sum(col_widths) + GAP * (cols - 1) <= width or rows == n:
+            break
+    lines = []
+    for r in range(rows):
+        line = ""
+        for c in range(cols):
+            i = c * rows + r
+            if i >= n:
+                break
+            last = c == cols - 1 or (c + 1) * rows + r >= n
+            pad = "" if last else " " * (col_widths[c] - widths[i] + GAP)
+            line += cells[i] + pad
+        lines.append(line)
+    return lines

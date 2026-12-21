@@ -14,29 +14,18 @@ Color follows the terminal: NO_COLOR turns it off, FORCE_COLOR forces it on.
 
 from __future__ import annotations
 
-import os
 import sys
 import threading
 from collections.abc import Callable
 from typing import Any, TextIO
 
 from .guard import CallRecord
+from .style import BOLD, CYAN, DIM, GREEN, MAGENTA, RED, RESET, YELLOW, want_color
 
-RESET = "\033[0m"
-BOLD, DIM = "\033[1m", "\033[2m"
-RED, GREEN, YELLOW, MAGENTA, CYAN = "\033[31m", "\033[32m", "\033[33m", "\033[35m", "\033[36m"
+__all__ = ["DebugLog", "OverPrompt", "brief", "want_color"]
 
 PARAM_MAX = 48     # characters per parameter value
 PARAMS_MAX = 120   # characters for all parameters
-
-
-def want_color(stream: TextIO) -> bool:
-    if os.environ.get("NO_COLOR"):
-        return False
-    if os.environ.get("FORCE_COLOR") or os.environ.get("CLICOLOR_FORCE"):
-        return True
-    isatty = getattr(stream, "isatty", None)
-    return bool(isatty and isatty())
 
 
 def brief(params: dict[str, Any] | None) -> str:

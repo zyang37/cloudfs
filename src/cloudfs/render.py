@@ -14,6 +14,7 @@ from collections import Counter
 from copy import deepcopy
 from typing import Any
 
+from . import style
 from .model import Entry, Kind, Status
 from .views import DirectoryView, EntryView, FileView, RelView
 
@@ -24,6 +25,23 @@ def entry_label(e: Entry) -> str:
     if e.kind in (Kind.DIR, Kind.RESOURCE):
         return e.name + "/"
     return e.name
+
+
+def colored_label(e: Entry) -> str:
+    """entry_label in ls --color's colors: a directory bold blue, a link's
+    name cyan (its target plain), a file as it is."""
+    if e.kind == Kind.LINK:
+        return f"{style.paint(style.CYAN, e.name)} -> {e.target}"
+    if e.kind in (Kind.DIR, Kind.RESOURCE):
+        return style.paint(style.BOLD + style.BLUE, e.name + "/")
+    return e.name
+
+
+def name_lines(entries: list[Entry], width: int | None = None, color: bool = False) -> list[str]:
+    """The names plain `ls` prints: one a line, or, given a terminal's
+    `width`, in columns across it (style.columns); `color`: as ls --color."""
+    cells = [colored_label(e) if color else entry_label(e) for e in entries]
+    return style.columns(cells, width) if width else cells
 
 
 def _age(ts: float | None, *, now: float | None = None) -> str:
@@ -103,8 +121,11 @@ def _visible(view: DirectoryView, show_all: bool) -> list[EntryView]:
     return [row for row in view.entries if show_all or not row.entry.hidden]
 
 
-def ls_text(view: DirectoryView, long: bool = False, show_all: bool = False) -> str:
-    """Names, or a details column under -l, from a prepared directory."""
+def ls_text(view: DirectoryView, long: bool = False, show_all: bool = False,
+            columns: int | None = None, color: bool = False) -> str:
+    """Names, or a details column under -l, from a prepared directory.
+    Without -l, `columns` (a terminal's width) and `color` are for a
+    terminal (name_lines); the notes after the names keep a line each."""
     lst = view.listing
     rows = _visible(view, show_all)
     names = [entry_label(row.entry) for row in rows]
@@ -116,7 +137,7 @@ def ls_text(view: DirectoryView, long: bool = False, show_all: bool = False) -> 
         lines = [f"total {len(rows)}{'+' if more else ''}"]
         lines += [f"{d.ljust(width)}  {n}" if width else n for d, n in zip(details, names)]
     else:
-        lines = names
+        lines = name_lines([row.entry for row in rows], columns, color) if columns or color else names
     if lst.scanned and lst.status == Status.OK and not lst.complete:
         lines.append(f"… more entries not loaded (showing the first {len(lst.entries)}; ls --next for more)")
     note = freshness_line(view)

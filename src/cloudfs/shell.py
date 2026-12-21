@@ -15,6 +15,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import sys
 import time
 from collections.abc import Callable, Iterator
@@ -22,7 +23,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, TextIO
 
-from . import globbing, paths, render
+from . import globbing, paths, render, style
 from .commands import ALIASES, COMMANDS, WRITE_NAMES, Args, Command, Result, help_text
 from .guard import Budget, BudgetExceeded, GuardError
 from .model import Denied, IsADirectory, Kind, NodeError, NotADirectory, NotFound, Status, Unavailable, UsageError
@@ -105,14 +106,36 @@ class Shell:
         # values only: `exec --session` saves it with the working directory,
         # so a command run as its own process carries on too.
         self.memo: dict[str, Any] = {}
+        # The interactive shell (cli.repl) sets it: on a terminal, its prompt
+        # is colored and plain `ls` prints names in columns. exec and serve
+        # never do, so what they print does not depend on a terminal.
+        self.interactive = False
 
     @property
     def prompt(self) -> str:
         """The prompt of this session where it stands: `cloudfs:/us-east-1$ `,
         `cloudfs[write]:...` in write mode. The interactive shell reads at
-        it (cli.prompt); a served session echoes it before a command's
-        output (serve.py)."""
-        return f"cloudfs{'[write]' if self.writable else ''}:{self.cwd}$ "
+        it (cli.prompt, in color through styled_prompt); a served session
+        echoes it before a command's output (serve.py)."""
+        return style.prompt(self.cwd, self.writable)
+
+    def styled_prompt(self, wrap: bool = False) -> str:
+        """The prompt, colored when `color` says so (the text is the same).
+        `wrap`: readline reads at it (style.paint)."""
+        return style.prompt(self.cwd, self.writable, color=self.color, wrap=wrap)
+
+    @property
+    def color(self) -> bool:
+        """Whether the interactive shell colors what it prints: style.want_color
+        of the stream it writes to. Never outside the interactive shell."""
+        return self.interactive and style.want_color(self.out)
+
+    def columns(self) -> int | None:
+        """The terminal's width when the interactive shell writes to one
+        (plain `ls` then prints names in columns), else None."""
+        if not (self.interactive and style.isatty(self.out)):
+            return None
+        return shutil.get_terminal_size().columns
 
     # --- running commands -------------------------------------------------
     def startup(self) -> Result:

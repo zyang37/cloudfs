@@ -8,7 +8,8 @@ uv run cfs exec --region us-east-1 "cd ec2/volumes" "ls -l"
 
 Each argument is one command. The commands run in order in one session, so `ls -l`
 runs in the directory that `cd` entered. Output is JSON by default. Add `--text`
-to print the same text as the shell.
+to print the same text as the shell, without the colors and columns the shell
+uses in a terminal.
 
 ## Resuming a scripted session
 
