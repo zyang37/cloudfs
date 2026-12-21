@@ -11,8 +11,10 @@ The background scheduler observes which directories a command used."""
 
 from __future__ import annotations
 
+import difflib
 import json
 import os
+import posixpath
 import re
 import shlex
 import shutil
@@ -291,6 +293,10 @@ class Shell:
                 return msg + f" (regions come first: try {paths.join(home, *segs)})"
             if len(segs) > 1 and segs[1] in GLOBAL_SERVICES and first != GLOBAL:
                 return msg + f" ({segs[1]} is global, not regional: try {paths.join(GLOBAL, *segs[1:])})"
+            if not hint:
+                near = self.near_miss(path)
+                if near:
+                    return msg + f" (did you mean {near}?)"
             return msg + hint
         for kind, (words, hinted) in FS_WORDS.items():
             if isinstance(exc, kind):
@@ -302,6 +308,51 @@ class Shell:
         """Background reads are running (shell and serve, unless --prefetch-rate 0),
         so a listing can grow between two `ls`."""
         return isinstance(self.lookahead, Scheduler) and self.lookahead.enabled
+
+    def near_miss(self, path: str) -> str | None:
+        """A path that is there, for one that is not: a close spelling of the first
+        name its directory does not have (sqs/oders/metadata.json:
+        sqs/orders/metadata.json), else the same name one or two levels up (`cd
+        events` inside ecr: ../events). Only what is already known is consulted
+        (cached listings, the service catalog): never a request."""
+        segs = paths.split(path)
+        if len(segs) < 2 or any(c in path for c in "*?["):
+            return None
+        found, upward = None, False
+        for i in range(1, len(segs)):
+            known = self._known_names(paths.join(*segs[:i]))
+            if not known or segs[i] in known:
+                continue  # nothing known here, or this name is fine: look further down
+            near = difflib.get_close_matches(segs[i], known, n=1, cutoff=0.6)
+            if near:
+                found = paths.join(*segs[:i], near[0], *segs[i + 1:])
+            break
+        name, up = segs[-1], paths.parent(path)
+        for _ in range(2):  # the same name one or two levels up
+            if found or up == "/":
+                break
+            up = paths.parent(up)
+            if name in self._known_names(up):
+                found, upward = paths.join(*paths.split(up), name), True
+        if found is None:
+            return None
+        # Relative where that is how the user is likely to type it: below here, or
+        # the ../events of a name one or two levels up; otherwise the whole path.
+        rel = posixpath.relpath(found, self.cwd)
+        return rel if (not rel.startswith("..") or upward) and len(rel) < len(found) else found
+
+    def _known_names(self, directory: str) -> set[str]:
+        """The names in `directory` known without asking: a region's or /global's
+        services, else the cached listing's entries."""
+        segs = paths.split(directory)
+        if len(segs) == 1:
+            if segs[0] == GLOBAL:
+                return set(GLOBAL_SERVICES)
+            return {n for n in self.ctx.services_by_name if n not in GLOBAL_SERVICES}
+        try:
+            return {e.name for e in self.ctx.index.get_entries(directory)}
+        except Exception:  # noqa: BLE001 - a suggestion is best effort
+            return set()
 
     def unchecked(self, path: str) -> str | None:
         """What to say about emptiness checks the request budget cut short
