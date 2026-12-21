@@ -20,8 +20,9 @@ The command is `cfs`, not `cloudfs`.
 ## AWS credentials
 
 Configure AWS credentials with read access to the resources you want to browse.
-CloudFS uses the standard AWS credential chain and your configured region. To
-use a named profile, add `--profile NAME` to `shell`, `exec` or `serve`.
+CloudFS uses the standard AWS credential chain and your configured region,
+including credentials from `aws login`. To use a named profile, add
+`--profile NAME` to `shell`, `exec` or `serve`.
 
 CloudFS sends only read requests unless you start it with `--write`. See
 [Write mode](../write-mode/index.md).

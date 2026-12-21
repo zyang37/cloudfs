@@ -158,3 +158,12 @@ def test_the_package_installs_the_command_as_cfs_only():
     from importlib.metadata import distribution
     scripts = {ep.name: ep.value for ep in distribution("cloudfs-cli").entry_points if ep.group == "console_scripts"}
     assert scripts == {"cfs": "cloudfs.cli:app"}
+
+
+def test_the_package_brings_awscrt_for_aws_login_credentials():
+    # botocore reads credentials from `aws login` only with awscrt; without it every session
+    # fails at startup with "Missing Dependency ... pip install botocore[crt]".
+    from importlib.metadata import requires
+    from importlib.util import find_spec
+    assert any(r.replace(" ", "").startswith("boto3[crt]") for r in requires("cloudfs-cli"))
+    assert find_spec("awscrt") is not None
