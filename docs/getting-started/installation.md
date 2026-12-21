@@ -12,11 +12,10 @@ uv sync
 Check that it runs:
 
 ```sh
-uv run cloudfs --help
+uv run cfs --help
 ```
 
-The command is also installed as `cfs`, the name CloudFS uses in its messages.
-`cfs` and `cloudfs` run the same program.
+The command is `cfs`, not `cloudfs`.
 
 ## AWS credentials
 

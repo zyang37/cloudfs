@@ -695,4 +695,4 @@ def test_the_order_is_the_order_things_happened_in_not_the_order_they_were_plann
 def test_a_read_only_session_says_undo_needs_write_mode():
     sh, _, _ = make_shell()
     res = sh.run("undo 1")
-    assert not res.ok and res.error == "this session is read-only (start cloudfs with --write)"
+    assert not res.ok and res.error == "this session is read-only (start cfs with --write)"

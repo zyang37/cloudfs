@@ -254,7 +254,7 @@
         "Metadata": {
           "source": "example"
         },
-        "Body": "not shown: cfs reads metadata only"
+        "Body": "not shown: cloudfs reads metadata only"
       }
     }
   ]

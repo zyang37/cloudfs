@@ -51,7 +51,7 @@ def test_start(measurements, tmp_path):
     found = {}
     for name, arguments in {
         "importing the command line": ["-c", "import cloudfs.cli"],
-        "cloudfs exec pwd": [str(run_cli), "exec", "--region", "us-east-1", "pwd"],
+        "cfs exec pwd": [str(run_cli), "exec", "--region", "us-east-1", "pwd"],
     }.items():
         times = []
         for _ in range(5):

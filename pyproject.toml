@@ -1,5 +1,5 @@
 [project]
-name = "cloudfs-cli" # the import is `cloudfs`; the command is `cloudfs` or `cfs`
+name = "cloudfs-cli" # the import is `cloudfs`; the command is `cfs`
 dynamic = ["version"]
 description = "Browse AWS resources like a read-only filesystem"
 readme = "README.md"
@@ -38,8 +38,7 @@ dependencies = [
 ]
 
 [project.scripts]
-cloudfs = "cloudfs.cli:app"
-cfs = "cloudfs.cli:app" # the shorter name CloudFS uses for itself in its output
+cfs = "cloudfs.cli:app"
 
 [project.urls]
 Repository = "https://github.com/zyang37/cloudfs"

@@ -42,7 +42,7 @@ FS_WORDS: dict[type, tuple[str, bool]] = {
     NotADirectory: ("Not a directory", False),
     IsADirectory: ("Is a directory", True),
 }
-READ_ONLY = "this session is read-only (start cloudfs with --write)"
+READ_ONLY = "this session is read-only (start cfs with --write)"
 
 __all__ = ["Shell", "Result", "Args", "load_state", "save_state"]
 
@@ -356,7 +356,7 @@ class Shell:
             if res.text:
                 parts.append(res.text)
             if res.error:
-                parts.extend(f"{res.name or 'cfs'}: {line}" for line in res.error.splitlines())
+                parts.extend(f"{res.name or 'cloudfs'}: {line}" for line in res.error.splitlines())
             if parts:
                 self.out.write("\n".join(parts) + "\n")
         self.out.flush()

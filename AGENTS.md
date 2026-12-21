@@ -1,8 +1,8 @@
 # CloudFS: notes for agents
 
-CloudFS browses AWS resource metadata. Run `uv run cloudfs shell` for an
-interactive session, `uv run cloudfs exec "pwd"` for a scripted command, or
-`uv run cloudfs serve --socket PATH` for a socket session. All three start
+CloudFS browses AWS resource metadata. Run `uv run cfs shell` for an
+interactive session, `uv run cfs exec "pwd"` for a scripted command, or
+`uv run cfs serve --socket PATH` for a socket session. All three start
 read-only. With `--write`, commands can stage changes locally and `push` sends
 them through Cloud Control. The project pins Python 3.13 for development.
 Source lives in `src/cloudfs/` and tests in `tests/`.

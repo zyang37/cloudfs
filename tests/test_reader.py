@@ -371,7 +371,7 @@ def test_generic_state_writes_are_owned_by_reader_and_index_only():
 
 
 # --- an append continues from the token it was read with --------------------------
-# Writers sharing one index (look-ahead threads, or several `cloudfs exec`
+# Writers sharing one index (look-ahead threads, or several `cfs exec`
 # processes on the default per-profile file) used to append the same page
 # twice or splice two scans together.
 

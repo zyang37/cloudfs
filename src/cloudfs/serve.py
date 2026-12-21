@@ -301,7 +301,7 @@ class Server:
         try:
             req = self._request(conn)
         except (OSError, ValueError) as exc:
-            self._reply(conn, {"err": f"cfs: bad request: {exc}\n"}, 2)
+            self._reply(conn, {"err": f"cloudfs: bad request: {exc}\n"}, 2)
             return
         if req is None:  # connected and left: a client checking that someone listens
             conn.close()
@@ -329,7 +329,7 @@ class Server:
             self._stop = True
             self._reply(conn, None, 0)
         elif control is not None:
-            self._reply(conn, {"err": f"cfs: unknown request: {control}\n"}, 2)
+            self._reply(conn, {"err": f"cloudfs: unknown request: {control}\n"}, 2)
         elif _gone(conn):  # it left while it waited its turn: its command is not run
             conn.close()
         else:
@@ -344,7 +344,7 @@ class Server:
             lines.append(self._greeting)
             self._greeting = None
         if self._startup is not None:
-            lines.append(f"cfs: {self._startup.error}")
+            lines.append(f"cloudfs: {self._startup.error}")
             self._startup = None
         lines.append(self.sh.prompt.rstrip())
         return "\n".join(lines) + "\n"
@@ -405,7 +405,7 @@ class Server:
             self._running = False
             self.out.write("interrupted\n")  # what the shell says after ^C
         except Exception as exc:  # noqa: BLE001 - the session survives
-            self.out.write(f"cfs: internal error: {type(exc).__name__}: {exc}\n")
+            self.out.write(f"cloudfs: internal error: {type(exc).__name__}: {exc}\n")
             code = 2
         sh.command_budget, sh.walk_budget = budgets
         self.commands += 1

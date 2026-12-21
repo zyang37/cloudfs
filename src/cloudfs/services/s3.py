@@ -102,12 +102,12 @@ DIR_TYPE = "AWS::S3Express::DirectoryBucket"
 TABLE_TYPE = "AWS::S3Tables::TableBucket"
 TABLE_SUFFIX = "~table"
 KIND_KEY = "s3-kind:"
-DATA = "not shown: cfs reads metadata only"
+DATA = "not shown: cloudfs reads metadata only"
 PAGE = 1000  # S3's own maximum; look-ahead counts then read "1000+ entries"
 HOME_KEY = "s3-home:"
 POLICY_TYPE = "AWS::S3::BucketPolicy"
 RESERVED = (".metadata.json", ".policy.json", ".versions", ".uploads", ".notifications")
-BODY = "not shown: cfs reads metadata only"
+BODY = "not shown: cloudfs reads metadata only"
 
 
 def is_directory_bucket(name: str) -> bool:

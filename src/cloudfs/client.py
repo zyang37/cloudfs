@@ -1,11 +1,11 @@
-"""The other end of `cloudfs serve`: send one command, print what comes back.
+"""The other end of `cfs serve`: send one command, print what comes back.
 
     python -m cloudfs.client --socket PATH [--serve SERVE-OPTION ...] -- COMMAND [WORD ...]
     python -m cloudfs.client --socket PATH --start [--serve SERVE-OPTION ...]
     python -m cloudfs.client --socket PATH --ping
     python -m cloudfs.client --socket PATH --stop
 
-The command runs in the session `cloudfs serve --socket PATH` keeps open.
+The command runs in the session `cfs serve --socket PATH` keeps open.
 What it prints is what a terminal would show: the prompt with the command
 (`cloudfs:/us-east-1$ ls -l sqs`) on stderr, then the command's output on
 stdout, and the exit status is the command's (0 ok, 1 nothing selected, 2 an
@@ -79,7 +79,7 @@ def main(argv: list[str] | None = None) -> int:
             except OSError:
                 if a.stop:
                     return 0  # nothing to stop
-                print(f"cfs: no session at {a.socket}", file=sys.stderr)
+                print(f"cloudfs: no session at {a.socket}", file=sys.stderr)
                 return 1
             return _exchange(sock, {"control": "stop" if a.stop else "ping"})
         sock = connect(a.socket, serve, a.wait)
@@ -92,7 +92,7 @@ def main(argv: list[str] | None = None) -> int:
             req["budget"] = a.budget
         return _exchange(sock, req)
     except Failed as exc:
-        print(f"cfs: {exc}", file=sys.stderr)
+        print(f"cloudfs: {exc}", file=sys.stderr)
         return 2
     except BrokenPipeError:  # `cfs find … | head`: the reader has what it wanted; end as any tool does
         try:
@@ -119,14 +119,14 @@ def _connect(path: str) -> socket.socket:
 
 
 def connect(path: str, serve: list[str] | None, wait: float = 60.0) -> socket.socket:
-    """The session's socket; with `serve` (options for `cloudfs serve`), a
+    """The session's socket; with `serve` (options for `cfs serve`), a
     session is started when nothing listens there, and waited for."""
     try:
         return _connect(path)
     except OSError as exc:
         if serve is None:
             raise Failed(f"no session at {path} ({exc.strerror or exc}): start one with "
-                         f"cloudfs serve --socket {path}") from None
+                         f"cfs serve --socket {path}") from None
     deadline = time.monotonic() + wait
     proc, starts = None, 0
     while time.monotonic() < deadline:
@@ -145,7 +145,7 @@ def connect(path: str, serve: list[str] | None, wait: float = 60.0) -> socket.so
 
 
 def _spawn(path: str, serve: list[str]):
-    """`cloudfs serve` in the background, in a session of its own: it
+    """`cfs serve` in the background, in a session of its own: it
     outlives this process and whatever kills this process's group (an
     agent's tool, when a command times out)."""
     import subprocess

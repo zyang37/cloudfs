@@ -19,6 +19,6 @@ These run only with `--perf`. "Saved" numbers are in `baseline.json`, and the li
 | `test_own_cost.py` | `test_time_grows_with_the_directory_and_not_faster[ls --json sqs]` | The same, for `ls --json` | More than 10 times as long |
 | `test_own_cost.py` | `test_time_grows_with_the_directory_and_not_faster[find sqs -name '*9']` | The same, for `find -name` | More than 10 times as long |
 | `test_own_cost.py` | `test_time_grows_with_the_directory_and_not_faster[tree -L 1 --limit 0 sqs]` | The same, for `tree` | More than 10 times as long |
-| `test_own_cost.py` | `test_start` | Startup time of the command line and of `cloudfs exec pwd` | Never for being slow, it only prints the time |
+| `test_own_cost.py` | `test_start` | Startup time of the command line and of `cfs exec pwd` | Never for being slow, it only prints the time |
 | `test_own_cost.py` | `test_a_long_session_does_not_keep_growing` | Memory from minute 15 to minute 60 of a session | More than 1.5 times as much |
 | `test_own_cost.py` | `test_a_long_session_does_not_keep_growing` | Cache size from minute 15 to minute 60 of a session | More than 1.5 times as much |

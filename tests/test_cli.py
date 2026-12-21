@@ -90,7 +90,7 @@ def test_exec_stops_on_startup_error(monkeypatch, tmp_path, text):
     assert not (tmp_path / "xdg-cache/cloudfs/identities").exists()
     message = "cannot identify the account: Unable to locate credentials"
     if text:
-        assert result.stdout.strip() == f"cfs: {message}"
+        assert result.stdout.strip() == f"cloudfs: {message}"
     else:
         startup = json.loads(result.stdout)
         assert startup["command"] == "startup" and startup["ok"] is False
@@ -154,7 +154,7 @@ def test_exec_cache_follows_aws_identity_across_profile_switches(monkeypatch, tm
     assert "current AWS identity" in json.loads(wrong_identity.stdout)["error"]
 
 
-def test_the_package_installs_the_command_as_cloudfs_and_cfs():
+def test_the_package_installs_the_command_as_cfs_only():
     from importlib.metadata import distribution
     scripts = {ep.name: ep.value for ep in distribution("cloudfs-cli").entry_points if ep.group == "console_scripts"}
-    assert scripts == {"cloudfs": "cloudfs.cli:app", "cfs": "cloudfs.cli:app"}
+    assert scripts == {"cfs": "cloudfs.cli:app"}

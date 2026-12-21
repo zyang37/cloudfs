@@ -29,7 +29,7 @@ BACKGROUND = ("lookahead", "refresh")
 
 
 def open_session(account: Account, *, parallel: int = 16, start: str = f"/{EAST}"):
-    """A session with an empty cache, as `cloudfs exec` opens one, without a request limit."""
+    """A session with an empty cache, as `cfs exec` opens one, without a request limit."""
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(fakes, "FakeFactory", Factory)
         sh, factory, _ = fakes.make_shell(account.setup, start=start, catalog=True, explorer=True, service_apis="all",

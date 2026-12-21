@@ -21,4 +21,4 @@ Pass startup options after `shell`, `exec`, or `serve`. The table lists all
 | `--action-state DIR` | `shell`, `exec`, `serve` | `./action-state` in write mode | Choose where to keep planned changes. Requires `--write`. |
 | `--session ID` | `exec`, `serve` | New session | Restore the browsing state for this exact ID. |
 | `--socket PATH` | `serve` | Required | Listen for client commands on this Unix socket. |
-| `--help` | `cloudfs`, `shell`, `exec`, `serve` | Off | Print usage and options. |
+| `--help` | `cfs`, `shell`, `exec`, `serve` | Off | Print usage and options. |

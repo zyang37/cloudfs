@@ -12,7 +12,7 @@ build/
 *.sqlite
 *.sqlite3
 
-# A write session's plan (cloudfs --write started here)
+# A write session's plan (cfs --write started here)
 action-state/
 
 # Local-only settings

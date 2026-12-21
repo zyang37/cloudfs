@@ -10,7 +10,7 @@ from cloudfs import cli
 SEEDS, STEPS = range(1, 6), 100
 PLENTY = 1000.0  # no limit of a service's own, where the limit is on the total
 
-# What `cloudfs shell` uses unless told otherwise.
+# What `cfs shell` uses unless told otherwise.
 DEFAULT = {"rate": cli.SERVICE_APIS_HEAT_RATE, "burst": cli.SERVICE_APIS_HEAT_RATE, "width": cli.SERVICE_APIS_HEAT_WIDTH,
            "cc_rate": cli.CLOUD_CONTROL_RATE, "cc_width": cli.CLOUD_CONTROL_READS}
 

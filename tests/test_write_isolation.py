@@ -66,7 +66,7 @@ print(json.dumps({"loaded": sorted(m for m in sys.modules if m.startswith("cloud
                               "AWS_ACCESS_KEY_ID": "x", "AWS_SECRET_ACCESS_KEY": "x"})
     got = json.loads(out.stdout)
     assert got["loaded"] == [] and got["writes"] == [] and got["writable"] is False
-    assert got["errors"] == ["this session is read-only (start cloudfs with --write)"] * 2
+    assert got["errors"] == ["this session is read-only (start cfs with --write)"] * 2
     assert "read-only file system" in got["help"] and "push" not in got["help"]
 
 
@@ -76,7 +76,7 @@ def test_a_read_only_session_knows_the_write_commands_by_name_only():
     assert not set(WRITE_NAMES) & {c.name for c in COMMANDS}
     for name in WRITE_NAMES:
         res = sh.run(f"{name} sqs/q")
-        assert not res.ok and res.error == "this session is read-only (start cloudfs with --write)"
+        assert not res.ok and res.error == "this session is read-only (start cfs with --write)"
     assert f.calls == []
 
 
@@ -177,7 +177,7 @@ def test_the_banner_prompt_and_help_say_write_mode():
     assert sh.startup().output["writable"] is True
     assert _mode(sh).startswith("Write mode:")
     text = sh.run("help").text
-    assert text.startswith("cfs: your cloud as a file system. Write mode")
+    assert text.startswith("cloudfs: your cloud as a file system. Write mode")
     assert "Nothing can be changed" not in text and "push sends them" in text
     ro, _, _ = make_shell()
     assert _mode(ro) == "Read-only." and "Nothing can be changed" in ro.run("help").text

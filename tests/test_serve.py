@@ -1,8 +1,8 @@
-"""`cloudfs serve` and `cloudfs.client`: a session kept open for an agent's commands.
+"""`cfs serve` and `cloudfs.client`: a session kept open for an agent's commands.
 
 Two kinds of server here, both real processes with a real Unix socket:
 
-- `cloudfs serve` with offline AWS responses, started by the client itself
+- `cfs serve` with offline AWS responses, started by the client itself
   (`--serve`), as an agent's wrapper starts it;
 - a session over the fakes (FAKE_SERVER) whose queue listing can be made
   slow, for what needs a command that is still running: a client that goes
@@ -238,7 +238,7 @@ def test_a_command_prints_the_prompt_with_the_command_then_its_output(d):
     assert first.returncode == 0, first.stderr
     assert first.stdout == "/us-east-1\n"                      # stdout is the command's output and nothing else
     greeting, prompt = first.stderr.splitlines()
-    assert greeting.startswith("cfs: account ") and "you are in /us-east-1 (your region). Read-only." in greeting
+    assert greeting.startswith("cloudfs: account ") and "you are in /us-east-1 (your region). Read-only." in greeting
     assert prompt == "cloudfs:/us-east-1$ pwd"
 
     second = d.run("ls ec2")
@@ -329,7 +329,7 @@ def test_start_opens_the_session_and_prints_how_it_opens(d):
     opened = d.client("--start")                                      # as a terminal shows a shell that just started
     assert opened.returncode == 0 and opened.stderr == ""
     greeting, prompt = opened.stdout.splitlines()
-    assert greeting.startswith("cfs: account ") and "you are in /us-east-1 (your region). Read-only." in greeting
+    assert greeting.startswith("cloudfs: account ") and "you are in /us-east-1 (your region). Read-only." in greeting
     assert prompt == "cloudfs:/us-east-1$"
     pid = d.pid()
     first = d.run(f"cd {RESOURCE}")                                   # the account line was said: not again
@@ -363,7 +363,7 @@ def test_serve_and_exec_resume_the_same_id_one_process_at_a_time(d):
 
 def test_a_session_nobody_opened_names_the_account_before_its_first_command(d):
     first = d.run("pwd")                                              # started by the call itself: no --start
-    assert first.stderr.splitlines()[0].startswith("cfs: account ")
+    assert first.stderr.splitlines()[0].startswith("cloudfs: account ")
     assert d.client("--start").stdout == "cloudfs:/us-east-1$\n"       # said already: only the prompt
 
 

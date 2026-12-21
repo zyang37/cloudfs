@@ -1,6 +1,6 @@
 """Run real commands on a made-up account and compare what they print with saved output.
 
-Each folder in golden/ is a case: commands.txt is one `cloudfs exec` session started in /us-east-1, one
+Each folder in golden/ is a case: commands.txt is one `cfs exec` session started in /us-east-1, one
 command per line, and output.txt and output.json are what it printed, as text and as JSON, when it was
 last known to be right. After an intended change, refresh the output and review the diff:
 
@@ -26,7 +26,7 @@ CASES = {path.parent.name: path.read_text(encoding="utf-8").splitlines() for pat
 
 
 def run(tmp_path: Path, commands: list[str], *options: str) -> subprocess.CompletedProcess[str]:
-    """One `cloudfs exec` on the made-up account, with no AWS settings of yours in reach."""
+    """One `cfs exec` on the made-up account, with no AWS settings of yours in reach."""
     env = {key: value for key, value in os.environ.items() if not key.startswith("AWS_")}
     env |= {"HOME": str(tmp_path), "AWS_CONFIG_FILE": os.devnull, "AWS_SHARED_CREDENTIALS_FILE": os.devnull,
             "AWS_EC2_METADATA_DISABLED": "true", "NO_COLOR": "1", "TERM": "dumb", "TZ": "UTC", "PYTHONUTF8": "1"}
