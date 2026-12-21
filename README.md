@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://arxiv.org/abs/2612.23711"><img src="https://img.shields.io/badge/arXiv-2612.23711-b31b1b?logo=arxiv&logoColor=white" alt="Paper on arXiv: 2612.23711"></a>
-  <a href="docs/index.md"><img src="https://img.shields.io/badge/docs-latest-c8430f?logo=materialformkdocs&logoColor=white" alt="Documentation"></a>
+  <a href="https://zyang37.github.io/cloudfs/"><img src="https://img.shields.io/badge/docs-latest-c8430f?logo=materialformkdocs&logoColor=white" alt="Documentation"></a>
   <a href="docs/getting-started/quickstart.md"><img src="https://img.shields.io/badge/quick_start-uv-c8430f?logo=uv&logoColor=white" alt="Quick start"></a>
 </p>
 
