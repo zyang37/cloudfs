@@ -561,3 +561,41 @@ def test_paginated_index_discovery_checks_only_listed_regions():
     sh.startup()
     assert "sqs" in shown(sh.run("ls"))
     assert rex_calls(f) == [("us-east-1", "ListIndexes", "")] * 2 + reads("us-east-1", "us-east-1")
+
+
+def test_plain_ls_says_how_many_are_not_looked_in_yet_while_background_reads_run(monkeypatch):
+    """A type the index does not cover is hidden until something lists it, and in a
+    shell the background reads do: plain `ls` says so, so a listing that grows
+    between two `ls` is explained. Without background reads (exec), nothing is said."""
+    from cloudfs.shell import Shell
+
+    sh, f, _ = session({"us-east-1": "LOCAL"}, {"us-east-1": {}},
+                       {("us-east-1", "AWS::MediaConvert::Queue"): ["q"]}, start="/us-east-1", budget=400)
+    sh.startup()
+    res = sh.run("ls")
+    pending = sum(1 for e in res.output["entries"] if e["hidden"] and e["status"] == "not indexed")
+    assert pending and "not looked in yet" not in (res.text or "")  # exec: no background reads, no note
+
+    monkeypatch.setattr(Shell, "discovering", property(lambda self: True))
+    note = (f"({pending} more not looked in yet; they appear as background reads find them; "
+            "ls -a lists them)")
+    assert sh.run("ls").text.splitlines()[-1] == note
+    assert "not looked in yet" not in sh.run("ls -a").text   # shown already
+    assert "not looked in yet" not in sh.run("ls -l").text   # the footer counts them: "... not indexed; ls -a"
+    assert shown(sh.run("ls mediaconvert")) == ["queues"]   # what a background read would do
+    lines = sh.run("ls").text.splitlines()
+    assert "mediaconvert/" in lines and lines[-1] == note.replace(f"({pending} ", f"({pending - 1} ")
+
+
+def test_discovering_is_true_only_with_background_reads_enabled():
+    from cloudfs.scheduler import Scheduler
+
+    sh, _, _ = session({"us-east-1": "LOCAL"}, {"us-east-1": {}}, start="/us-east-1")
+    assert not sh.discovering                       # make_shell: a Lookahead, as exec has
+    for enabled in (True, False):
+        sh.lookahead = Scheduler(sh.vfs, enabled=enabled)
+        try:
+            assert sh.discovering is enabled         # --prefetch-rate 0: not enabled
+        finally:
+            sh.lookahead.close()
+    sh.ctx.close()

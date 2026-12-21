@@ -64,7 +64,7 @@ def run(sh: Shell, a: Args, res: Result) -> None:
         lst = sh.listing(node, logical, mode)
         view = sh.vfs.directory_view(node, lst, logical)
         outputs[i] = render.display_json(view, show_all)
-        body = render.ls_text(view, long, show_all, width, color)
+        body = render.ls_text(view, long, show_all, width, color, discovering=sh.discovering)
         texts[i] = f"{logical}:\n{body}" if len(targets) > 1 else body
         sh.after_visit(node, lst)
 

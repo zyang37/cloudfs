@@ -123,10 +123,12 @@ def _visible(view: DirectoryView, show_all: bool) -> list[EntryView]:
 
 
 def ls_text(view: DirectoryView, long: bool = False, show_all: bool = False,
-            columns: int | None = None, color: bool = False) -> str:
+            columns: int | None = None, color: bool = False, discovering: bool = False) -> str:
     """Names, or a details column under -l, from a prepared directory.
     Without -l, `columns` (a terminal's width) and `color` are for a
-    terminal (name_lines); the notes after the names keep a line each."""
+    terminal (name_lines); the notes after the names keep a line each.
+    `discovering`: background reads are running (shell, serve), so plain `ls`
+    says how many hidden entries no one has looked in yet (pending_line)."""
     lst = view.listing
     rows = _visible(view, show_all)
     names = [entry_label(row.entry) for row in rows]
@@ -148,7 +150,22 @@ def ls_text(view: DirectoryView, long: bool = False, show_all: bool = False,
         lines.append(note)
     if long:
         lines += footer(view, rows, details)
+    elif discovering and not show_all:
+        pending = pending_line(view)
+        if pending:
+            lines.append(pending)
     return "\n".join(lines)
+
+
+def pending_line(view: DirectoryView) -> str | None:
+    """Plain `ls` while background reads run: the hidden entries that are hidden
+    only because nothing has looked in them yet (the Resource Explorer index
+    does not cover their type). A background read that finds something makes
+    one appear, so a listing that grows between two `ls` says why."""
+    n = sum(1 for row in view.entries if row.entry.hidden and row.entry.note == "not indexed")
+    if not n:
+        return None
+    return f"({n} more not looked in yet; they appear as background reads find them; ls -a lists them)"
 
 
 def freshness_line(view: DirectoryView) -> str | None:

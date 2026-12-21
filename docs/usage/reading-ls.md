@@ -15,6 +15,9 @@ Use `ls -la` to see hidden directories and why they were hidden. An
 hide resources, especially after a change or with a filtered AWS view.
 Use `ls --refresh` to bypass the index or name a resource type directly,
 for example `ls /us-east-1/ec2/instances`. Fresh listings take precedence.
+In `shell` and `serve`, background reads list `not indexed` directories, so
+some of them appear in a later `ls`; until then, plain `ls` ends with a note
+saying how many have not been looked in yet.
 
 ## Counts
 
