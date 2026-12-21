@@ -115,6 +115,7 @@ def format_doc(doc: Any) -> str:
 
 
 INDEX = "(index)"
+DETAIL_WIDTH = 60  # ls -l: the widest details column, so one long Name tag does not push every name
 
 
 def _visible(view: DirectoryView, show_all: bool) -> list[EntryView]:
@@ -132,7 +133,9 @@ def ls_text(view: DirectoryView, long: bool = False, show_all: bool = False,
     details: list[str] = []
     if long:
         details = [row.detail for row in rows]
-        width = min(28, max([len(d) for d in details] + [0]))
+        # The column is as wide as the longest detail that fits DETAIL_WIDTH; a longer one
+        # pushes only its own name along, not every other row's.
+        width = max([len(d) for d in details if len(d) <= DETAIL_WIDTH] + [0])
         more = lst.scanned and lst.status == Status.OK and not lst.complete
         lines = [f"total {len(rows)}{'+' if more else ''}"]
         lines += [f"{d.ljust(width)}  {n}" if width else n for d, n in zip(details, names)]

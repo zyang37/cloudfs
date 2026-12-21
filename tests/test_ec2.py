@@ -635,14 +635,15 @@ def test_security_groups_say_how_many_interfaces_carry_them_and_what_does(net):
     sh, f = shell(net)
     text = sh.run("ls -l security-groups").text
     assert "prod-app; vpc-prod; 0 in / 0 out rules; used by 3 interfaces  sg-prod/" in text
-    assert "bastion; vpc-prod; 1 in / 0 out rules; used by no interface  sg-bastion/" in text
+    w = len("prod-app; vpc-prod; 0 in / 0 out rules; used by 3 interfaces")  # the names line up
+    assert f"{'bastion; vpc-prod; 1 in / 0 out rules; used by no interface'.ljust(w)}  sg-bastion/" in text
     n = len(f.calls)
     assert sh.run("cd security-groups/sg-prod").ok
     assert "not looked up yet  used-by/" in sh.run("ls -l").text
     assert ops_since(f, n) == ["GetResource"]  # nothing looked up on the group's behalf (the schema is cached)
     res = sh.run("ls -l used-by")
     assert res.ok, res.error
-    w = 28  # the details column is at most 28 wide
+    w = len("security group; bastion; refers to it in ingress rules")  # the column fits its longest detail
     assert res.text.splitlines() == [
         "total 4",
         f"{'EFS mount target'.ljust(w)}  fs-0abc -> /us-east-1/efs/file-systems/fs-0abc",
@@ -742,3 +743,22 @@ def test_following_links_in_a_loop_keeps_the_path_short(world):
         assert sh.run("cd attachments/i-0aaa").ok and sh.cwd == "/us-east-1/ec2/instances/i-0aaa"
     assert sh.run("cd /us-east-1/ec2/instances/i-0aaa/volumes/vol-0data/attachments/i-0aaa").ok
     assert sh.cwd == "/us-east-1/ec2/instances/i-0aaa"
+
+
+def test_ls_l_lines_up_names_after_the_longest_detail_and_lets_only_an_overlong_one_overflow():
+    """The details column is as wide as the longest detail up to render.DETAIL_WIDTH, so
+    `100 GiB gp2; available; us-east-1b` no longer pushes its name out of line; a detail
+    longer than that pushes only its own name."""
+    from cloudfs import render
+
+    world = World()
+    world.volumes["vol-0big"] = {"VolumeId": "vol-0big", "Size": 100, "VolumeType": "gp2",
+                                 "AvailabilityZone": "us-east-1a"}
+    world.volumes["vol-0tag"] = {"VolumeId": "vol-0tag", "Size": 1, "VolumeType": "gp3", "AvailabilityZone": "us-east-1a",
+                                 "Tags": [{"Key": "Name", "Value": "x" * render.DETAIL_WIDTH}]}
+    sh, _ = shell(world)
+    rows = dict(reversed(line.rsplit("  ", 1)) for line in sh.run("ls -l volumes").text.splitlines()[1:])
+    fitting = [d for d in rows.values() if len(d.rstrip()) <= render.DETAIL_WIDTH]
+    assert len({len(d) for d in fitting}) == 1                  # every name that fits starts in one column
+    assert len(fitting[0]) == max(len(d.rstrip()) for d in fitting)  # no wider than the longest detail
+    assert len(rows["vol-0tag/"]) > render.DETAIL_WIDTH          # the overlong one runs past, unpadded
