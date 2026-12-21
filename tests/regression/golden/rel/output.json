@@ -29,7 +29,7 @@
             "source": "/us-east-1/sqs/orders/metadata.json",
             "via": "link",
             "matched": null,
-            "age_seconds": 0.0
+            "age_seconds": "<age>"
           }
         ],
         "note": "known relationships only",
@@ -51,7 +51,7 @@
             "source": "/us-east-1/lambda/functions/process-orders/metadata.json",
             "via": "link",
             "matched": null,
-            "age_seconds": 0.0
+            "age_seconds": "<age>"
           },
           {
             "from": "/us-east-1/lambda/functions/process-orders",
@@ -59,7 +59,7 @@
             "source": "/us-east-1/lambda/functions/process-orders/metadata.json",
             "via": "link",
             "matched": null,
-            "age_seconds": 0.0
+            "age_seconds": "<age>"
           }
         ],
         "note": "known relationships only",
