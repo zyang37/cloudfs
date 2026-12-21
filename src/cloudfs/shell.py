@@ -297,6 +297,12 @@ class Shell:
                 return f"{path}: {words}" + (hint if hinted else "")
         return str(exc)
 
+    @property
+    def discovering(self) -> bool:
+        """Background reads are running (shell and serve, unless --prefetch-rate 0),
+        so a listing can grow between two `ls`."""
+        return isinstance(self.lookahead, Scheduler) and self.lookahead.enabled
+
     def unchecked(self, path: str) -> str | None:
         """What to say about emptiness checks the request budget cut short
         since this was last asked (then forgotten): the directories were
