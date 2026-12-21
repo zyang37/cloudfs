@@ -106,7 +106,8 @@ def test_a_role_says_when_it_was_last_used_and_links_its_policies():
     assert doc["RoleLastUsed"] == {} and doc["ManagedPolicyArns"] == [POLICY_ARN]
     sh.run("cat /global/iam/roles/night-shift/metadata.json")
     rows = sh.run("ls -l /global/iam/roles").text.splitlines()[1:]
-    assert rows == ["never used                    app-ops-agent/", "last used 2026-11-01 in us-east-1  night-shift/"]
+    w = len("last used 2026-11-01 in us-east-1")  # the names line up after the longest detail
+    assert rows == [f"{'never used'.ljust(w)}  app-ops-agent/", "last used 2026-11-01 in us-east-1  night-shift/"]
     assert sh.run("ls -l /global/iam/roles/app-ops-agent/managed-policies").text.splitlines() == [
         "total 1", f"AWS managed  ReadOnlyAccess -> /global/iam/policies/{POLICY_ARN.replace('/', '%2F')}"]
 

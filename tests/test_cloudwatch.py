@@ -252,11 +252,12 @@ def test_an_alarm_links_what_it_watches_and_where_it_notifies():
     assert sh.run("readlink watches").text == "/us-east-1/sqs/orders"
     res = sh.run("ls -l actions")
     assert res.ok, res.error
+    w = len("on ALARM; Auto Scaling policy")  # the details column: as wide as its longest
     assert res.text.splitlines() == [
         "total 3",
-        "on ALARM; SNS topic           ALARM:ops-alerts -> /us-east-1/sns/ops-alerts",
+        f"{'on ALARM; SNS topic'.ljust(w)}  ALARM:ops-alerts -> /us-east-1/sns/ops-alerts",
         f"on ALARM; Auto Scaling policy  ALARM:up -> arn:aws:autoscaling:us-east-1:{ACCOUNT}:scalingPolicy:abc:autoScalingGroupName/web:policyName/up",
-        "on OK; SNS topic              OK:ops-alerts -> /us-east-1/sns/ops-alerts"]
+        f"{'on OK; SNS topic'.ljust(w)}  OK:ops-alerts -> /us-east-1/sns/ops-alerts"]
     assert "watches" not in sh.run("ls ../sample-mem-high-1").text  # no dimension CloudFS knows a directory for
     assert sh.run("ls -l ../sample-mem-high-1").text.splitlines()[-1].endswith("empty  actions/")
 

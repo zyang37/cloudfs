@@ -47,7 +47,7 @@ $ cat ec2/instances/i-0a1b2c3d
 }
 $ ls -l ec2/volumes
 total 2
-8 GiB gp3; in-use; us-east-1a  vol-0a1b2c3d/
+8 GiB gp3; in-use; us-east-1a       vol-0a1b2c3d/
 100 GiB gp2; available; us-east-1b  vol-0spare01/
 $ cat ec2/volumes/vol-0spare01
 {
