@@ -27,6 +27,12 @@ cloudfs:/us-east-1/sqs/orders$ cat /us-east-1/sqs/nope
 cat: /us-east-1/sqs/nope: No such file or directory
 ```
 
+In a terminal, the shell colors its prompt, so you can see where each command
+starts, and `ls` lists names in columns across the window: directories in bold
+blue, links in cyan, files plain. `ls -1` lists one name per line. Set
+`NO_COLOR` to any value to turn the colors off. `exec`, socket sessions and
+output piped to another program print one plain name per line, as above.
+
 Add `--json` to any command for JSON, or `--debug` to see its AWS calls.
 Quote globs; CloudFS expands them itself. `ls -l '/*/sqs'` lists the queues
 in every region.

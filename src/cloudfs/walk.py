@@ -473,16 +473,18 @@ def brief(error: str | None) -> str:
     return text[:cut] if cut > 0 else text
 
 
-def ls_recursive(vfs, node, logical: str, long: bool, show_all: bool, max_pages: int, home: str | None = None):
+def ls_recursive(vfs, node, logical: str, long: bool, show_all: bool, max_pages: int, home: str | None = None,
+                 width: int | None = None, color: bool = False):
     """(text, JSON, why it stopped early or None, [(path, error)] it could not list).
     `home`: from /, that region's subtree is listed completely first, as find
-    searches it, so a budget that runs out has shown the user's own region."""
+    searches it, so a budget that runs out has shown the user's own region.
+    `width`, `color`: for a terminal, as render.ls_text takes them."""
     blocks, out, stopped, skipped = [], [], None, []
     for item in walk(vfs, node, logical, None, max_pages, include_hidden=show_all, home=home):
         if item[0] == "dir":
             _, lp, lst = item
             n = node if lp == logical else None
-            body = ls_text(vfs.directory_view(n, lst, lp), long, show_all)
+            body = ls_text(vfs.directory_view(n, lst, lp), long, show_all, width, color)
             blocks.append(f"{lp}:" + (f"\n{body}" if body else ""))
             out.append({"path": lp, "entries": [e.to_json() for e in lst.entries]})
         elif item[0] == "skipped":

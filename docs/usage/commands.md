@@ -7,7 +7,7 @@ that start a session, see [Options](options.md). A session started with
 
 | Command | Notes |
 |---|---|
-| `ls [-l] [-a] [-R] [-d] [PATH...]` | `-l` details; `-a` hidden entries; `-R` recursive; `-d` the directory itself; `--next` more pages; `--refresh` list again |
+| `ls [-l] [-a] [-R] [-d] [PATH...]` | `-l` details; `-a` hidden entries; `-R` recursive; `-d` the directory itself; `--next` more pages; `--refresh` list again. In the interactive shell on a terminal, names are listed in columns and colored; `-1` lists one per line. |
 | `cd [PATH|-|~]` | With `~` or no argument, goes to your home region. `-` goes back to the previous directory. Entering a link takes you to its target. |
 | `cat PATH... [--since 15m --period 60 --stat Average] [--start T --end T]` | Prints a resource's configuration, an object's metadata (never its body) or a metric, as JSON. `cat RESOURCE` prints the resource's `metadata.json`. For a metric, `--start` and `--end` set the time window as ISO 8601 times. `--refresh` reads it again. |
 | `tree [-L LEVELS] [-d] [-a] [--limit N] [PATH...]` | Prints what is below PATH as a tree, three levels deep unless you set `-L`. From `/`, that covers regions, services and types. From a region, it reaches the resources' names. From a type, it shows each resource with its files and where its links point; links are never followed. Each name has the details `ls -l` gives it. A long directory shows its first 20 entries and how many more there are; `--limit N` changes that, and `0` shows all. `-d` shows directories only. Opening a resource reads its record, which takes one request unless it is cached. If the budget runs out, whatever was not read is marked `[not listed]` and `tree` exits 2. |
