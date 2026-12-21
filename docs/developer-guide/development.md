@@ -17,10 +17,6 @@ starts its own local emulator if `aws-emulator` is on `PATH` or
 `AWS_EMULATOR_BIN` points to the executable. Pytest skips that test when the
 binary is unavailable.
 
-A test that is still running after 60 seconds prints the stack of every thread
-and then carries on (`faulthandler_timeout` in `pyproject.toml`). If CI hangs,
-the job's log shows where each thread is waiting.
-
 ### Regression tests
 
 `tests/regression/` runs real commands on a made-up account and compares the text, JSON
