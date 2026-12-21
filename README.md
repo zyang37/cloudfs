@@ -37,7 +37,7 @@ To keep a session open across processes, see [Socket sessions](docs/usage/socket
 
 Example session, in an account with an SQS queue named `orders`:
 
-```console
+```text
 cloudfs: account 123456789012, home /us-east-1. Read-only. Type help for commands.
 cloudfs:/us-east-1$ cd sqs/orders
 cloudfs:/us-east-1/sqs/orders$ ls
