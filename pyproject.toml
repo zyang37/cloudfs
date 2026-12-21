@@ -72,6 +72,9 @@ packages = ["src/cloudfs"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = ["online: read-only AWS checks enabled with --online"]
+# A test still running after this many seconds prints every thread's stack (it is not stopped), so a
+# hang in CI shows where it waits. The slowest test takes about 8 s.
+faulthandler_timeout = 60
 
 [tool.ruff]
 extend = ".github/ruff.toml"
