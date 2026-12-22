@@ -27,6 +27,7 @@ from typing import Any, TextIO
 
 from . import globbing, paths, render, style
 from .commands import ALIASES, COMMANDS, WRITE_NAMES, Args, Command, Result, help_text
+from .errors import identify_error
 from .guard import Budget, BudgetExceeded, GuardError
 from .model import Denied, IsADirectory, Kind, NodeError, NotADirectory, NotFound, Status, Unavailable, UsageError
 from .nodes import GLOBAL, GLOBAL_SERVICES, Node, ServiceNode
@@ -149,7 +150,7 @@ class Shell:
                 info["account"] = self.ctx.account()
                 info["profile"] = getattr(self.ctx.aws, "profile", None)
             except Exception as exc:  # noqa: BLE001 - shown, session continues
-                res.ok, res.error = False, f"cannot identify the account: {exc}"
+                res.ok, res.error = False, identify_error(exc)
             try:
                 self.visit(self.start, res)
             except (NodeError, GuardError, UsageError) as exc:

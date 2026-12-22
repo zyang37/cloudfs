@@ -110,3 +110,32 @@ def as_node_error(exc: Exception) -> Exception:
     if isinstance(exc, (NodeError, GuardError)):
         return exc
     return classify(exc)
+
+
+SIGN_IN = "sign in with `aws login` or `aws configure`, choose a profile with --profile NAME, or use --aws-emu"
+SIGN_IN_AGAIN = "sign in again with `aws login` (or `aws sso login`), or choose another profile with --profile NAME"
+
+
+def credential_hint(exc: Exception) -> str | None:
+    """What to do when the account cannot be identified for want of credentials:
+    none found, or a sign-in that expired. None for every other failure."""
+    from botocore import exceptions as bx
+
+    text = str(exc).lower()
+    if isinstance(exc, bx.ProfileNotFound):
+        return "check --profile or AWS_PROFILE against the profiles in ~/.aws/config"
+    if isinstance(exc, (bx.NoCredentialsError, bx.PartialCredentialsError)):
+        return SIGN_IN
+    expired = ("expired" in text or "reauthenticate" in text
+               or isinstance(exc, (bx.TokenRetrievalError, bx.SSOTokenLoadError, bx.UnauthorizedSSOTokenError,
+                                   bx.LoginTokenLoadError)))
+    if isinstance(exc, ClientError):
+        expired = expired or exc.response.get("Error", {}).get("Code") in ("ExpiredToken", "ExpiredTokenException")
+    return SIGN_IN_AGAIN if expired else None
+
+
+def identify_error(exc: Exception) -> str:
+    """The startup error when the account cannot be identified, with what to do
+    about missing or expired credentials."""
+    hint = credential_hint(exc)
+    return f"cannot identify the account: {exc}" + (f" ({hint})" if hint else "")

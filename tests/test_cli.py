@@ -88,7 +88,8 @@ def test_exec_stops_on_startup_error(monkeypatch, tmp_path, text):
 
     assert result.exit_code == 2
     assert not (tmp_path / "xdg-cache/cloudfs/identities").exists()
-    message = "cannot identify the account: Unable to locate credentials"
+    message = ("cannot identify the account: Unable to locate credentials (sign in with `aws login` or "
+               "`aws configure`, choose a profile with --profile NAME, or use --aws-emu)")
     if text:
         assert result.stdout.strip() == f"cloudfs: {message}"
     else:
@@ -167,3 +168,29 @@ def test_the_package_brings_awscrt_for_aws_login_credentials():
     from importlib.util import find_spec
     assert any(r.replace(" ", "").startswith("boto3[crt]") for r in requires("cloudfs-cli"))
     assert find_spec("awscrt") is not None
+
+
+@pytest.mark.parametrize("text", [False, True], ids=["json", "text"])
+def test_exec_says_a_profile_that_is_not_configured_instead_of_a_traceback(monkeypatch, tmp_path, text):
+    monkeypatch.setenv("AWS_CONFIG_FILE", str(tmp_path / "no-config"))
+    monkeypatch.setenv("AWS_SHARED_CREDENTIALS_FILE", str(tmp_path / "no-credentials"))
+    args = ["exec", "--region", "us-east-1", "--profile", "nope", *(["--text"] if text else []), "pwd"]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 2
+    error = result.stdout.strip() if text else json.loads(result.stdout)["error"]
+    assert "The config profile (nope) could not be found" in error
+    assert "check --profile or AWS_PROFILE" in error
+
+
+def test_credential_hints_say_what_to_do_and_only_for_credential_failures():
+    from botocore.exceptions import EndpointConnectionError, NoCredentialsError, ProfileNotFound, TokenRetrievalError
+
+    from cloudfs.errors import SIGN_IN, SIGN_IN_AGAIN, credential_hint, identify_error
+
+    assert credential_hint(NoCredentialsError()) == SIGN_IN
+    assert credential_hint(TokenRetrievalError(provider="sso", error_msg="x")) == SIGN_IN_AGAIN
+    assert credential_hint(Exception("Your session has expired or credentials have changed. "
+                                     "Please reauthenticate using 'aws login'.")) == SIGN_IN_AGAIN
+    assert "--profile" in credential_hint(ProfileNotFound(profile="nope"))
+    assert credential_hint(EndpointConnectionError(endpoint_url="https://sts")) is None   # not about credentials
+    assert identify_error(ValueError("boom")) == "cannot identify the account: boom"

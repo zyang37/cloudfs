@@ -14,10 +14,12 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 import typer
+from botocore.exceptions import ProfileNotFound
 
 from . import paths, style
 from .aws import AwsSession, Boto3Factory
 from .commands import COMMANDS, Result
+from .errors import identify_error
 from .guard import Budget, Guard
 from .index import Index, cache_root
 from .prefetch import Lookahead
@@ -39,6 +41,13 @@ def default_index_path(identity: str | None, emulator=None) -> Path:
     if not identity:
         raise ValueError("Missing cache identity")
     return cache_root() / "identities" / identity / "index.sqlite"
+
+
+def _startup_failed(error: str, home: str, write: bool, json_mode: bool, err, cause: Exception | None = None):
+    """End a session that could not start: its startup result, as JSON or a line."""
+    result = Result(command="startup", ok=False, error=error, output={"home": home, "writable": write})
+    print(json.dumps(result.to_json()) if json_mode else f"cloudfs: {error}", file=err or sys.stdout)
+    raise typer.Exit(2) from cause
 
 
 def build(profile: str | None, region: str | None, *, ttl: float, budget: int, json_mode: bool,
@@ -63,7 +72,10 @@ def build(profile: str | None, region: str | None, *, ttl: float, budget: int, j
         from .debug import DebugLog
 
         guard.listeners.append(DebugLog(err or sys.stderr))
-    factory = Boto3Factory(guard, profile=profile, parallel=parallel, emulator=emulator)
+    try:
+        factory = Boto3Factory(guard, profile=profile, parallel=parallel, emulator=emulator)
+    except ProfileNotFound as exc:  # a mistyped --profile: said like any other startup failure
+        _startup_failed(identify_error(exc), region or "/", write, json_mode, err)
     # Your region is your home directory: --region, else AWS_REGION /
     # AWS_DEFAULT_REGION, else the profile's region (the AWS CLI's order;
     # with --aws-emu, the region in the emulator's config).
@@ -79,13 +91,8 @@ def build(profile: str | None, region: str | None, *, ttl: float, budget: int, j
             guard.set_budget(startup_budget)
             try:
                 namespace = aws.cache_identity()
-            except Exception as exc:
-                error = f"cannot identify the account: {exc}"
-                result = Result(command="startup", ok=False, error=error,
-                                output={"home": current or "/", "writable": write})
-                print(json.dumps(result.to_json()) if json_mode else f"cloudfs: {error}",
-                      file=err or sys.stdout)
-                raise typer.Exit(2) from exc
+            except Exception as exc:  # noqa: BLE001 - said as the startup's error, then the session ends
+                _startup_failed(identify_error(exc), current or "/", write, json_mode, err, exc)
             finally:
                 guard.set_budget(None)
         index_path = default_index_path(namespace, emulator)
