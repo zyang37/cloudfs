@@ -220,7 +220,7 @@ class Shell:
                 try:
                     if cmd is None:
                         raise UsageError(READ_ONLY if name in WRITE_NAMES and not self.writable
-                                         else "command not found (try help)")
+                                         else self.not_a_command(name))
                     args = cmd.args(rest)
                     if cmd.needs_walk_budget(args):  # find, grep, ls -R, a glob: more requests allowed
                         self.guard.set_budget(self._budget(self.walk_budget))
@@ -303,6 +303,12 @@ class Shell:
             if isinstance(exc, kind):
                 return f"{path}: {words}" + (hint if hinted else "")
         return str(exc)
+
+    def not_a_command(self, name: str) -> str:
+        """`lss`: command not found, with the closest command or alias when there is one."""
+        known = [c.name for c in self.command_list if not c.hidden] + [a for a in self.aliases if a.isalpha()]
+        near = difflib.get_close_matches(name, known, n=1, cutoff=0.6)
+        return f"command not found (did you mean {near[0]}?)" if near else "command not found (try help)"
 
     @property
     def discovering(self) -> bool:

@@ -833,3 +833,13 @@ def test_a_stopped_find_from_root_suggests_a_service_glob():
     assert not res.ok and "find '/*/sqs' -name GLOB" in res.error, res.error
     res = sh.run("find /us-east-1 -name 'app-*'")
     assert res.ok or "narrow PATH" in res.error
+
+
+def test_a_mistyped_command_suggests_the_closest_one():
+    sh, f, out = make_shell(queues_setup(), start="/us-east-1")
+    sh.startup()
+    assert sh.run("lss sqs").error == "command not found (did you mean ls?)"
+    assert sh.run("grpe x").error == "command not found (did you mean grep?)"
+    assert sh.run("qiut").error == "command not found (did you mean quit?)"     # aliases count
+    assert sh.run("xyzzy").error == "command not found (try help)"              # nothing close
+    assert sh.run("push").error == "this session is read-only (start cfs with --write)"
