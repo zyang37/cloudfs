@@ -18,6 +18,7 @@ import posixpath
 import re
 import shlex
 import shutil
+import subprocess
 import sys
 import time
 from collections.abc import Callable, Iterator
@@ -440,13 +441,36 @@ class Shell:
                     self.out.write("\033[H\033[2J\033[3J")  # home, clear screen, clear scrollback
                 else:  # no screen to clear: say what happened
                     parts.append("cache cleared: the next command reads the cloud afresh")
-            if res.text:
+            if res.text and (parts or not self.page(res.text)):  # paged: already shown
                 parts.append(res.text)
             if res.error:
                 parts.extend(f"{res.name or 'cloudfs'}: {line}" for line in res.error.splitlines())
             if parts:
                 self.out.write("\n".join(parts) + "\n")
         self.out.flush()
+
+    def page(self, text: str) -> bool:
+        """Show output taller than the terminal through $PAGER (less unless set), as
+        git does: only the interactive shell writing to the terminal, never exec,
+        serve or a pipe. LESS defaults to FRX: colors pass through, a page that fits
+        is just printed, and the screen is not cleared. PAGER="" turns it off. False:
+        not paged, so the caller prints the text."""
+        if not (self.interactive and self.out is sys.stdout and style.isatty(self.out)):
+            return False
+        size = shutil.get_terminal_size()
+        rows = sum(max(1, -(-len(style.visible(line)) // max(1, size.columns))) for line in text.splitlines())
+        pager = os.environ.get("PAGER", "less")
+        if rows < size.lines or not pager.strip():
+            return False
+        env = {**os.environ, "LESS": os.environ.get("LESS", "FRX")}
+        self.out.flush()
+        try:
+            subprocess.run(shlex.split(pager), input=text + "\n", text=True, env=env, check=False)
+        except KeyboardInterrupt:
+            pass  # Ctrl-C in the pager: back at the prompt
+        except (OSError, ValueError):  # no such pager, or one that cannot be parsed: print instead
+            return False
+        return True
 
     # --- what commands need: paths ---------------------------------------------
     def abs_path(self, p: str | None) -> str:

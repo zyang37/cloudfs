@@ -6,6 +6,8 @@ that start a session, see [Options](options.md). A session started with
 `--write` adds the [write commands](../write-mode/index.md#write-commands).
 The `shell` keeps the last 1,000 commands you typed between sessions, in
 `$XDG_STATE_HOME/cloudfs/history` (default `~/.local/state/cloudfs/history`).
+On a terminal, output taller than the window opens in `$PAGER` (`less` by
+default); set `PAGER=` (empty) to print it instead.
 
 | Command | Notes |
 |---|---|

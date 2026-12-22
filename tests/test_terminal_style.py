@@ -254,3 +254,67 @@ def test_cat_colors_json_only_in_the_interactive_shell_on_a_terminal(monkeypatch
     assert "\033[" not in shell(Tty(), interactive=False).run(f"cat {path}").text   # exec, serve
     monkeypatch.setenv("NO_COLOR", "1")
     assert shell(Tty()).run(f"cat {path}").text == plain
+
+
+# --- paging -------------------------------------------------------------------
+def _pager(monkeypatch, tty, rows=24):
+    """sys.stdout as the terminal, its size, and the pager's calls recorded."""
+    import subprocess
+    import sys
+
+    monkeypatch.setattr(sys, "stdout", tty)
+    monkeypatch.setattr(shutil, "get_terminal_size", lambda fallback=(80, 24): os.terminal_size((80, rows)))
+    calls = []
+    monkeypatch.setattr(subprocess, "run", lambda cmd, **kw: calls.append((cmd, kw["input"], kw["env"]["LESS"])))
+    return calls
+
+
+def test_output_taller_than_the_terminal_goes_through_the_pager(monkeypatch):
+    from cloudfs.commands import Result
+
+    tty = Tty()
+    calls = _pager(monkeypatch, tty, rows=5)
+    monkeypatch.delenv("PAGER", raising=False)
+    monkeypatch.delenv("LESS", raising=False)
+    sh = shell(tty)
+    tall = "\n".join(f"line {i}" for i in range(10))
+    sh.emit(Result(command="cat", text=tall))
+    assert calls == [(["less"], tall + "\n", "FRX")] and tty.getvalue() == ""  # shown by the pager only
+    sh.emit(Result(command="cat", text="short"))                                 # fits: printed
+    assert len(calls) == 1 and tty.getvalue() == "short\n"
+    monkeypatch.setenv("PAGER", "most -s")
+    monkeypatch.setenv("LESS", "R")
+    sh.emit(Result(command="cat", text=tall))
+    assert calls[-1] == (["most", "-s"], tall + "\n", "R")                       # the user's own settings
+
+
+def test_no_pager_off_the_terminal_outside_the_shell_or_with_pager_empty(monkeypatch):
+    from cloudfs.commands import Result
+
+    tall = "\n".join(f"line {i}" for i in range(50))
+    tty = Tty()
+    calls = _pager(monkeypatch, tty)
+    shell(Tty()).emit(Result(command="cat", text=tall))                 # not the process's stdout
+    shell(tty, interactive=False).emit(Result(command="cat", text=tall))  # exec, serve
+    monkeypatch.setenv("PAGER", "")
+    shell(tty).emit(Result(command="cat", text=tall))
+    assert calls == [] and tty.getvalue() == (tall + "\n") * 2
+
+
+def test_a_missing_pager_prints_the_text_instead(monkeypatch):
+    import subprocess
+    import sys
+
+    from cloudfs.commands import Result
+
+    tty = Tty()
+    monkeypatch.setattr(sys, "stdout", tty)
+    monkeypatch.setattr(shutil, "get_terminal_size", lambda fallback=(80, 24): os.terminal_size((80, 3)))
+    monkeypatch.setenv("PAGER", "no-such-pager-anywhere")
+
+    def missing(*a, **k):
+        raise FileNotFoundError("no-such-pager-anywhere")
+
+    monkeypatch.setattr(subprocess, "run", missing)
+    shell(tty).emit(Result(command="cat", text="a\nb\nc\nd"))
+    assert tty.getvalue() == "a\nb\nc\nd\n"
