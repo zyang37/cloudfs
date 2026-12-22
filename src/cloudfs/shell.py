@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from . import globbing, paths, render, style
-from .commands import ALIASES, COMMANDS, WRITE_NAMES, Args, Command, Result, help_text
+from .commands import ALIASES, COMMANDS, WRITE_NAMES, Args, Command, Result, command_help
 from .errors import identify_error
 from .guard import Budget, BudgetExceeded, GuardError
 from .model import Denied, IsADirectory, Kind, NodeError, NotADirectory, NotFound, Status, Unavailable, UsageError
@@ -225,7 +225,7 @@ class Shell:
                     if cmd.needs_walk_budget(args):  # find, grep, ls -R, a glob: more requests allowed
                         self.guard.set_budget(self._budget(self.walk_budget))
                     if "help" in args.flags:
-                        res.text = res.output = help_text(self.command_list, self.writable)
+                        res.text = res.output = command_help(cmd)
                     elif cmd.mutates:
                         if not self.writable:
                             raise UsageError(READ_ONLY)

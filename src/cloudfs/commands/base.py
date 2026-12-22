@@ -189,13 +189,22 @@ def help_text(commands: list[Command], writable: bool = False) -> str:
         if not c.summary:
             bare.append(c.name)
             continue
-        desc = c.summary.splitlines()
-        if len(c.usage) <= COLUMN - 4:
-            lines.append(f"  {c.usage.ljust(COLUMN - 2)}{desc[0]}")
-        else:
-            lines.append(f"  {c.usage}")
-            lines.append(" " * COLUMN + desc[0])
-        lines += [" " * COLUMN + d for d in desc[1:]]
+        lines += _entry(c)
     if bare:
         lines.append("  " + ", ".join(bare))
     return "\n".join([*lines, "", HELP_FOOT.format(changes=WRITE_LINE if writable else READ_ONLY_LINE)])
+
+
+def _entry(c: Command) -> list[str]:
+    """A command's lines in the help page: its usage, then its summary from COLUMN."""
+    desc = c.summary.splitlines() or [""]
+    if len(c.usage) <= COLUMN - 4:
+        lines = [f"  {c.usage.ljust(COLUMN - 2)}{desc[0]}".rstrip()]
+    else:
+        lines = [f"  {c.usage}", " " * COLUMN + desc[0]]
+    return lines + [" " * COLUMN + d for d in desc[1:]]
+
+
+def command_help(c: Command) -> str:
+    """`help CMD` and `CMD --help`: that command's entry of the help page, not the whole page."""
+    return "\n".join([c.usage, *("  " + d for d in c.summary.splitlines()), "", "help lists every command."])

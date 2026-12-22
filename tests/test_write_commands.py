@@ -481,7 +481,8 @@ def test_the_plan_is_kept_in_action_state_where_cloudfs_was_started(tmp_path, mo
 def test_every_write_command_answers_help_and_rejects_an_unknown_option(tmp_path, name):
     sh, cloud, out = make_write_shell(tmp_path)
     res = sh.run(f"{name} --help")
-    assert res.ok and name in res.text and res.text.startswith("cloudfs: your cloud as a file system. Write mode")
+    command = next(c for c in sh.write.commands if c.name == name)
+    assert res.ok and res.text.startswith(command.usage) and res.text.endswith("help lists every command.")
     res = sh.run(f"{name} --no-such-option")
     assert not res.ok and "unknown option --no-such-option" in res.error
     assert cloud.f.calls == []

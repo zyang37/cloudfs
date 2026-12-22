@@ -22,7 +22,7 @@ The `shell` keeps the last 1,000 commands you typed between sessions, in
 | `history [-l] [PATH] [--since 24h] [--until T] [--action A] [--user U] [--interface I] [--limit N] [--failed] [--next]` | Lists the successful cloud actions CloudTrail recorded for the resource, type, service or region at PATH (the working directory by default), newest first, 20 at a time. Each row has the time, action, user, interface and resource; `-l` lists every resource the action touched. `--scope region|service|type|resource` cuts PATH, or the working directory, back to that level. `--failed` adds failed attempts. `--next` reads the next 100 events. A result is kept for three minutes; `--refresh` reads it again. |
 | `whoami` | Prints the account and home region. |
 | `clear` | Clears the screen and discards every cached result. |
-| `help` | Lists the commands available in this session. |
+| `help [COMMAND]` | Lists the commands available in this session. `help ls`, like `ls --help`, shows one command. |
 | `exit` or `quit` | Leaves the interactive shell. |
 
 Add `--json` to any command for JSON, or `--debug` to see its AWS calls.
