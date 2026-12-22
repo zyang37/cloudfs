@@ -138,12 +138,16 @@ def _profile_region(factory) -> str | None:
     return getattr(session, "region_name", None) if session is not None else None
 
 
-ProfileOpt = typer.Option(None, "--profile", help="AWS profile (selects the account).")
+# The groups `--help` lists the options in.
+ACCOUNT, READING, PREFETCH, OUTPUT, WRITING, SESSION = (
+    "AWS account", "Reading", "Background reads", "Output", "Write mode", "Session")
+ProfileOpt = typer.Option(None, "--profile", rich_help_panel=ACCOUNT, help="AWS profile (selects the account).")
 # The account without a profile: the AWS Emulator on this machine (emulator.py).
-EmuOpt = typer.Option(False, "--aws-emu",
+EmuOpt = typer.Option(False, "--aws-emu", rich_help_panel=ACCOUNT,
     help="Browse the AWS Emulator running on this machine instead of an AWS account. No profile needed.")
-RegionOpt = typer.Option(None, "--region", help="Home directory /<region> (default: AWS_REGION or the profile's).")
-TtlOpt = typer.Option(60.0, "--ttl", help="Seconds a scan stays fresh.")
+RegionOpt = typer.Option(None, "--region", rich_help_panel=ACCOUNT, help="Home directory /<region> (default: AWS_REGION or the profile's).")
+TtlOpt = typer.Option(60.0, "--ttl", rich_help_panel=READING,
+    help="Seconds a directory listing is reused before it is read from AWS again.")
 # The heat scheduler's share of Cloud Control, which answers about five requests a second for the
 # whole account and has four slots in a session (aws.CLOUD_CONTROL_IN_FLIGHT): half of each, so a
 # command never waits behind background reads. The services' own APIs have --prefetch-rate.
@@ -162,12 +166,12 @@ def _finite_rate(value: float | None) -> float | None:
     return value
 
 
-PrefetchOpt = typer.Option(PrefetchPolicy.heat, "--prefetch",
+PrefetchOpt = typer.Option(PrefetchPolicy.heat, "--prefetch", rich_help_panel=PREFETCH,
     help="Prioritize background reads by directory proximity (heat) or browsing history (learned).")
-PrefetchRateOpt = typer.Option(None, "--prefetch-rate", min=0.0, callback=_finite_rate, metavar="PER_SECOND",
+PrefetchRateOpt = typer.Option(None, "--prefetch-rate", rich_help_panel=PREFETCH, min=0.0, callback=_finite_rate, metavar="PER_SECOND",
     help="Background requests per second per service and region (default 50, or 2 with --service-apis off). 0 disables prefetch.")
-SessionOpt = typer.Option(None, "--session", metavar="ID", help="Resume an existing CloudFS session by ID.")
-ServiceApisOpt = typer.Option("on", "--service-apis", metavar="on|off",
+SessionOpt = typer.Option(None, "--session", metavar="ID", rich_help_panel=SESSION, help="Resume an existing CloudFS session by ID.")
+ServiceApisOpt = typer.Option("on", "--service-apis", metavar="on|off", rich_help_panel=READING,
     help="Read supported resource types via native APIs with Cloud Control fallback (on) or Cloud Control (off). "
          "Resource Explorer discovery is independent of this setting.")
 
@@ -206,12 +210,13 @@ def _managed_session(given: str | None):
 
 
 CommandsArg = typer.Argument(..., help="Commands to run in order.")
-BudgetOpt = typer.Option(200, "--budget", help="Request budget per command.")
-DebugOpt = typer.Option(False, "--debug", help="Print every AWS call on stderr (in color on a terminal).")
-WriteOpt = typer.Option(False, "--write",
+BudgetOpt = typer.Option(200, "--budget", rich_help_panel=READING,
+    help="The most AWS requests one command may send. A command that reaches it stops and says so.")
+DebugOpt = typer.Option(False, "--debug", rich_help_panel=OUTPUT, help="Print every AWS call on stderr (in color on a terminal).")
+WriteOpt = typer.Option(False, "--write", rich_help_panel=WRITING,
     help="Write mode: new, update, cp and rm plan changes as files in ./action-state, and push sends "
          "them. Without it nothing can be changed.")
-ActionStateOpt = typer.Option(None, "--action-state", metavar="DIR",
+ActionStateOpt = typer.Option(None, "--action-state", metavar="DIR", rich_help_panel=WRITING,
                               help="With --write: keep the planned actions in DIR instead of ./action-state.")
 
 
@@ -220,7 +225,7 @@ def shell(profile: str | None = ProfileOpt, aws_emu: bool = EmuOpt, region: str 
           ttl: float = TtlOpt, budget: int = BudgetOpt,
           debug: bool = DebugOpt, write: bool = WriteOpt, action_state: str | None = ActionStateOpt,
           service_apis: str = ServiceApisOpt,
-          json_out: bool = typer.Option(False, "--json", help="JSON output."),
+          json_out: bool = typer.Option(False, "--json", rich_help_panel=OUTPUT, help="JSON output."),
           prefetch_rate: float | None = PrefetchRateOpt, prefetch: PrefetchPolicy = PrefetchOpt):
     """Open an interactive session."""
     action_state = _action_state(write, action_state)
@@ -248,7 +253,7 @@ def exec_(commands: list[str] = CommandsArg,
           ttl: float = TtlOpt, budget: int = BudgetOpt,
           debug: bool = DebugOpt, write: bool = WriteOpt, action_state: str | None = ActionStateOpt,
           service_apis: str = ServiceApisOpt,
-          text: bool = typer.Option(False, "--text", help="Print text instead of JSON."),
+          text: bool = typer.Option(False, "--text", rich_help_panel=OUTPUT, help="Print text instead of JSON."),
           session: str | None = SessionOpt):
     """Run commands, returning a session ID for later use."""
     action_state = _action_state(write, action_state)
@@ -301,7 +306,7 @@ def _run_exec(sh: Shell, commands: list[str], session: Path, text: bool):
     raise typer.Exit(code)
 
 
-SocketOpt = typer.Option(..., "--socket", metavar="PATH",
+SocketOpt = typer.Option(..., "--socket", metavar="PATH", rich_help_panel=SESSION,
                          help="The Unix socket clients send their commands to (python -m cloudfs.client).")
 
 
@@ -310,7 +315,7 @@ def serve(socket_path: str = SocketOpt, profile: str | None = ProfileOpt, aws_em
           ttl: float = TtlOpt, budget: int = BudgetOpt,
           debug: bool = DebugOpt, write: bool = WriteOpt, action_state: str | None = ActionStateOpt,
           service_apis: str = ServiceApisOpt,
-          session: str | None = SessionOpt, json_out: bool = typer.Option(False, "--json", help="JSON output."),
+          session: str | None = SessionOpt, json_out: bool = typer.Option(False, "--json", rich_help_panel=OUTPUT, help="JSON output."),
           prefetch_rate: float | None = PrefetchRateOpt,
           prefetch: PrefetchPolicy = PrefetchOpt):
     """Listen on a local socket and restore the session after idle periods."""
