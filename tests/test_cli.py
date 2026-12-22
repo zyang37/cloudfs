@@ -202,3 +202,45 @@ def test_version_prints_the_package_version_and_runs_nothing(monkeypatch):
     monkeypatch.setattr(cli, "build", lambda *a, **k: pytest.fail("--version starts no session"))
     result = CliRunner().invoke(app, ["--version"])
     assert result.exit_code == 0 and result.stdout == f"cloudfs {__version__}\n"
+
+
+def test_the_shell_keeps_its_history_between_sessions_in_the_state_directory(tmp_path):
+    readline = pytest.importorskip("readline")
+    from cloudfs import cli
+
+    readline.clear_history()
+    try:
+        path = cli.load_history(readline)       # the first session: nothing saved yet
+        assert path == tmp_path / "state" / "cloudfs" / "history" and readline.get_current_history_length() == 0
+        readline.add_history("ls ec2")
+        readline.add_history("cd sqs/orders")
+        cli.save_history(readline, path)
+        assert path.stat().st_mode & 0o777 == 0o600   # commands name accounts and resources
+
+        readline.clear_history()                     # the next session
+        assert cli.load_history(readline) == path
+        items = [readline.get_history_item(i) for i in range(1, readline.get_current_history_length() + 1)]
+        assert items == ["ls ec2", "cd sqs/orders"]
+        assert readline.get_history_length() == cli.HISTORY_LENGTH
+    finally:
+        readline.clear_history()
+
+
+def test_history_that_cannot_be_kept_does_not_stop_the_shell(tmp_path, monkeypatch):
+    from cloudfs import cli
+
+    class Readline:
+        def read_history_file(self, path):
+            raise OSError("unreadable")
+
+        def write_history_file(self, path):
+            raise OSError("read-only")
+
+        def set_history_length(self, n):
+            pass
+
+    (tmp_path / "state" / "cloudfs").mkdir(parents=True)
+    (tmp_path / "state" / "cloudfs" / "history").write_text("x")
+    assert cli.load_history(Readline()) is None
+    cli.save_history(Readline(), tmp_path / "state" / "cloudfs" / "history")   # no exception
+    cli.save_history(Readline(), None)

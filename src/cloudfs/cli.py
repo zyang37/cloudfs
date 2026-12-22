@@ -47,6 +47,41 @@ def _main(version: bool = typer.Option(False, "--version", callback=_version, is
     """Browse AWS resources like a read-only, metadata-only filesystem."""
 
 
+def state_root() -> Path:
+    """Where CloudFS keeps what outlives a process: saved sessions, the shell's history."""
+    return Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "cloudfs"
+
+
+HISTORY_LENGTH = 1000  # lines of the interactive shell's history kept between sessions
+
+
+def load_history(readline) -> Path | None:
+    """Give the interactive shell the history of earlier sessions; the file to
+    save it to at the end, or None when there is nowhere to keep it."""
+    path = state_root() / "history"
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if path.exists():
+            readline.read_history_file(str(path))
+    except OSError:
+        return None
+    readline.set_history_length(HISTORY_LENGTH)
+    return path
+
+
+def save_history(readline, path: Path | None) -> None:
+    """Keep the history for the next session, readable by its owner only
+    (commands name accounts and resources). Best effort: a shell that cannot
+    save still ends normally."""
+    if path is None:
+        return
+    try:
+        readline.write_history_file(str(path))
+        path.chmod(0o600)
+    except OSError:
+        pass
+
+
 def default_index_path(identity: str | None, emulator=None) -> Path:
     if emulator is not None:
         from .emulator import index_path
@@ -187,7 +222,7 @@ def _read_mode(setting: str, emulator: bool) -> str:
 @contextmanager
 def _managed_session(given: str | None):
     """Hold a session lock across restore, command execution and atomic save."""
-    directory = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "cloudfs/sessions"
+    directory = state_root() / "sessions"
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     if given is None:
         identifier = str(uuid4())
@@ -419,14 +454,24 @@ def _close(sh: Shell) -> None:
 
 def repl(sh: Shell) -> None:
     sh.interactive = True  # on a terminal: a colored prompt, ls in columns
-    editing = False
+    editing, readline, history = False, None, None
     try:
-        import readline  # noqa: F401 - line editing and history
+        import readline  # line editing and history
 
         _setup_completion(sh)
         editing = True
+        if sys.stdin.isatty():  # typed commands: keep them for the next session
+            history = load_history(readline)
     except ImportError:
         pass
+    try:
+        _loop(sh, editing)
+    finally:
+        if readline is not None:
+            save_history(readline, history)
+
+
+def _loop(sh: Shell, editing: bool) -> None:
     res = sh.startup()
     if res.ok:
         out = res.output or {}

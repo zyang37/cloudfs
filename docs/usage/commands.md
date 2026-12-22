@@ -4,6 +4,8 @@ These commands run inside a session: at the `shell` prompt, as arguments to
 `exec`, or through a [socket session](socket-sessions.md). For the options
 that start a session, see [Options](options.md). A session started with
 `--write` adds the [write commands](../write-mode/index.md#write-commands).
+The `shell` keeps the last 1,000 commands you typed between sessions, in
+`$XDG_STATE_HOME/cloudfs/history` (default `~/.local/state/cloudfs/history`).
 
 | Command | Notes |
 |---|---|
