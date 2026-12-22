@@ -140,6 +140,8 @@ def ls_text(view: DirectoryView, long: bool = False, show_all: bool = False,
         width = max([len(d) for d in details if len(d) <= DETAIL_WIDTH] + [0])
         more = lst.scanned and lst.status == Status.OK and not lst.complete
         lines = [f"total {len(rows)}{'+' if more else ''}"]
+        if color:  # a terminal: the names in ls --color's colors, the details plain
+            names = [colored_label(row.entry) for row in rows]
         lines += [f"{d.ljust(width)}  {n}" if width else n for d, n in zip(details, names)]
     else:
         lines = name_lines([row.entry for row in rows], columns, color) if columns or color else names

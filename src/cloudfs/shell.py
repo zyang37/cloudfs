@@ -226,7 +226,7 @@ class Shell:
                     if cmd.needs_walk_budget(args):  # find, grep, ls -R, a glob: more requests allowed
                         self.guard.set_budget(self._budget(self.walk_budget))
                     if "help" in args.flags:
-                        res.text = res.output = command_help(cmd)
+                        res.output, res.text = command_help(cmd), command_help(cmd, self.color)
                     elif cmd.mutates:
                         if not self.writable:
                             raise UsageError(READ_ONLY)

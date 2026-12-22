@@ -38,7 +38,8 @@ def run_clear(sh: Shell, a: Args, res: Result) -> None:
 def run_help(sh: Shell, a: Args, res: Result) -> None:
     """The help page, or with a command's name (`help ls`, `help ll`) that command's entry."""
     if not a.positional:
-        res.text = res.output = help_text(sh.command_list, sh.writable)
+        res.output = help_text(sh.command_list, sh.writable)
+        res.text = help_text(sh.command_list, sh.writable, sh.color)
         return
     if len(a.positional) > 1:
         raise UsageError("usage: help [COMMAND]")
@@ -47,7 +48,7 @@ def run_help(sh: Shell, a: Args, res: Result) -> None:
     cmd = sh.commands.get(name)
     if cmd is None or cmd.hidden:
         raise UsageError(f"no such command: {a.positional[0]} (help lists them)")
-    res.text = res.output = command_help(cmd)
+    res.output, res.text = command_help(cmd), command_help(cmd, sh.color)
 
 
 def run_exit(sh: Shell, a: Args, res: Result) -> None:

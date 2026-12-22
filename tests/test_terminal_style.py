@@ -199,10 +199,11 @@ def test_ls_prints_one_plain_name_a_line_off_a_terminal_and_outside_the_interact
     assert shell(Tty(), interactive=False).run("ls /us-east-1/sqs").text == expected  # exec, serve
 
 
-def test_ls_l_and_json_are_untouched_on_a_terminal():
+def test_ls_l_colors_only_its_names_on_a_terminal_and_json_is_untouched():
     tty, pipe = shell(Tty()), shell(io.StringIO())
-    assert tty.run("ls -l /us-east-1/sqs").text == pipe.run("ls -l /us-east-1/sqs").text
-    assert "\033" not in tty.run("ls -l /us-east-1/sqs").text
+    colored, plain = tty.run("ls -l /us-east-1/sqs").text, pipe.run("ls -l /us-east-1/sqs").text
+    assert style.visible(colored) == plain and f"{BOLD_BLUE}q0-0/{RESET}" in colored
+    assert all(line.split("\033")[0] == p.split("q0-")[0] for line, p in zip(colored.splitlines()[1:], plain.splitlines()[1:]))
     a, b = tty.run("ls --json /us-east-1/sqs"), pipe.run("ls --json /us-east-1/sqs")
     assert {**a.output, "scanned_at": None} == {**b.output, "scanned_at": None}
     tty.out.truncate(0)
@@ -318,3 +319,30 @@ def test_a_missing_pager_prints_the_text_instead(monkeypatch):
     monkeypatch.setattr(subprocess, "run", missing)
     shell(tty).emit(Result(command="cat", text="a\nb\nc\nd"))
     assert tty.getvalue() == "a\nb\nc\nd\n"
+
+
+# --- help and status ----------------------------------------------------------
+def test_help_makes_usages_bold_and_the_notes_dim_on_a_terminal_only(monkeypatch):
+    tty, pipe = shell(Tty()), shell(io.StringIO())
+    page, plain = tty.run("help").text, pipe.run("help").text
+    assert style.visible(page) == plain and "\033[1mls [-l]" in page and f"{DIM}Paths look like" in page
+    assert tty.run("help").output == plain                                 # JSON keeps the plain text
+    one = tty.run("ls --help")
+    assert one.text.startswith("\033[1mls [-l]") and style.visible(one.text) == one.output
+    assert "\033" not in shell(Tty(), interactive=False).run("help").text   # exec, serve
+    monkeypatch.setenv("NO_COLOR", "1")
+    assert shell(Tty()).run("help").text == plain
+
+
+def test_status_makes_its_header_bold_on_a_terminal(tmp_path):
+    from cloudfs.write.commands import table
+    from cloudfs.write.store import Action
+
+    action = Action(id=1, verb="rm", op="delete", state="valid", account="123456789012", profile=None,
+                    path="/us-east-1/sqs/old", region="us-east-1", scope="us-east-1", service="sqs",
+                    category="queues", type_name="AWS::SQS::Queue")
+    plain = table([action])
+    colored = table([action], color=True)
+    assert style.visible(colored) == plain
+    assert colored.splitlines()[0] == f"\033[1m{plain.splitlines()[0]}{RESET}"
+    assert colored.splitlines()[1:] == plain.splitlines()[1:]

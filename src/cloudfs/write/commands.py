@@ -24,6 +24,7 @@ import shutil
 import time
 from typing import TYPE_CHECKING, Any
 
+from .. import style
 from ..commands.base import Args, ArgSpec, Command, Result
 from ..globbing import GLOB
 from ..model import NotFound, UsageError
@@ -85,13 +86,15 @@ def one_line(a: Action, with_type: bool = False) -> str:
     return f"{a.label}" + (f" ({a.type_name})" if with_type else "") + f": {state_words(a)}"
 
 
-def table(actions: list[Action]) -> str:
+def table(actions: list[Action], color: bool = False) -> str:
     if not actions:
         return "no planned actions (new, update, cp and rm plan one)"
     rows = [(str(a.id), a.verb, a.path, a.state, clock(a.state_at)) for a in actions]
     head = ("#", "ACTION", "PATH", "STATE", "TIME")
     w = [max(len(r[i]) for r in [head, *rows]) for i in range(5)]
     lines = [f"  {r[0]:>{w[0]}}  {r[1]:<{w[1]}}  {r[2]:<{w[2]}}  {r[3]:<{w[3]}}  {r[4]}".rstrip() for r in [head, *rows]]
+    if color:  # a terminal: the header bold
+        lines[0] = style.paint(style.BOLD, lines[0])
     parts = []
     for state in ORDER:
         group = [a for a in actions if a.state == state]
@@ -343,7 +346,7 @@ class Commands:
         actions = self.engine.refresh(report=lambda action, message: ended.extend(self.outcome(action, message)))
         if wanted is None:
             res.output = {"actions": [x.to_json() for x in actions], "directory": str(self.store.dir), "ended": ended}
-            res.text = "\n".join([*ended, table(actions)])
+            res.text = "\n".join([*ended, table(actions, sh.color)])
             return
         action = next((x for x in actions if x.id == wanted), None)
         if action is None:

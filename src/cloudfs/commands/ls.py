@@ -20,7 +20,7 @@ def run(sh: Shell, a: Args, res: Result) -> None:
     long, show_all = "long" in a.flags, "all" in a.flags
     # The interactive shell on a terminal: names in columns, in color (-1: one a line).
     width = None if long or "one" in a.flags else sh.columns()
-    color = not long and sh.color
+    color = sh.color
     mode = "refresh" if "refresh" in a.flags else "next" if "next" in a.flags else "visit"
     texts: list = [None] * len(targets)    # by target, whatever order they are listed in
     outputs: list = [None] * len(targets)
