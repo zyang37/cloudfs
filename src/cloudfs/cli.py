@@ -102,14 +102,14 @@ def _startup_failed(error: str, home: str, write: bool, json_mode: bool, err, ca
 def build(profile: str | None, region: str | None, *, ttl: float, budget: int, json_mode: bool,
           background: bool = False, debug: bool = False, write: bool = False, action_state: Path | None = None,
           interactive: bool = False, out=None, err=None, session_limit: int | None = 2000,
-          heat_rate: float | None = None, prefetch: PrefetchPolicy = PrefetchPolicy.nearby,
+          prefetch_rate: float | None = None, prefetch: PrefetchPolicy = PrefetchPolicy.nearby,
           service_apis: str = OFF, emulator=None, index_path: str | None = None, parallel: int = 16) -> Shell:
     """Build a session with background reads for shell/serve or child-directory reads for exec."""
     fast = service_apis != "off"
-    heat_rate = heat_rate if heat_rate is not None else (SERVICE_APIS_HEAT_RATE if fast else HEAT_RATE)
-    heat_width = SERVICE_APIS_HEAT_WIDTH if fast else HEAT_WIDTH
+    prefetch_rate = prefetch_rate if prefetch_rate is not None else (SERVICE_APIS_PREFETCH_RATE if fast else PREFETCH_RATE)
+    prefetch_width = SERVICE_APIS_PREFETCH_WIDTH if fast else PREFETCH_WIDTH
     if background:
-        parallel = max(parallel, heat_width)  # connections for every read the scheduler may have in flight
+        parallel = max(parallel, prefetch_width)  # connections for every read the scheduler may have in flight
     write_mode = None
     if write:
         from . import write as write_mode
@@ -153,8 +153,8 @@ def build(profile: str | None, region: str | None, *, ttl: float, budget: int, j
     vfs = VFS(ctx)
     start = paths.join(current) if current else "/"
     if background:
-        look = Scheduler(vfs, policy=prefetch, enabled=heat_rate > 0, rate=heat_rate, burst=max(1.0, heat_rate),
-                         cc_rate=CLOUD_CONTROL_RATE, width=heat_width, cc_width=CLOUD_CONTROL_READS)
+        look = Scheduler(vfs, policy=prefetch, enabled=prefetch_rate > 0, rate=prefetch_rate, burst=max(1.0, prefetch_rate),
+                         cc_rate=CLOUD_CONTROL_RATE, width=prefetch_width, cc_width=CLOUD_CONTROL_READS)
     else:
         look = Lookahead(vfs, 0)
     commands, session = None, None
@@ -183,15 +183,15 @@ EmuOpt = typer.Option(False, "--aws-emu", rich_help_panel=ACCOUNT,
 RegionOpt = typer.Option(None, "--region", rich_help_panel=ACCOUNT, help="Home directory /<region> (default: AWS_REGION or the profile's).")
 TtlOpt = typer.Option(60.0, "--ttl", rich_help_panel=READING,
     help="Seconds a directory listing is reused before it is read from AWS again.")
-# The heat scheduler's share of Cloud Control, which answers about five requests a second for the
+# The prefetch scheduler's share of Cloud Control, which answers about five requests a second for the
 # whole account and has four slots in a session (aws.CLOUD_CONTROL_IN_FLIGHT): half of each, so a
 # command never waits behind background reads. The services' own APIs have --prefetch-rate.
 CLOUD_CONTROL_RATE = 2.0
 CLOUD_CONTROL_READS = 2
 # What the scheduler asks of the services' own APIs when --prefetch-rate is not given:
 # requests a second to one service in one region, and reads in flight.
-HEAT_RATE, HEAT_WIDTH = 2.0, 16
-SERVICE_APIS_HEAT_RATE, SERVICE_APIS_HEAT_WIDTH = 50.0, 64
+PREFETCH_RATE, PREFETCH_WIDTH = 2.0, 16
+SERVICE_APIS_PREFETCH_RATE, SERVICE_APIS_PREFETCH_WIDTH = 50.0, 64
 EXEC_PREFETCH_CALLS = 5
 
 
@@ -270,7 +270,7 @@ def shell(profile: str | None = ProfileOpt, aws_emu: bool = EmuOpt, region: str 
     sh = build(
         profile, region, ttl=ttl, budget=budget,
         debug=debug, service_apis=mode, emulator=emulator, write=write, action_state=action_state,
-        background=True, heat_rate=prefetch_rate, prefetch=prefetch,
+        background=True, prefetch_rate=prefetch_rate, prefetch=prefetch,
         json_mode=json_out, interactive=True,
     )
     try:
@@ -373,7 +373,7 @@ def serve(socket_path: str = SocketOpt, profile: str | None = ProfileOpt, aws_em
         sh = build(
             profile, region, ttl=ttl, budget=budget,
             debug=debug, service_apis=mode, emulator=emulator, write=write, action_state=action_state,
-            background=True, heat_rate=prefetch_rate, prefetch=prefetch,
+            background=True, prefetch_rate=prefetch_rate, prefetch=prefetch,
             json_mode=json_out, out=server.out, err=server.err, session_limit=None,
         )
         try:

@@ -5,7 +5,7 @@ of its own: it starts cold, and nothing reads the cloud while the agent
 thinks. A served session is the interactive shell with a socket where the
 terminal was. It is opened once, when the agent starts: at the home
 directory. Each command the agent sends runs in it, and between commands
-the heat scheduler can read ahead, as it does while a person types.
+the prefetch scheduler can read ahead, as it does while a person types.
 `cloudfs.client` is the other end: one command per run.
 
 What a client gets back is what a terminal would show: the prompt with the

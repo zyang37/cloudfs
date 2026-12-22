@@ -839,7 +839,7 @@ class Scheduler:
     # --- the scheduler's thread ------------------------------------------------------
     def _ensure_thread(self) -> None:
         if self._thread is None and not self._closed:
-            self._thread = threading.Thread(target=self._loop, name="cloudfs-heat", daemon=True)
+            self._thread = threading.Thread(target=self._loop, name="cloudfs-prefetch", daemon=True)
             self._thread.start()
 
     def _loop(self) -> None:
@@ -1175,7 +1175,7 @@ class Scheduler:
             if self._run is not run or self._closed:
                 return False
             if self._pool is None:
-                self._pool = Pool(self._width(), "cloudfs-heat-read", ctx._worker)
+                self._pool = Pool(self._width(), "cloudfs-prefetch-read", ctx._worker)
             unit.in_flight = True
             self._flying += 1
             unit.cc_slot = CLOUD_CONTROL in _waits_for(unit)

@@ -138,7 +138,7 @@ class Reads:
 
     def answered_by(self, rdef: ResourceDef, region: str | None, kind: str) -> str:
         """The boto3 service a first read of `kind` ("list" or "read") asks:
-        the heat scheduler counts its requests against that service's rate."""
+        the prefetch scheduler counts its requests against that service's rate."""
         if kind == "list":
             lister = self.lister_of(rdef)
             if lister is not None and (region is None or self.served(lister.service, region)):

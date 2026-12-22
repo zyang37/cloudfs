@@ -558,14 +558,14 @@ def test_background_session_prefetch_defaults_and_limits(monkeypatch):
     cfg = local.lookahead.cfg
     assert (cfg.rate, cfg.cc_rate, cfg.width, cfg.cc_width) == (50.0, 2.0, 64, 2) and local.ctx.parallel >= 64
     tuned = build(None, "us-east-1", background=True, service_apis="all",
-                        heat_rate=5.0, **kwargs)
+                        prefetch_rate=5.0, **kwargs)
     OPEN.append(tuned)
     assert (tuned.lookahead.cfg.rate, tuned.lookahead.cfg.width) == (5.0, 64)
-    served = build(None, "us-east-1", background=True, session_limit=None, heat_rate=4.0, **kwargs)
+    served = build(None, "us-east-1", background=True, session_limit=None, prefetch_rate=4.0, **kwargs)
     OPEN.append(served)
     assert (served.lookahead.cfg.rate, served.lookahead.cfg.idle_stop) == \
         (4.0, 600.0)
-    disabled = build(None, "us-east-1", background=True, heat_rate=0, **kwargs)
+    disabled = build(None, "us-east-1", background=True, prefetch_rate=0, **kwargs)
     OPEN.append(disabled)
     assert not disabled.lookahead.enabled
 
