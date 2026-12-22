@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from .. import paths, render
+from .. import paths, render, style
 from ..model import IsADirectory, Kind, UsageError
 from .base import Args, ArgSpec, Command, Result
 
@@ -39,6 +39,8 @@ def run(sh: Shell, a: Args, res: Result) -> None:
         doc = sh.vfs.reader.read(node, a.values, refresh="refresh" in a.flags)
         docs.append(doc)
         text = render.format_doc(doc)
+        if sh.color and isinstance(doc, (dict, list)):  # the interactive shell on a terminal
+            text = style.json_colors(text)
         # Several files: each under a header, as head and tail print them
 
         texts.append(f"==> {t} <==\n{text}" if len(targets) > 1 else text)

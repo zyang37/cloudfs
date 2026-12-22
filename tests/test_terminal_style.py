@@ -229,3 +229,28 @@ def test_ls_r_and_several_paths_print_columns_too():
         "\n\n/us-east-1/sqs/q0-0:\nmetadata.json  attributes.json  metrics/"
     rec = style.visible(sh.run("ls -R /us-east-1/sqs/q0-0").text)
     assert rec.splitlines()[:2] == ["/us-east-1/sqs/q0-0:", "metadata.json  attributes.json  metrics/"]
+
+
+# --- cat's JSON ---------------------------------------------------------------
+def test_json_colors_paint_keys_strings_literals_and_null_and_keep_the_text():
+    import json
+
+    text = json.dumps({"Name": 'web "1" : x', "Size": 8, "Ok": True, "Gone": None, "Rate": -1.5e3,
+                       "Tags": [{"Key": "a:b", "Value": "-3"}]}, indent=2)
+    colored = style.json_colors(text)
+    assert style.visible(colored) == text
+    assert f'{BOLD_BLUE}"Name"{RESET}: \033[32m"web \\"1\\" : x"{RESET}' in colored   # a colon inside a value
+    assert f"{CYAN}8{RESET}" in colored and f"{CYAN}true{RESET}" in colored and f"{CYAN}-1500.0{RESET}" in colored
+    assert f"{DIM}null{RESET}" in colored
+    assert f'\033[32m"-3"{RESET}' in colored                                           # a number in a string
+
+
+def test_cat_colors_json_only_in_the_interactive_shell_on_a_terminal(monkeypatch):
+    path = "/us-east-1/sqs/q0-0/metadata.json"
+    plain = shell(io.StringIO()).run(f"cat {path}").text
+    assert "\033[" not in plain
+    colored = shell(Tty()).run(f"cat {path}").text
+    assert colored != plain and style.visible(colored) == plain
+    assert "\033[" not in shell(Tty(), interactive=False).run(f"cat {path}").text   # exec, serve
+    monkeypatch.setenv("NO_COLOR", "1")
+    assert shell(Tty()).run(f"cat {path}").text == plain
