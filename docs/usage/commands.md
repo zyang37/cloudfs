@@ -4,6 +4,10 @@ These commands run inside a session: at the `shell` prompt, as arguments to
 `exec`, or through a [socket session](socket-sessions.md). For the options
 that start a session, see [Options](options.md). A session started with
 `--write` adds the [write commands](../write-mode/index.md#write-commands).
+The `shell` keeps the last 1,000 commands you typed between sessions, in
+`$XDG_STATE_HOME/cloudfs/history` (default `~/.local/state/cloudfs/history`).
+On a terminal, output taller than the window opens in `$PAGER` (`less` by
+default); set `PAGER=` (empty) to print it instead.
 
 | Command | Notes |
 |---|---|
@@ -20,7 +24,7 @@ that start a session, see [Options](options.md). A session started with
 | `history [-l] [PATH] [--since 24h] [--until T] [--action A] [--user U] [--interface I] [--limit N] [--failed] [--next]` | Lists the successful cloud actions CloudTrail recorded for the resource, type, service or region at PATH (the working directory by default), newest first, 20 at a time. Each row has the time, action, user, interface and resource; `-l` lists every resource the action touched. `--scope region|service|type|resource` cuts PATH, or the working directory, back to that level. `--failed` adds failed attempts. `--next` reads the next 100 events. A result is kept for three minutes; `--refresh` reads it again. |
 | `whoami` | Prints the account and home region. |
 | `clear` | Clears the screen and discards every cached result. |
-| `help` | Lists the commands available in this session. |
+| `help [COMMAND]` | Lists the commands available in this session. `help ls`, like `ls --help`, shows one command. |
 | `exit` or `quit` | Leaves the interactive shell. |
 
 Add `--json` to any command for JSON, or `--debug` to see its AWS calls.

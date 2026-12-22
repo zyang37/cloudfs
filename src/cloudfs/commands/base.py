@@ -14,6 +14,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
+from .. import style
 from ..globbing import GLOB
 from ..model import UsageError
 
@@ -177,10 +178,10 @@ WRITE_LINE = ("new, update, cp and rm plan a change as a YAML file you edit; sta
 COLUMN = 29  # where the summary starts
 
 
-def help_text(commands: list[Command], writable: bool = False) -> str:
+def help_text(commands: list[Command], writable: bool = False, color: bool = False) -> str:
     """The help page of this kind of session: the head and the line on what
     may change differ in a write session (the commands themselves are the
-    ones the session was given)."""
+    ones the session was given). `color`: a terminal's, usages bold and the notes dim."""
     lines = [HELP_HEAD_WRITE if writable else HELP_HEAD, ""]
     bare: list[str] = []
     for c in commands:
@@ -189,13 +190,25 @@ def help_text(commands: list[Command], writable: bool = False) -> str:
         if not c.summary:
             bare.append(c.name)
             continue
-        desc = c.summary.splitlines()
-        if len(c.usage) <= COLUMN - 4:
-            lines.append(f"  {c.usage.ljust(COLUMN - 2)}{desc[0]}")
-        else:
-            lines.append(f"  {c.usage}")
-            lines.append(" " * COLUMN + desc[0])
-        lines += [" " * COLUMN + d for d in desc[1:]]
+        lines += _entry(c, color)
     if bare:
         lines.append("  " + ", ".join(bare))
-    return "\n".join([*lines, "", HELP_FOOT.format(changes=WRITE_LINE if writable else READ_ONLY_LINE)])
+    foot = HELP_FOOT.format(changes=WRITE_LINE if writable else READ_ONLY_LINE)
+    return "\n".join([*lines, "", style.paint(style.DIM, foot) if color else foot])
+
+
+def _entry(c: Command, color: bool = False) -> list[str]:
+    """A command's lines in the help page: its usage, then its summary from COLUMN."""
+    desc = c.summary.splitlines() or [""]
+    usage = style.paint(style.BOLD, c.usage) if color else c.usage
+    if len(c.usage) <= COLUMN - 4:
+        lines = [f"  {usage}{' ' * (COLUMN - 2 - len(c.usage))}{desc[0]}".rstrip()]
+    else:
+        lines = [f"  {usage}", " " * COLUMN + desc[0]]
+    return lines + [" " * COLUMN + d for d in desc[1:]]
+
+
+def command_help(c: Command, color: bool = False) -> str:
+    """`help CMD` and `CMD --help`: that command's entry of the help page, not the whole page."""
+    usage = style.paint(style.BOLD, c.usage) if color else c.usage
+    return "\n".join([usage, *("  " + d for d in c.summary.splitlines()), "", "help lists every command."])

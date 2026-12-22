@@ -70,7 +70,7 @@ empty (index)            stepfunctions/
 empty (index)            transfer/
 empty (index)            wafv2/
 empty (index)            wellarchitected/
-((index): counted by the account's Resource Explorer index <age> ago; naming a directory lists it live)
+((index): counted by Resource Explorer <age> ago; ls DIR lists it directly)
 --- stderr
 Session: <session>
 --- exit 0

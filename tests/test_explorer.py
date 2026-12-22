@@ -281,7 +281,7 @@ def test_count_hint_in_long_listing():
     res = sh.run("ls -l")
     line = next(line for line in res.text.splitlines() if line.endswith("sqs/"))
     assert line.startswith("2 items (index)")
-    assert res.text.splitlines()[-1].startswith("((index): counted by the account's Resource Explorer index ")
+    assert res.text.splitlines()[-1].startswith("((index): counted by Resource Explorer ")
     assert sh.ctx.explorer.count("/us-east-1/sqs") == (2, True)
     assert sh.ctx.explorer.count("/us-east-1/lambda") is None  # a service directory, not one type
     assert sh.ctx.explorer.count("/us-east-1/lambda/functions") == (0, True)

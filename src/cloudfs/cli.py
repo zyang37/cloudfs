@@ -14,10 +14,12 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 import typer
+from botocore.exceptions import ProfileNotFound
 
 from . import paths, style
 from .aws import AwsSession, Boto3Factory
 from .commands import COMMANDS, Result
+from .errors import identify_error
 from .guard import Budget, Guard
 from .index import Index, cache_root
 from .prefetch import Lookahead
@@ -31,6 +33,55 @@ app = typer.Typer(add_completion=False, no_args_is_help=True,
                   help="Browse AWS resources like a read-only, metadata-only filesystem.")
 
 
+def _version(value: bool) -> None:
+    if value:
+        from . import __version__
+
+        print(f"cloudfs {__version__}")
+        raise typer.Exit()
+
+
+@app.callback()
+def _main(version: bool = typer.Option(False, "--version", callback=_version, is_eager=True,
+                                       help="Print the version and exit.")) -> None:
+    """Browse AWS resources like a read-only, metadata-only filesystem."""
+
+
+def state_root() -> Path:
+    """Where CloudFS keeps what outlives a process: saved sessions, the shell's history."""
+    return Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "cloudfs"
+
+
+HISTORY_LENGTH = 1000  # lines of the interactive shell's history kept between sessions
+
+
+def load_history(readline) -> Path | None:
+    """Give the interactive shell the history of earlier sessions; the file to
+    save it to at the end, or None when there is nowhere to keep it."""
+    path = state_root() / "history"
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if path.exists():
+            readline.read_history_file(str(path))
+    except OSError:
+        return None
+    readline.set_history_length(HISTORY_LENGTH)
+    return path
+
+
+def save_history(readline, path: Path | None) -> None:
+    """Keep the history for the next session, readable by its owner only
+    (commands name accounts and resources). Best effort: a shell that cannot
+    save still ends normally."""
+    if path is None:
+        return
+    try:
+        readline.write_history_file(str(path))
+        path.chmod(0o600)
+    except OSError:
+        pass
+
+
 def default_index_path(identity: str | None, emulator=None) -> Path:
     if emulator is not None:
         from .emulator import index_path
@@ -39,6 +90,13 @@ def default_index_path(identity: str | None, emulator=None) -> Path:
     if not identity:
         raise ValueError("Missing cache identity")
     return cache_root() / "identities" / identity / "index.sqlite"
+
+
+def _startup_failed(error: str, home: str, write: bool, json_mode: bool, err, cause: Exception | None = None):
+    """End a session that could not start: its startup result, as JSON or a line."""
+    result = Result(command="startup", ok=False, error=error, output={"home": home, "writable": write})
+    print(json.dumps(result.to_json()) if json_mode else f"cloudfs: {error}", file=err or sys.stdout)
+    raise typer.Exit(2) from cause
 
 
 def build(profile: str | None, region: str | None, *, ttl: float, budget: int, json_mode: bool,
@@ -63,7 +121,10 @@ def build(profile: str | None, region: str | None, *, ttl: float, budget: int, j
         from .debug import DebugLog
 
         guard.listeners.append(DebugLog(err or sys.stderr))
-    factory = Boto3Factory(guard, profile=profile, parallel=parallel, emulator=emulator)
+    try:
+        factory = Boto3Factory(guard, profile=profile, parallel=parallel, emulator=emulator)
+    except ProfileNotFound as exc:  # a mistyped --profile: said like any other startup failure
+        _startup_failed(identify_error(exc), region or "/", write, json_mode, err)
     # Your region is your home directory: --region, else AWS_REGION /
     # AWS_DEFAULT_REGION, else the profile's region (the AWS CLI's order;
     # with --aws-emu, the region in the emulator's config).
@@ -79,13 +140,8 @@ def build(profile: str | None, region: str | None, *, ttl: float, budget: int, j
             guard.set_budget(startup_budget)
             try:
                 namespace = aws.cache_identity()
-            except Exception as exc:
-                error = f"cannot identify the account: {exc}"
-                result = Result(command="startup", ok=False, error=error,
-                                output={"home": current or "/", "writable": write})
-                print(json.dumps(result.to_json()) if json_mode else f"cloudfs: {error}",
-                      file=err or sys.stdout)
-                raise typer.Exit(2) from exc
+            except Exception as exc:  # noqa: BLE001 - said as the startup's error, then the session ends
+                _startup_failed(identify_error(exc), current or "/", write, json_mode, err, exc)
             finally:
                 guard.set_budget(None)
         index_path = default_index_path(namespace, emulator)
@@ -117,12 +173,16 @@ def _profile_region(factory) -> str | None:
     return getattr(session, "region_name", None) if session is not None else None
 
 
-ProfileOpt = typer.Option(None, "--profile", help="AWS profile (selects the account).")
+# The groups `--help` lists the options in.
+ACCOUNT, READING, PREFETCH, OUTPUT, WRITING, SESSION = (
+    "AWS account", "Reading", "Background reads", "Output", "Write mode", "Session")
+ProfileOpt = typer.Option(None, "--profile", rich_help_panel=ACCOUNT, help="AWS profile (selects the account).")
 # The account without a profile: the AWS Emulator on this machine (emulator.py).
-EmuOpt = typer.Option(False, "--aws-emu",
+EmuOpt = typer.Option(False, "--aws-emu", rich_help_panel=ACCOUNT,
     help="Browse the AWS Emulator running on this machine instead of an AWS account. No profile needed.")
-RegionOpt = typer.Option(None, "--region", help="Home directory /<region> (default: AWS_REGION or the profile's).")
-TtlOpt = typer.Option(60.0, "--ttl", help="Seconds a scan stays fresh.")
+RegionOpt = typer.Option(None, "--region", rich_help_panel=ACCOUNT, help="Home directory /<region> (default: AWS_REGION or the profile's).")
+TtlOpt = typer.Option(60.0, "--ttl", rich_help_panel=READING,
+    help="Seconds a directory listing is reused before it is read from AWS again.")
 # The heat scheduler's share of Cloud Control, which answers about five requests a second for the
 # whole account and has four slots in a session (aws.CLOUD_CONTROL_IN_FLIGHT): half of each, so a
 # command never waits behind background reads. The services' own APIs have --prefetch-rate.
@@ -141,12 +201,12 @@ def _finite_rate(value: float | None) -> float | None:
     return value
 
 
-PrefetchOpt = typer.Option(PrefetchPolicy.heat, "--prefetch",
+PrefetchOpt = typer.Option(PrefetchPolicy.heat, "--prefetch", rich_help_panel=PREFETCH,
     help="Prioritize background reads by directory proximity (heat) or browsing history (learned).")
-PrefetchRateOpt = typer.Option(None, "--prefetch-rate", min=0.0, callback=_finite_rate, metavar="PER_SECOND",
+PrefetchRateOpt = typer.Option(None, "--prefetch-rate", rich_help_panel=PREFETCH, min=0.0, callback=_finite_rate, metavar="PER_SECOND",
     help="Background requests per second per service and region (default 50, or 2 with --service-apis off). 0 disables prefetch.")
-SessionOpt = typer.Option(None, "--session", metavar="ID", help="Resume an existing CloudFS session by ID.")
-ServiceApisOpt = typer.Option("on", "--service-apis", metavar="on|off",
+SessionOpt = typer.Option(None, "--session", metavar="ID", rich_help_panel=SESSION, help="Resume an existing CloudFS session by ID.")
+ServiceApisOpt = typer.Option("on", "--service-apis", metavar="on|off", rich_help_panel=READING,
     help="Read supported resource types via native APIs with Cloud Control fallback (on) or Cloud Control (off). "
          "Resource Explorer discovery is independent of this setting.")
 
@@ -162,7 +222,7 @@ def _read_mode(setting: str, emulator: bool) -> str:
 @contextmanager
 def _managed_session(given: str | None):
     """Hold a session lock across restore, command execution and atomic save."""
-    directory = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "cloudfs/sessions"
+    directory = state_root() / "sessions"
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     if given is None:
         identifier = str(uuid4())
@@ -185,12 +245,13 @@ def _managed_session(given: str | None):
 
 
 CommandsArg = typer.Argument(..., help="Commands to run in order.")
-BudgetOpt = typer.Option(200, "--budget", help="Request budget per command.")
-DebugOpt = typer.Option(False, "--debug", help="Print every AWS call on stderr (in color on a terminal).")
-WriteOpt = typer.Option(False, "--write",
+BudgetOpt = typer.Option(200, "--budget", rich_help_panel=READING,
+    help="The most AWS requests one command may send. A command that reaches it stops and says so.")
+DebugOpt = typer.Option(False, "--debug", rich_help_panel=OUTPUT, help="Print every AWS call on stderr (in color on a terminal).")
+WriteOpt = typer.Option(False, "--write", rich_help_panel=WRITING,
     help="Write mode: new, update, cp and rm plan changes as files in ./action-state, and push sends "
          "them. Without it nothing can be changed.")
-ActionStateOpt = typer.Option(None, "--action-state", metavar="DIR",
+ActionStateOpt = typer.Option(None, "--action-state", metavar="DIR", rich_help_panel=WRITING,
                               help="With --write: keep the planned actions in DIR instead of ./action-state.")
 
 
@@ -199,7 +260,7 @@ def shell(profile: str | None = ProfileOpt, aws_emu: bool = EmuOpt, region: str 
           ttl: float = TtlOpt, budget: int = BudgetOpt,
           debug: bool = DebugOpt, write: bool = WriteOpt, action_state: str | None = ActionStateOpt,
           service_apis: str = ServiceApisOpt,
-          json_out: bool = typer.Option(False, "--json", help="JSON output."),
+          json_out: bool = typer.Option(False, "--json", rich_help_panel=OUTPUT, help="JSON output."),
           prefetch_rate: float | None = PrefetchRateOpt, prefetch: PrefetchPolicy = PrefetchOpt):
     """Open an interactive session."""
     action_state = _action_state(write, action_state)
@@ -227,7 +288,7 @@ def exec_(commands: list[str] = CommandsArg,
           ttl: float = TtlOpt, budget: int = BudgetOpt,
           debug: bool = DebugOpt, write: bool = WriteOpt, action_state: str | None = ActionStateOpt,
           service_apis: str = ServiceApisOpt,
-          text: bool = typer.Option(False, "--text", help="Print text instead of JSON."),
+          text: bool = typer.Option(False, "--text", rich_help_panel=OUTPUT, help="Print text instead of JSON."),
           session: str | None = SessionOpt):
     """Run commands, returning a session ID for later use."""
     action_state = _action_state(write, action_state)
@@ -280,7 +341,7 @@ def _run_exec(sh: Shell, commands: list[str], session: Path, text: bool):
     raise typer.Exit(code)
 
 
-SocketOpt = typer.Option(..., "--socket", metavar="PATH",
+SocketOpt = typer.Option(..., "--socket", metavar="PATH", rich_help_panel=SESSION,
                          help="The Unix socket clients send their commands to (python -m cloudfs.client).")
 
 
@@ -289,7 +350,7 @@ def serve(socket_path: str = SocketOpt, profile: str | None = ProfileOpt, aws_em
           ttl: float = TtlOpt, budget: int = BudgetOpt,
           debug: bool = DebugOpt, write: bool = WriteOpt, action_state: str | None = ActionStateOpt,
           service_apis: str = ServiceApisOpt,
-          session: str | None = SessionOpt, json_out: bool = typer.Option(False, "--json", help="JSON output."),
+          session: str | None = SessionOpt, json_out: bool = typer.Option(False, "--json", rich_help_panel=OUTPUT, help="JSON output."),
           prefetch_rate: float | None = PrefetchRateOpt,
           prefetch: PrefetchPolicy = PrefetchOpt):
     """Listen on a local socket and restore the session after idle periods."""
@@ -393,14 +454,24 @@ def _close(sh: Shell) -> None:
 
 def repl(sh: Shell) -> None:
     sh.interactive = True  # on a terminal: a colored prompt, ls in columns
-    editing = False
+    editing, readline, history = False, None, None
     try:
-        import readline  # noqa: F401 - line editing and history
+        import readline  # line editing and history
 
         _setup_completion(sh)
         editing = True
+        if sys.stdin.isatty():  # typed commands: keep them for the next session
+            history = load_history(readline)
     except ImportError:
         pass
+    try:
+        _loop(sh, editing)
+    finally:
+        if readline is not None:
+            save_history(readline, history)
+
+
+def _loop(sh: Shell, editing: bool) -> None:
     res = sh.startup()
     if res.ok:
         out = res.output or {}

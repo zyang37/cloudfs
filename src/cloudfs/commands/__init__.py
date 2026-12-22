@@ -14,7 +14,7 @@ instead of "command not found".
 
 from __future__ import annotations
 
-from .base import Args, ArgSpec, Command, Result, help_text, parse
+from .base import Args, ArgSpec, Command, Result, command_help, help_text, parse
 from .cat import CAT
 from .cd import CD, PWD
 from .find import FIND
@@ -35,4 +35,4 @@ WRITE_NAMES: tuple[str, ...] = ("new", "update", "cp", "rm", "edit", "status", "
 # A first word that stands for another command line; the rest of the line follows it.
 ALIASES: dict[str, str] = {"quit": "exit", "ll": "ls -l", "dir": "ls", "?": "help", "--help": "help", "-h": "help"}
 
-__all__ = ["Args", "ArgSpec", "Command", "Result", "ALIASES", "COMMANDS", "WRITE_NAMES", "help_text", "parse"]
+__all__ = ["Args", "ArgSpec", "Command", "Result", "ALIASES", "COMMANDS", "WRITE_NAMES", "command_help", "help_text", "parse"]

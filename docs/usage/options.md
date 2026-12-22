@@ -22,3 +22,4 @@ Pass startup options after `shell`, `exec`, or `serve`. The table lists all
 | `--session ID` | `exec`, `serve` | New session | Restore the browsing state for this exact ID. |
 | `--socket PATH` | `serve` | Required | Listen for client commands on this Unix socket. |
 | `--help` | `cfs`, `shell`, `exec`, `serve` | Off | Print usage and options. |
+| `--version` | `cfs` | Off | Print the version, for example `cloudfs 0.1.0a3`, and exit. |

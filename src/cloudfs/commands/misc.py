@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 from .. import render
 from ..model import Kind, Status, UsageError
-from .base import Args, Command, Result, help_text
+from .base import Args, Command, Result, command_help, help_text
 
 if TYPE_CHECKING:
     from ..shell import Shell
@@ -36,7 +36,19 @@ def run_clear(sh: Shell, a: Args, res: Result) -> None:
 
 
 def run_help(sh: Shell, a: Args, res: Result) -> None:
-    res.text = res.output = help_text(sh.command_list, sh.writable)
+    """The help page, or with a command's name (`help ls`, `help ll`) that command's entry."""
+    if not a.positional:
+        res.output = help_text(sh.command_list, sh.writable)
+        res.text = help_text(sh.command_list, sh.writable, sh.color)
+        return
+    if len(a.positional) > 1:
+        raise UsageError("usage: help [COMMAND]")
+    name = a.positional[0]
+    name = sh.aliases.get(name, name).split()[0]  # ll: ls, quit: exit
+    cmd = sh.commands.get(name)
+    if cmd is None or cmd.hidden:
+        raise UsageError(f"no such command: {a.positional[0]} (help lists them)")
+    res.output, res.text = command_help(cmd), command_help(cmd, sh.color)
 
 
 def run_exit(sh: Shell, a: Args, res: Result) -> None:
@@ -60,6 +72,6 @@ def run_refresh(sh: Shell, a: Args, res: Result) -> None:
 
 WHOAMI = Command("whoami", "whoami", "the account you are looking at", run_whoami)
 CLEAR = Command("clear", "clear", "clear the screen and read the cloud afresh (drops cached results)", run_clear)
-HELP = Command("help", "help", "", run_help)
+HELP = Command("help", "help [COMMAND]", "", run_help)
 EXIT = Command("exit", "exit", "", run_exit)  # `quit` too: commands.ALIASES
 REFRESH = Command("refresh", "refresh [PATH]", "", run_refresh, hidden=True)  # kept for scripts

@@ -424,8 +424,15 @@ def test_unix_flags_and_help_aliases():
     sh.startup()
     assert sh.run("ls -la sqs").ok
     assert "invalid option" in sh.run("ls -z").error
-    for h in ("--help", "-h", "help", "ls --help"):
-        assert "read-only file system" in sh.run(h).text
+    for h in ("--help", "-h", "help", "?"):
+        assert "read-only file system" in sh.run(h).text        # the whole help page
+    for h in ("ls --help", "ls -h", "help ls", "help ll", "help dir"):
+        text = sh.run(h).text                                   # ls's entry only
+        assert text.startswith("ls [-l]") and "read-only file system" not in text and "cd [PATH]" not in text
+        assert text.endswith("help lists every command.")
+    res = sh.run("help nope")
+    assert not res.ok and res.error == "no such command: nope (help lists them)"
+    assert not sh.run("help ls cd").ok
 
 
 def test_ls_loads_every_page():
@@ -826,3 +833,27 @@ def test_a_stopped_find_from_root_suggests_a_service_glob():
     assert not res.ok and "find '/*/sqs' -name GLOB" in res.error, res.error
     res = sh.run("find /us-east-1 -name 'app-*'")
     assert res.ok or "narrow PATH" in res.error
+
+
+def test_a_mistyped_command_suggests_the_closest_one():
+    sh, f, out = make_shell(queues_setup(), start="/us-east-1")
+    sh.startup()
+    assert sh.run("lss sqs").error == "command not found (did you mean ls?)"
+    assert sh.run("grpe x").error == "command not found (did you mean grep?)"
+    assert sh.run("qiut").error == "command not found (did you mean quit?)"     # aliases count
+    assert sh.run("xyzzy").error == "command not found (try help)"              # nothing close
+    assert sh.run("push").error == "this session is read-only (start cfs with --write)"
+
+
+def test_a_denied_request_names_the_iam_action_it_needed():
+    from cloudfs.errors import classify, iam_action
+    from cloudfs.model import Denied
+
+    assert iam_action("cloudcontrol", "ListResources") == "cloudformation:ListResources"
+    assert iam_action("cloudwatch", "DescribeAlarms") == "cloudwatch:DescribeAlarms"     # signs as monitoring
+    assert iam_action("elbv2", "DescribeLoadBalancers") == "elasticloadbalancing:DescribeLoadBalancers"
+    assert iam_action("no-such-service", "X") is None
+    err = classify(client_error("AccessDeniedException", "not authorized", "ListQueues"), "sqs")
+    assert isinstance(err, Denied) and str(err).endswith("(needs sqs:ListQueues)")
+    assert "needs" not in str(classify(client_error("AccessDeniedException", "no", "ListQueues")))  # no service
+    assert "needs" not in str(classify(client_error("ThrottlingException", "slow", "ListQueues"), "sqs"))

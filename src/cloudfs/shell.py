@@ -18,6 +18,7 @@ import posixpath
 import re
 import shlex
 import shutil
+import subprocess
 import sys
 import time
 from collections.abc import Callable, Iterator
@@ -26,7 +27,8 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from . import globbing, paths, render, style
-from .commands import ALIASES, COMMANDS, WRITE_NAMES, Args, Command, Result, help_text
+from .commands import ALIASES, COMMANDS, WRITE_NAMES, Args, Command, Result, command_help
+from .errors import NEEDS, identify_error
 from .guard import Budget, BudgetExceeded, GuardError
 from .model import Denied, IsADirectory, Kind, NodeError, NotADirectory, NotFound, Status, Unavailable, UsageError
 from .nodes import GLOBAL, GLOBAL_SERVICES, Node, ServiceNode
@@ -149,7 +151,7 @@ class Shell:
                 info["account"] = self.ctx.account()
                 info["profile"] = getattr(self.ctx.aws, "profile", None)
             except Exception as exc:  # noqa: BLE001 - shown, session continues
-                res.ok, res.error = False, f"cannot identify the account: {exc}"
+                res.ok, res.error = False, identify_error(exc)
             try:
                 self.visit(self.start, res)
             except (NodeError, GuardError, UsageError) as exc:
@@ -219,12 +221,12 @@ class Shell:
                 try:
                     if cmd is None:
                         raise UsageError(READ_ONLY if name in WRITE_NAMES and not self.writable
-                                         else "command not found (try help)")
+                                         else self.not_a_command(name))
                     args = cmd.args(rest)
                     if cmd.needs_walk_budget(args):  # find, grep, ls -R, a glob: more requests allowed
                         self.guard.set_budget(self._budget(self.walk_budget))
                     if "help" in args.flags:
-                        res.text = res.output = help_text(self.command_list, self.writable)
+                        res.output, res.text = command_help(cmd), command_help(cmd, self.color)
                     elif cmd.mutates:
                         if not self.writable:
                             raise UsageError(READ_ONLY)
@@ -298,10 +300,19 @@ class Shell:
                 if near:
                     return msg + f" (did you mean {near}?)"
             return msg + hint
+        if isinstance(exc, Denied):  # with the IAM action it needed, when the request said
+            needs = NEEDS.search(text)
+            return f"{path}: Permission denied" + (f" (needs {needs.group(1)})" if needs else "")
         for kind, (words, hinted) in FS_WORDS.items():
             if isinstance(exc, kind):
                 return f"{path}: {words}" + (hint if hinted else "")
         return str(exc)
+
+    def not_a_command(self, name: str) -> str:
+        """`lss`: command not found, with the closest command or alias when there is one."""
+        known = [c.name for c in self.command_list if not c.hidden] + [a for a in self.aliases if a.isalpha()]
+        near = difflib.get_close_matches(name, known, n=1, cutoff=0.6)
+        return f"command not found (did you mean {near[0]}?)" if near else "command not found (try help)"
 
     @property
     def discovering(self) -> bool:
@@ -433,13 +444,36 @@ class Shell:
                     self.out.write("\033[H\033[2J\033[3J")  # home, clear screen, clear scrollback
                 else:  # no screen to clear: say what happened
                     parts.append("cache cleared: the next command reads the cloud afresh")
-            if res.text:
+            if res.text and (parts or not self.page(res.text)):  # paged: already shown
                 parts.append(res.text)
             if res.error:
                 parts.extend(f"{res.name or 'cloudfs'}: {line}" for line in res.error.splitlines())
             if parts:
                 self.out.write("\n".join(parts) + "\n")
         self.out.flush()
+
+    def page(self, text: str) -> bool:
+        """Show output taller than the terminal through $PAGER (less unless set), as
+        git does: only the interactive shell writing to the terminal, never exec,
+        serve or a pipe. LESS defaults to FRX: colors pass through, a page that fits
+        is just printed, and the screen is not cleared. PAGER="" turns it off. False:
+        not paged, so the caller prints the text."""
+        if not (self.interactive and self.out is sys.stdout and style.isatty(self.out)):
+            return False
+        size = shutil.get_terminal_size()
+        rows = sum(max(1, -(-len(style.visible(line)) // max(1, size.columns))) for line in text.splitlines())
+        pager = os.environ.get("PAGER", "less")
+        if rows < size.lines or not pager.strip():
+            return False
+        env = {**os.environ, "LESS": os.environ.get("LESS", "FRX")}
+        self.out.flush()
+        try:
+            subprocess.run(shlex.split(pager), input=text + "\n", text=True, env=env, check=False)
+        except KeyboardInterrupt:
+            pass  # Ctrl-C in the pager: back at the prompt
+        except (OSError, ValueError):  # no such pager, or one that cannot be parsed: print instead
+            return False
+        return True
 
     # --- what commands need: paths ---------------------------------------------
     def abs_path(self, p: str | None) -> str:
@@ -559,6 +593,8 @@ class Shell:
         lst = self.vfs.listing(node, mode, pages=self.max_pages, settle=isinstance(node, ServiceNode))
         if lst.status == Status.NOT_FOUND:
             raise NotFound(lst.error or f"no such directory: {logical}")
+        if lst.status == Status.DENIED and not lst.entries:
+            raise Denied(lst.error or "denied")
         if lst.status != Status.OK and not lst.entries:
             raise NodeError(f"{lst.status.text}: {logical}: {lst.error}")
         return lst

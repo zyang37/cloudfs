@@ -90,3 +90,16 @@ def columns(cells: list[str], width: int) -> list[str]:
             line += cells[i] + pad
         lines.append(line)
     return lines
+
+
+# A JSON document's parts, for json_colors, each in its color.
+_STRING = r'"(?:\\.|[^"\\])*"'
+_JSON_TOKEN = re.compile(rf'(?P<key>{_STRING})(?=\s*:)|(?P<string>{_STRING})|(?P<null>\bnull\b)'
+                         r'|(?P<literal>\b(?:true|false)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)')
+_JSON_COLOR = {"key": BOLD + BLUE, "string": GREEN, "null": DIM, "literal": CYAN}
+
+
+def json_colors(text: str) -> str:
+    """A JSON document as jq colors it on a terminal: keys bold blue, strings
+    green, numbers and true/false cyan, null dim. The text is otherwise the same."""
+    return _JSON_TOKEN.sub(lambda m: paint(_JSON_COLOR[m.lastgroup], m.group(0)), text)

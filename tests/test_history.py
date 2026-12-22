@@ -558,7 +558,8 @@ def test_denied_and_errors_read_like_the_shell_s():
     sh, _, _ = make_shell(setup, start="/us-east-1")
     sh.startup()
     res = sh.run("history ec2")
-    assert not res.ok and res.error == "/us-east-1/ec2: Permission denied" and "LookupEvents" in res.detail
+    assert not res.ok and res.error == "/us-east-1/ec2: Permission denied (needs cloudtrail:LookupEvents)"
+    assert "AccessDeniedException" in res.detail
     assert "nothing to carry on from" in sh.run("history --next").error
 
 
