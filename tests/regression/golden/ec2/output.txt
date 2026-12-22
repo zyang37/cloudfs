@@ -6,7 +6,7 @@ total 5
 1 item (index)   vpcs/
 1 item (index)   subnets/
 (20 hidden: 20 empty; ls -a)
-((index): counted by the account's Resource Explorer index <age> ago; naming a directory lists it live)
+((index): counted by Resource Explorer <age> ago; ls DIR lists it directly)
 $ ls -l ec2/instances
 total 1
 running; t3.small; web-1  i-0a1b2c3d/

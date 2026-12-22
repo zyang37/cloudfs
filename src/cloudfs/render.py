@@ -210,8 +210,7 @@ def footer(view: DirectoryView, shown: list[EntryView], details: list[str]) -> l
             out.append(f"({len(hidden)} hidden; ls -a)")
     if view.index_at is not None and any(d.endswith(INDEX) for d in details):
         age = _age(view.index_at, now=view.at)
-        out.append(f"((index): counted by the account's Resource Explorer index {age} ago; "
-                   f"naming a directory lists it live)")
+        out.append(f"((index): counted by Resource Explorer {age} ago; ls DIR lists it directly)")
     return out
 
 
