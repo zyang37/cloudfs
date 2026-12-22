@@ -1,5 +1,5 @@
 $ ls secretsmanager/secrets
-ls: denied: /us-east-1/secretsmanager/secrets: ListResources: AccessDeniedException: not authorized to perform this action
+ls: /us-east-1/secretsmanager/secrets: Permission denied (needs cloudformation:ListResources)
 --- stderr
 Session: <session>
 --- exit 2

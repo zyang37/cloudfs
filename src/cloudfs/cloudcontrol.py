@@ -111,7 +111,7 @@ class CloudControl:
         except GuardError:
             raise
         except Exception as exc:  # noqa: BLE001 - classified below
-            err = classify(exc)
+            err = classify(exc, "cloudformation")
             if not isinstance(err, (Unavailable, NotFound)):
                 # Could not read the schema (denied, throttled, network): don't
                 # cache the failure, let the list try.
@@ -152,7 +152,7 @@ class CloudControl:
         except GuardError:
             raise
         except Exception as exc:  # noqa: BLE001
-            raise classify(exc) from exc
+            raise classify(exc, "cloudcontrol") from exc
         items = [(d["Identifier"], parse_props(d.get("Properties"))) for d in resp.get("ResourceDescriptions", [])]
         return items, resp.get("NextToken")
 
@@ -162,6 +162,6 @@ class CloudControl:
         except GuardError:
             raise
         except Exception as exc:  # noqa: BLE001
-            raise classify(exc) from exc
+            raise classify(exc, "cloudcontrol") from exc
         desc = resp.get("ResourceDescription") or {}
         return parse_props(desc.get("Properties")) or {}

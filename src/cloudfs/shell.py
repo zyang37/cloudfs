@@ -28,7 +28,7 @@ from typing import Any, TextIO
 
 from . import globbing, paths, render, style
 from .commands import ALIASES, COMMANDS, WRITE_NAMES, Args, Command, Result, command_help
-from .errors import identify_error
+from .errors import NEEDS, identify_error
 from .guard import Budget, BudgetExceeded, GuardError
 from .model import Denied, IsADirectory, Kind, NodeError, NotADirectory, NotFound, Status, Unavailable, UsageError
 from .nodes import GLOBAL, GLOBAL_SERVICES, Node, ServiceNode
@@ -300,6 +300,9 @@ class Shell:
                 if near:
                     return msg + f" (did you mean {near}?)"
             return msg + hint
+        if isinstance(exc, Denied):  # with the IAM action it needed, when the request said
+            needs = NEEDS.search(text)
+            return f"{path}: Permission denied" + (f" (needs {needs.group(1)})" if needs else "")
         for kind, (words, hinted) in FS_WORDS.items():
             if isinstance(exc, kind):
                 return f"{path}: {words}" + (hint if hinted else "")
@@ -590,6 +593,8 @@ class Shell:
         lst = self.vfs.listing(node, mode, pages=self.max_pages, settle=isinstance(node, ServiceNode))
         if lst.status == Status.NOT_FOUND:
             raise NotFound(lst.error or f"no such directory: {logical}")
+        if lst.status == Status.DENIED and not lst.entries:
+            raise Denied(lst.error or "denied")
         if lst.status != Status.OK and not lst.entries:
             raise NodeError(f"{lst.status.text}: {logical}: {lst.error}")
         return lst

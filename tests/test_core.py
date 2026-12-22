@@ -843,3 +843,17 @@ def test_a_mistyped_command_suggests_the_closest_one():
     assert sh.run("qiut").error == "command not found (did you mean quit?)"     # aliases count
     assert sh.run("xyzzy").error == "command not found (try help)"              # nothing close
     assert sh.run("push").error == "this session is read-only (start cfs with --write)"
+
+
+def test_a_denied_request_names_the_iam_action_it_needed():
+    from cloudfs.errors import classify, iam_action
+    from cloudfs.model import Denied
+
+    assert iam_action("cloudcontrol", "ListResources") == "cloudformation:ListResources"
+    assert iam_action("cloudwatch", "DescribeAlarms") == "cloudwatch:DescribeAlarms"     # signs as monitoring
+    assert iam_action("elbv2", "DescribeLoadBalancers") == "elasticloadbalancing:DescribeLoadBalancers"
+    assert iam_action("no-such-service", "X") is None
+    err = classify(client_error("AccessDeniedException", "not authorized", "ListQueues"), "sqs")
+    assert isinstance(err, Denied) and str(err).endswith("(needs sqs:ListQueues)")
+    assert "needs" not in str(classify(client_error("AccessDeniedException", "no", "ListQueues")))  # no service
+    assert "needs" not in str(classify(client_error("ThrottlingException", "slow", "ListQueues"), "sqs"))

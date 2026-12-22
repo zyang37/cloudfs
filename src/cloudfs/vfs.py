@@ -227,7 +227,7 @@ class Ctx:
         except GuardError:
             raise
         except Exception as exc:  # noqa: BLE001 - classified
-            raise classify(exc) from exc
+            raise classify(exc, service) from exc
 
     def account(self) -> str:
         return self.aws.account()
@@ -241,7 +241,7 @@ class Ctx:
                 except GuardError:
                     raise
                 except Exception as exc:  # noqa: BLE001
-                    raise classify(exc) from exc
+                    raise classify(exc, "ec2") from exc
                 self._regions = sorted(r["RegionName"] for r in resp.get("Regions", [])
                                        if r.get("OptInStatus") in (None, "opt-in-not-required", "opted-in"))
             return list(self._regions)

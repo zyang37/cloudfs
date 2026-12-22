@@ -9,6 +9,8 @@ as empty.
 
 from __future__ import annotations
 
+import re
+
 from botocore.exceptions import BotoCoreError, ClientError, EndpointConnectionError
 
 from .guard import GuardError
@@ -38,13 +40,37 @@ NOT_FOUND_CODES = {
 }
 
 
-def classify(exc: Exception) -> NodeError:
+# IAM's name for a service where it is not the service's signing name.
+IAM_PREFIX = {"cloudcontrolapi": "cloudformation", "monitoring": "cloudwatch"}
+
+
+def iam_action(service: str, operation: str) -> str | None:
+    """The IAM action a request needs: cloudcontrol's ListResources is
+    cloudformation:ListResources, cloudwatch's DescribeAlarms cloudwatch:DescribeAlarms."""
+    import botocore.session
+
+    try:
+        signing = botocore.session.get_session().get_service_model(service).signing_name
+    except Exception:  # noqa: BLE001 - an unknown service: no action to name
+        return None
+    return f"{IAM_PREFIX.get(signing, signing)}:{operation}"
+
+
+NEEDS = re.compile(r" \(needs ([\w-]+:\w+)\)$")  # how a denied error carries the IAM action it lacked
+
+
+def classify(exc: Exception, service: str | None = None) -> NodeError:
     """Map a botocore error to the node error the display understands. The
     result is marked `api = True`: its text is the raw API error, for JSON
-    `detail` only; the operation, code, message and HTTP status are kept on it."""
+    `detail` only; the operation, code, message and HTTP status are kept on it.
+    `service`: the client's, so a denied request says which IAM action it needed."""
     if isinstance(exc, NodeError):
         return exc
     err = _classify(exc)
+    if isinstance(err, Denied) and service and isinstance(exc, ClientError):
+        action = iam_action(service, exc.operation_name)
+        if action:
+            err.args = (f"{err.args[0]} (needs {action})", *err.args[1:])
     err.api = True
     if isinstance(exc, ClientError):
         e = exc.response.get("Error", {})

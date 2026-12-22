@@ -17,8 +17,9 @@
     {
       "command": "ls secretsmanager/secrets",
       "ok": false,
-      "error": "denied: /us-east-1/secretsmanager/secrets: ListResources: AccessDeniedException: not authorized to perform this action",
-      "output": null
+      "error": "/us-east-1/secretsmanager/secrets: Permission denied (needs cloudformation:ListResources)",
+      "output": null,
+      "detail": "ListResources: AccessDeniedException: not authorized to perform this action (needs cloudformation:ListResources)"
     }
   ]
 }
