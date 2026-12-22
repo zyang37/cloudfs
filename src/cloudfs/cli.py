@@ -33,6 +33,20 @@ app = typer.Typer(add_completion=False, no_args_is_help=True,
                   help="Browse AWS resources like a read-only, metadata-only filesystem.")
 
 
+def _version(value: bool) -> None:
+    if value:
+        from . import __version__
+
+        print(f"cloudfs {__version__}")
+        raise typer.Exit()
+
+
+@app.callback()
+def _main(version: bool = typer.Option(False, "--version", callback=_version, is_eager=True,
+                                       help="Print the version and exit.")) -> None:
+    """Browse AWS resources like a read-only, metadata-only filesystem."""
+
+
 def default_index_path(identity: str | None, emulator=None) -> Path:
     if emulator is not None:
         from .emulator import index_path

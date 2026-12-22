@@ -41,7 +41,7 @@ labels: bug
 
 ### Environment
 
-- CloudFS commit (`git rev-parse --short HEAD`):
+- CloudFS version (`cfs --version`), or the commit if you run it from a checkout (`git rev-parse --short HEAD`):
 - Python version (`uv run python --version`):
 - Operating system:
 - Session type (`shell`, `exec` or `serve`):

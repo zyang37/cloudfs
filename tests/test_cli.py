@@ -194,3 +194,11 @@ def test_credential_hints_say_what_to_do_and_only_for_credential_failures():
     assert "--profile" in credential_hint(ProfileNotFound(profile="nope"))
     assert credential_hint(EndpointConnectionError(endpoint_url="https://sts")) is None   # not about credentials
     assert identify_error(ValueError("boom")) == "cannot identify the account: boom"
+
+
+def test_version_prints_the_package_version_and_runs_nothing(monkeypatch):
+    from cloudfs import __version__, cli
+
+    monkeypatch.setattr(cli, "build", lambda *a, **k: pytest.fail("--version starts no session"))
+    result = CliRunner().invoke(app, ["--version"])
+    assert result.exit_code == 0 and result.stdout == f"cloudfs {__version__}\n"
