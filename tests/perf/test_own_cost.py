@@ -73,7 +73,7 @@ def test_a_long_session_does_not_keep_growing(measurements):
         with simulated_time() as clock:
             sh, factory = open_session(account, parallel=1)
             sh.ctx.explorer.warm_in_background = lambda **_: None
-            sh.lookahead = SteppedScheduler(sh.vfs, clock, policy="heat", rate=50.0, burst=50.0)
+            sh.lookahead = SteppedScheduler(sh.vfs, clock, policy="nearby", rate=50.0, burst=50.0)
             try:
                 assert sh.startup().ok
                 for number, command in enumerate(commands, 1):

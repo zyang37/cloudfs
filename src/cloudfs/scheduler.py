@@ -74,11 +74,14 @@ if TYPE_CHECKING:
 
 
 class PrefetchPolicy(StrEnum):
-    heat = "heat"
+    """--prefetch: what to read ahead. nearby ranks by heat alone, learned adds
+    what this account's browsing opened next, off reads nothing."""
+    nearby = "nearby"
     learned = "learned"
+    off = "off"
 
 
-HEAT = "heat"
+HEAT = "heat"  # the key state() saves the heat sources under (sessions saved before nearby kept it)
 CC_BUSY = 1.0  # seconds a unit that waits for a Cloud Control slot asks for (a read coming back comes sooner)
 
 
@@ -502,7 +505,7 @@ class Snapshot:
     in_flight: int             # fetches running
     due: int                   # paths not in flight that want a fetch now: never fetched, or expired
     state: str
-    policy: str = HEAT
+    policy: str = PrefetchPolicy.nearby
 
     @staticmethod
     def _share(n: int, of: int) -> str:
@@ -510,7 +513,7 @@ class Snapshot:
 
     def line(self) -> str:
         age = "-" if self.average_age is None else f"{self.average_age:.0f} s"
-        return (f"{self.policy}: {self.paths} paths (+{self.static} static dirs): "
+        return (f"prefetch {self.policy}: {self.paths} paths (+{self.static} static dirs): "
                 f"{self._share(self.fetched, self.paths)} fetched, {self._share(self.fresh, self.paths)} fresh, "
                 f"avg age {age}; {self.in_flight} in flight, {self.due} due; {self.state}")
 
@@ -558,17 +561,17 @@ class Scheduler:
     """The background scheduler of one session. The calls the shell makes are those
     of prefetch.Lookahead; see the module's text for what each one means here.
 
-    `enabled`: False disables background reads. The other keywords are
+    `enabled`: False, or policy off, disables background reads. The other keywords are
     `Config` fields; `ttl` is the session's unless given."""
 
     def __init__(self, vfs: VFS, *, enabled: bool = True, config: Config | None = None,
-                 policy: str = HEAT, **overrides: Any):
+                 policy: str = PrefetchPolicy.nearby, **overrides: Any):
         self.vfs = vfs
         ctx = vfs.ctx
         cfg = replace(config or Config(ttl=ctx.ttl), **overrides)
         self.cfg = cfg
-        self.enabled = enabled and ctx.ttl > 0
         self.policy = PrefetchPolicy(policy)
+        self.enabled = enabled and ctx.ttl > 0 and self.policy != PrefetchPolicy.off
         self.learned = Learned() if self.policy == PrefetchPolicy.learned else None
         self._command = ""
         self.table = Table(cfg)
@@ -796,7 +799,7 @@ class Scheduler:
 
     # --- resolving, on the command's thread ----------------------------------------
     def _index_only(self):
-        return self.vfs.ctx.scope(Budget(0, label="heat ranks from the index only"), "display")
+        return self.vfs.ctx.scope(Budget(0, label="prefetch ranks from the index only"), "display")
 
     def _resolve(self, path: str) -> Node | None:
         with self._index_only():

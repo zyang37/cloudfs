@@ -102,7 +102,7 @@ def _startup_failed(error: str, home: str, write: bool, json_mode: bool, err, ca
 def build(profile: str | None, region: str | None, *, ttl: float, budget: int, json_mode: bool,
           background: bool = False, debug: bool = False, write: bool = False, action_state: Path | None = None,
           interactive: bool = False, out=None, err=None, session_limit: int | None = 2000,
-          heat_rate: float | None = None, prefetch: PrefetchPolicy = PrefetchPolicy.heat,
+          heat_rate: float | None = None, prefetch: PrefetchPolicy = PrefetchPolicy.nearby,
           service_apis: str = OFF, emulator=None, index_path: str | None = None, parallel: int = 16) -> Shell:
     """Build a session with background reads for shell/serve or child-directory reads for exec."""
     fast = service_apis != "off"
@@ -201,10 +201,11 @@ def _finite_rate(value: float | None) -> float | None:
     return value
 
 
-PrefetchOpt = typer.Option(PrefetchPolicy.heat, "--prefetch", rich_help_panel=PREFETCH,
-    help="Prioritize background reads by directory proximity (heat) or browsing history (learned).")
+PrefetchOpt = typer.Option(PrefetchPolicy.nearby, "--prefetch", rich_help_panel=PREFETCH,
+    help="What to read ahead between commands: directories near where you are and where you just looked "
+         "(nearby), what you usually open next (learned), or nothing (off).")
 PrefetchRateOpt = typer.Option(None, "--prefetch-rate", rich_help_panel=PREFETCH, min=0.0, callback=_finite_rate, metavar="PER_SECOND",
-    help="Background requests per second per service and region (default 50, or 2 with --service-apis off). 0 disables prefetch.")
+    help="Background requests per second per service and region (default 50, or 2 with --service-apis off).")
 SessionOpt = typer.Option(None, "--session", metavar="ID", rich_help_panel=SESSION, help="Resume an existing CloudFS session by ID.")
 ServiceApisOpt = typer.Option("on", "--service-apis", metavar="on|off", rich_help_panel=READING,
     help="Read supported resource types via native APIs with Cloud Control fallback (on) or Cloud Control (off). "
