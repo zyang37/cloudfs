@@ -267,11 +267,11 @@ class Shell:
             age = render._age(min(reads))  # the oldest cached result this command used
             note = f"answered from the cache, read {age} ago" if not n else f"plus cached results read {age} ago"
         # Report the scheduler state observed by this command.
-        heat = getattr(self.lookahead, "debug_line", lambda: None)()
+        table = getattr(self.lookahead, "debug_line", lambda: None)()
         for x in listeners:
             x.command_done(n, seconds, note)
-            if heat:
-                x.say(heat)
+            if table:
+                x.say(table)
 
     def plain(self, exc: Exception, path: str | None) -> str:
         """Errors the way a file system words them; the API detail goes to
@@ -316,7 +316,7 @@ class Shell:
 
     @property
     def discovering(self) -> bool:
-        """Background reads are running (shell and serve, unless --prefetch-rate 0),
+        """Background reads are running (shell and serve, unless --prefetch off or --prefetch-rate 0),
         so a listing can grow between two `ls`."""
         return isinstance(self.lookahead, Scheduler) and self.lookahead.enabled
 

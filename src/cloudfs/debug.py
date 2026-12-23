@@ -103,7 +103,7 @@ class DebugLog:
             self.stream.flush()
 
     def say(self, text: str) -> None:
-        """A line that is not a request (the heat scheduler's table, after a command)."""
+        """A line that is not a request (the prefetch scheduler's table, after a command)."""
         with self._lock:
             self.stream.write(self._c(DIM, text) + "\n")
             self.stream.flush()

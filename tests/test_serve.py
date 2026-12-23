@@ -70,7 +70,7 @@ class Dir:
         self.session = str(self.path / "session.json")
         self.slow = self.path / "slow"
         self.procs: list[subprocess.Popen] = []
-        self.heat = False
+        self.prefetch = False
         self.env = {**ENV, "XDG_CACHE_HOME": str(self.path / "cache"), "XDG_STATE_HOME": str(self.path / "state")}
         # The client spawns a separate CLI process. Replace only its AWS transport.
         (self.path / "sitecustomize.py").write_text(
@@ -98,7 +98,7 @@ class Dir:
         opts = ["--region", "us-east-1", "--service-apis", "off"]
         if self.managed:
             opts.extend(["--session", self.managed.stem])
-        if self.heat:
+        if self.prefetch:
             return [*opts, "--prefetch-rate", "50"]
         return [*opts, "--prefetch-rate", "0"]
 
@@ -379,12 +379,12 @@ def test_a_session_started_later_carries_on_where_the_last_stood(d):
     assert d.pid() != pid
 
 
-def test_a_heat_session_serves_the_same_answers_reads_ahead_and_carries_on(d):
+def test_a_prefetching_session_serves_the_same_answers_reads_ahead_and_carries_on(d):
     """Prefetch in a served session: the
     answers are those of a session without it, it reads between commands,
     --debug shows its table, and a session started later goes on reading."""
     plain = Dir()
-    d.heat = True
+    d.prefetch = True
     try:
         for line in ("pwd", "ls", "ls -l ec2", f"cd {RESOURCE}", "ls", "cat metadata.json", "ls /nowhere"):
             a, b = d.run(line), plain.run(line)
@@ -402,7 +402,7 @@ def test_a_heat_session_serves_the_same_answers_reads_ahead_and_carries_on(d):
         time.sleep(0.1)
     assert ahead() > 0                                             # it read between the commands
     table = d.run("pwd --debug").stderr.splitlines()[-1]
-    assert table.startswith("heat: ") and " paths (+" in table and "% fetched" in table
+    assert table.startswith("prefetch near: ") and " paths (+" in table and "% fetched" in table
     assert json.loads(d.managed.read_text())["prefetch"]["heat"]["cwd"] == RESOURCE
 
     pid = d.pid()
@@ -430,7 +430,7 @@ def test_a_session_that_died_is_replaced(d):
 
 
 def test_idle_session_unloads_and_the_same_listener_restores_it(d):
-    d.heat = True
+    d.prefetch = True
     d.env["TEST_IDLE_SECONDS"] = "1"
     assert d.run(f"cd {RESOURCE}").returncode == 0
     pid = d.pid()

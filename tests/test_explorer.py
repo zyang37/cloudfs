@@ -480,7 +480,7 @@ def test_cli_enables_only_the_two_discovery_reads_on_live_aws(monkeypatch):
             json_mode=False,
             emulator=emulator,
             background=True,
-            heat_rate=0,
+            prefetch_rate=0,
         )
         try:
             ops = {op for service, op in sh.guard.allowlist if service == "resource-explorer-2"}

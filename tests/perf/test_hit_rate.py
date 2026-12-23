@@ -11,7 +11,7 @@ SEEDS, STEPS = range(1, 6), 100
 PLENTY = 1000.0  # no limit of a service's own, where the limit is on the total
 
 # What `cfs shell` uses unless told otherwise.
-DEFAULT = {"rate": cli.SERVICE_APIS_HEAT_RATE, "burst": cli.SERVICE_APIS_HEAT_RATE, "width": cli.SERVICE_APIS_HEAT_WIDTH,
+DEFAULT = {"rate": cli.SERVICE_APIS_PREFETCH_RATE, "burst": cli.SERVICE_APIS_PREFETCH_RATE, "width": cli.SERVICE_APIS_PREFETCH_WIDTH,
            "cc_rate": cli.CLOUD_CONTROL_RATE, "cc_width": cli.CLOUD_CONTROL_READS}
 
 
@@ -21,11 +21,11 @@ def limited(policy: str, rate: float) -> dict:
 
 SETTINGS = {
     "browse, no prefetch": None,
-    "browse, prefetch heat, 1 request a second": limited("heat", 1.0),
-    "browse, prefetch heat, 5 requests a second": limited("heat", 5.0),
+    "browse, prefetch near, 1 request a second": limited("near", 1.0),
+    "browse, prefetch near, 5 requests a second": limited("near", 5.0),
     "browse, prefetch learned, 1 request a second": limited("learned", 1.0),
     "browse, prefetch learned, 5 requests a second": limited("learned", 5.0),
-    "browse, prefetch heat, default settings": {"policy": "heat", **DEFAULT},
+    "browse, prefetch near, default settings": {"policy": "near", **DEFAULT},
 }
 
 
@@ -46,5 +46,5 @@ def test_prefetch(measurements):
 def test_the_same_session_gives_the_same_numbers():
     account = Account(20)
     walk = browse(account, seed=1, steps=40)
-    first, second = (replay(account, walk, limited("heat", 1.0)) for _ in range(2))
+    first, second = (replay(account, walk, limited("near", 1.0)) for _ in range(2))
     assert first == second, "the simulation is not repeatable, so its other numbers cannot be trusted"

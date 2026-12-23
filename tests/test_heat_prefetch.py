@@ -39,7 +39,7 @@ def close_sessions():
 
 
 def session(setup=queues_world, *, start: str = SQS, ttl: float = 300.0, go: bool = True, **config):
-    """A session at `start` with the heat scheduler. `go`: run startup and
+    """A session at `start` with the prefetch scheduler. `go`: run startup and
     wait until it has nothing left to do right now."""
     sh, f, _ = make_shell(setup, start=start, ttl=ttl, budget=30)
     config = {"rate": 1000.0, "burst": 1000.0, **config}
@@ -472,12 +472,14 @@ def test_cloud_control_has_a_rate_and_a_share_of_the_slots_of_its_own():
     assert peak and max(peak) <= 2 and look._flying_cc == 0
 
 
-def test_off_reads_nothing():
-    sh, _ = session(go=False, enabled=False)
+@pytest.mark.parametrize("off", [{"enabled": False}, {"policy": "off"}], ids=["rate 0", "--prefetch off"])
+def test_off_reads_nothing(off):
+    sh, _ = session(go=False, **off)
     assert sh.startup().ok
     sh.run("ls")
     time.sleep(0.2)
     assert background(sh) == [] and sh.lookahead._thread is None
+    assert not sh.discovering and sh.lookahead.debug_line() is None
 
 
 # --- the session around it -----------------------------------------------------------------------
@@ -492,12 +494,12 @@ def test_debug_shows_the_table_after_each_command():
     assert snap.fetched == snap.paths == snap.fresh > 20     # everything was fetched, moments ago
     assert snap.average_age < 5 and snap.in_flight == 0 and snap.due == 0
     sh.run("pwd")
-    last = [line for line in err.getvalue().splitlines() if line.startswith("heat: ")][-1]
+    last = [line for line in err.getvalue().splitlines() if line.startswith("prefetch near: ")][-1]
     assert last == snap.line() and last.endswith("; running")  # what it was doing when the command arrived
-    assert f"heat: {snap.paths} paths (+{snap.static} static dirs): 100% fetched, 100% fresh, avg age " in last
+    assert f"prefetch near: {snap.paths} paths (+{snap.static} static dirs): 100% fetched, 100% fresh, avg age " in last
     # nothing read yet: no shares to give, and no line at all when it is off
     assert Snapshot(0, 0, 0, 0, None, 0, 0, "paused").line() == \
-        "heat: 0 paths (+0 static dirs): - fetched, - fresh, avg age -; 0 in flight, 0 due; paused"
+        "prefetch near: 0 paths (+0 static dirs): - fetched, - fresh, avg age -; 0 in flight, 0 due; paused"
     off, _ = session(go=False, enabled=False)
     assert off.lookahead.debug_line() is None
 
@@ -556,14 +558,14 @@ def test_background_session_prefetch_defaults_and_limits(monkeypatch):
     cfg = local.lookahead.cfg
     assert (cfg.rate, cfg.cc_rate, cfg.width, cfg.cc_width) == (50.0, 2.0, 64, 2) and local.ctx.parallel >= 64
     tuned = build(None, "us-east-1", background=True, service_apis="all",
-                        heat_rate=5.0, **kwargs)
+                        prefetch_rate=5.0, **kwargs)
     OPEN.append(tuned)
     assert (tuned.lookahead.cfg.rate, tuned.lookahead.cfg.width) == (5.0, 64)
-    served = build(None, "us-east-1", background=True, session_limit=None, heat_rate=4.0, **kwargs)
+    served = build(None, "us-east-1", background=True, session_limit=None, prefetch_rate=4.0, **kwargs)
     OPEN.append(served)
     assert (served.lookahead.cfg.rate, served.lookahead.cfg.idle_stop) == \
         (4.0, 600.0)
-    disabled = build(None, "us-east-1", background=True, heat_rate=0, **kwargs)
+    disabled = build(None, "us-east-1", background=True, prefetch_rate=0, **kwargs)
     OPEN.append(disabled)
     assert not disabled.lookahead.enabled
 
@@ -575,7 +577,7 @@ def test_background_session_prefetch_defaults_and_limits(monkeypatch):
         one_shot.ctx.index.close()
 
 
-@pytest.mark.parametrize("policy,first", [("heat", "q0-0"), ("learned", "q0-1")])
+@pytest.mark.parametrize("policy,first", [("near", "q0-0"), ("learned", "q0-1")])
 def test_saved_browsing_patterns_choose_the_next_background_read(policy, first, monkeypatch):
     # Equal heat for the two queues makes their learned ordering observable.
     sh, _ = session(go=False, policy="learned", touches=0)
@@ -595,7 +597,7 @@ def test_saved_browsing_patterns_choose_the_next_background_read(policy, first, 
     ids = [r.params["Identifier"].split("/")[-1] for r in factory.requests
            if r.sent and r.phase == "lookahead" and r.operation == "GetResource" and r.region == "us-east-1"]
     assert ids == [first, "q0-0" if first == "q0-1" else "q0-1"]
-    assert other.lookahead.debug_line().startswith(policy + ":")
+    assert other.lookahead.debug_line().startswith(f"prefetch {policy}:")
     if policy == "learned":
         assert other.lookahead.state()["learned"]["timings"]
         assert other.run("clear").ok

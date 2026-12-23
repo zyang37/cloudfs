@@ -14,8 +14,8 @@ Pass startup options after `shell`, `exec`, or `serve`. The table lists all
 | `--debug` | `shell`, `exec`, `serve` | Off | Show AWS calls and per-command summaries on stderr. |
 | `--budget N` | `shell`, `exec`, `serve` | 200 | Limit the AWS requests a command can spend. A native resource read can group several calls into one budget unit. |
 | `--ttl SECONDS` | `shell`, `exec`, `serve` | 60 | Set how long cached listings stay fresh. |
-| `--prefetch heat|learned` | `shell`, `serve` | `heat` | Choose how CloudFS prioritizes background reads. |
-| `--prefetch-rate N` | `shell`, `serve` | 50 with service APIs on, 2 with them off | Set background requests per second per service and region. Use 0 to disable background reads. |
+| `--prefetch near|learned|off` | `shell`, `serve` | `near` | Choose what CloudFS reads ahead between commands, or turn it off. See [Prefetch](loading.md#prefetch). |
+| `--prefetch-rate N` | `shell`, `serve` | 50 with service APIs on, 2 with them off | Set background requests per second per service and region. |
 | `--service-apis on/off` | `shell`, `exec`, `serve` | `on` | Choose how CloudFS reads resource listings and records. See [Service API reads](loading.md#service-api-reads). |
 | `--write` | `shell`, `exec`, `serve` | Off (read-only) | Enable local change planning and apply reviewed actions with `push`. |
 | `--action-state DIR` | `shell`, `exec`, `serve` | `./action-state` in write mode | Choose where to keep planned changes. Requires `--write`. |

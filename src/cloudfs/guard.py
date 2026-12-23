@@ -86,7 +86,7 @@ class Budget:
     limit holds exactly however many threads spend at once.
 
     `session`: its requests also count against the session's cap
-    (Guard.session_budget). False for the heat scheduler (scheduler.py),
+    (Guard.session_budget). False for the prefetch scheduler (scheduler.py),
     which reads for as long as the session is used and has a cap of its own:
     it must not use up what the session's commands may send."""
 

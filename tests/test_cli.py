@@ -28,7 +28,7 @@ def test_public_options(command, specific):
 
 
 @pytest.mark.parametrize("command", ["shell", "serve"])
-@pytest.mark.parametrize("policy", [None, "heat", "learned", "invalid"])
+@pytest.mark.parametrize("policy", [None, "near", "learned", "off", "heat"])
 def test_prefetch_selection(command, policy, tmp_path, monkeypatch):
     from fakes import FakeFactory
 
@@ -56,13 +56,13 @@ def test_prefetch_selection(command, policy, tmp_path, monkeypatch):
     if policy is not None:
         args.extend(["--prefetch", policy])
     result = CliRunner().invoke(app, args)
-    if policy == "invalid":
+    if policy == "heat":  # the old name: rejected like any value --prefetch does not take
         assert result.exit_code == 2
-        assert "heat" in result.output and "learned" in result.output
+        assert "near" in result.output and "learned" in result.output and "off" in result.output
         assert not observed
     else:
         assert result.exit_code == 0, result.exception
-        assert observed == [(policy or "heat", False)]
+        assert observed == [(policy or "near", False)]
 
 
 @pytest.mark.parametrize("text", [False, True], ids=["json", "text"])

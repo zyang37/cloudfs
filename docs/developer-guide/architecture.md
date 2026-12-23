@@ -51,7 +51,7 @@ and restores the session when the next command arrives.
 | Relations (`relations.py`) | `rel`: known relationships, matched in the cached records when asked (ids, type names, link definitions, a listed `used-by/`) | store anything, resolve a node, make a request (it runs under a zero budget), add a link |
 | Renderer (`render.py`) | text/JSON formatting; document text that grep searches | touch VFS, SQLite or AWS |
 | Look-ahead (`prefetch.py`) | first-page reads of child directories between exec commands | keep its own scan-and-store code |
-| Background scheduler (`scheduler.py`, `learned.py`, active in shell and serve) | ranks due reads by heat or learned demand, refreshes active directories, and enforces rates per service and region on its worker pool; takes look-ahead's place in the session | read or store except through the reader; run inside a command |
+| Background scheduler (`scheduler.py`, `learned.py`, active in shell and serve) | ranks due reads by nearness to recent activity (`near`) or learned demand (`learned`), reads nothing with `off`, refreshes active directories, and enforces rates per service and region on its worker pool; takes look-ahead's place in the session | read or store except through the reader; run inside a command |
 | Guard (`guard.py`) | the read allowlist, the write set and the per-thread write scope, request budgets, live debug events | allow an operation that nothing declared |
 | Write mode (`write/`, only with `--write`) | planned actions and their files, the offline check, Cloud Control's three writes, the wait and the read-back | be imported by the read side; send outside `push`; touch the index except through `Ctx.changed` |
 
