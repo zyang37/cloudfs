@@ -494,12 +494,12 @@ def test_debug_shows_the_table_after_each_command():
     assert snap.fetched == snap.paths == snap.fresh > 20     # everything was fetched, moments ago
     assert snap.average_age < 5 and snap.in_flight == 0 and snap.due == 0
     sh.run("pwd")
-    last = [line for line in err.getvalue().splitlines() if line.startswith("prefetch nearby: ")][-1]
+    last = [line for line in err.getvalue().splitlines() if line.startswith("prefetch near: ")][-1]
     assert last == snap.line() and last.endswith("; running")  # what it was doing when the command arrived
-    assert f"prefetch nearby: {snap.paths} paths (+{snap.static} static dirs): 100% fetched, 100% fresh, avg age " in last
+    assert f"prefetch near: {snap.paths} paths (+{snap.static} static dirs): 100% fetched, 100% fresh, avg age " in last
     # nothing read yet: no shares to give, and no line at all when it is off
     assert Snapshot(0, 0, 0, 0, None, 0, 0, "paused").line() == \
-        "prefetch nearby: 0 paths (+0 static dirs): - fetched, - fresh, avg age -; 0 in flight, 0 due; paused"
+        "prefetch near: 0 paths (+0 static dirs): - fetched, - fresh, avg age -; 0 in flight, 0 due; paused"
     off, _ = session(go=False, enabled=False)
     assert off.lookahead.debug_line() is None
 
@@ -577,7 +577,7 @@ def test_background_session_prefetch_defaults_and_limits(monkeypatch):
         one_shot.ctx.index.close()
 
 
-@pytest.mark.parametrize("policy,first", [("nearby", "q0-0"), ("learned", "q0-1")])
+@pytest.mark.parametrize("policy,first", [("near", "q0-0"), ("learned", "q0-1")])
 def test_saved_browsing_patterns_choose_the_next_background_read(policy, first, monkeypatch):
     # Equal heat for the two queues makes their learned ordering observable.
     sh, _ = session(go=False, policy="learned", touches=0)

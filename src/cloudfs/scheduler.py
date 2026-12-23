@@ -74,14 +74,14 @@ if TYPE_CHECKING:
 
 
 class PrefetchPolicy(StrEnum):
-    """--prefetch: what to read ahead. nearby ranks by heat alone, learned adds
+    """--prefetch: what to read ahead. near ranks by heat alone, learned adds
     what this account's browsing opened next, off reads nothing."""
-    nearby = "nearby"
+    near = "near"
     learned = "learned"
     off = "off"
 
 
-HEAT = "heat"  # the key state() saves the heat sources under (sessions saved before nearby kept it)
+HEAT = "heat"  # the key state() saves the heat sources under (sessions saved before near kept it)
 CC_BUSY = 1.0  # seconds a unit that waits for a Cloud Control slot asks for (a read coming back comes sooner)
 
 
@@ -505,7 +505,7 @@ class Snapshot:
     in_flight: int             # fetches running
     due: int                   # paths not in flight that want a fetch now: never fetched, or expired
     state: str
-    policy: str = PrefetchPolicy.nearby
+    policy: str = PrefetchPolicy.near
 
     @staticmethod
     def _share(n: int, of: int) -> str:
@@ -565,7 +565,7 @@ class Scheduler:
     `Config` fields; `ttl` is the session's unless given."""
 
     def __init__(self, vfs: VFS, *, enabled: bool = True, config: Config | None = None,
-                 policy: str = PrefetchPolicy.nearby, **overrides: Any):
+                 policy: str = PrefetchPolicy.near, **overrides: Any):
         self.vfs = vfs
         ctx = vfs.ctx
         cfg = replace(config or Config(ttl=ctx.ttl), **overrides)

@@ -37,12 +37,12 @@ access or an API error, they name it, skip it and continue.
 ## Prefetch
 
 In `shell` and `serve`, CloudFS reads ahead between commands. The default policy,
-`--prefetch nearby`, prioritizes directories near your current directory and the
+`--prefetch near`, prioritizes directories near your current directory and the
 paths your last commands named. Use `cfs shell --prefetch learned` or
 `cfs serve --socket PATH --prefetch learned` to prioritize reads based on
 what you usually open after visiting a directory and how much time each AWS
 request could save. `learned` starts with the same order as
-`nearby` and adjusts as the session builds up history. Both policies refresh active directories.
+`near` and adjusts as the session builds up history. Both policies refresh active directories.
 Background reads pause during commands and stop after ten minutes of inactivity.
 Use `--prefetch off` to turn background reads off, or `--prefetch-rate N` to
 limit background requests per AWS service and region. Cloud Control has a separate limit of

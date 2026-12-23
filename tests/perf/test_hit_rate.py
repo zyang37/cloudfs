@@ -21,11 +21,11 @@ def limited(policy: str, rate: float) -> dict:
 
 SETTINGS = {
     "browse, no prefetch": None,
-    "browse, prefetch nearby, 1 request a second": limited("nearby", 1.0),
-    "browse, prefetch nearby, 5 requests a second": limited("nearby", 5.0),
+    "browse, prefetch near, 1 request a second": limited("near", 1.0),
+    "browse, prefetch near, 5 requests a second": limited("near", 5.0),
     "browse, prefetch learned, 1 request a second": limited("learned", 1.0),
     "browse, prefetch learned, 5 requests a second": limited("learned", 5.0),
-    "browse, prefetch nearby, default settings": {"policy": "nearby", **DEFAULT},
+    "browse, prefetch near, default settings": {"policy": "near", **DEFAULT},
 }
 
 
@@ -46,5 +46,5 @@ def test_prefetch(measurements):
 def test_the_same_session_gives_the_same_numbers():
     account = Account(20)
     walk = browse(account, seed=1, steps=40)
-    first, second = (replay(account, walk, limited("nearby", 1.0)) for _ in range(2))
+    first, second = (replay(account, walk, limited("near", 1.0)) for _ in range(2))
     assert first == second, "the simulation is not repeatable, so its other numbers cannot be trusted"

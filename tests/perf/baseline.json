@@ -59,17 +59,17 @@
   },
   "cache hit rate": {
     "browse, no prefetch": 0.123,
-    "browse, prefetch nearby, 1 request a second": 0.352,
-    "browse, prefetch nearby, 5 requests a second": 0.632,
+    "browse, prefetch near, 1 request a second": 0.352,
+    "browse, prefetch near, 5 requests a second": 0.632,
     "browse, prefetch learned, 1 request a second": 0.344,
     "browse, prefetch learned, 5 requests a second": 0.632,
-    "browse, prefetch nearby, default settings": 0.906
+    "browse, prefetch near, default settings": 0.906
   },
   "background requests per command": {
-    "browse, prefetch nearby, 1 request a second": 10.1,
-    "browse, prefetch nearby, 5 requests a second": 50.6,
+    "browse, prefetch near, 1 request a second": 10.1,
+    "browse, prefetch near, 5 requests a second": 50.6,
     "browse, prefetch learned, 1 request a second": 10.1,
     "browse, prefetch learned, 5 requests a second": 50.5,
-    "browse, prefetch nearby, default settings": 236.4
+    "browse, prefetch near, default settings": 236.4
   }
 }

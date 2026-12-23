@@ -402,7 +402,7 @@ def test_a_prefetching_session_serves_the_same_answers_reads_ahead_and_carries_o
         time.sleep(0.1)
     assert ahead() > 0                                             # it read between the commands
     table = d.run("pwd --debug").stderr.splitlines()[-1]
-    assert table.startswith("prefetch nearby: ") and " paths (+" in table and "% fetched" in table
+    assert table.startswith("prefetch near: ") and " paths (+" in table and "% fetched" in table
     assert json.loads(d.managed.read_text())["prefetch"]["heat"]["cwd"] == RESOURCE
 
     pid = d.pid()
