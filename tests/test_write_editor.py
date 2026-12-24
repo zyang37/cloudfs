@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import pty
+import re
 import stat
 import subprocess
 import sys
@@ -110,9 +111,10 @@ def test_at_a_terminal_edit_reopens_the_file(tmp_path):
     ed = script(tmp_path / "ed", 'if grep -q "^QueueName: \\"orders\\"" "$1"; then echo "DelaySeconds: 5" >> "$1"; '
                                  'else echo "QueueName: \\"orders\\"" >> "$1"; fi\n')
     out = shell_on_a_pty(tmp_path, ed, "new sqs", "edit 1", "push")
-    assert out.splitlines()[:3] == ["[1] new /us-east-1/sqs (AWS::SQS::Queue): valid", "[1] new /us-east-1/sqs: valid",
-                                    "[1] new /us-east-1/sqs/orders: succeeded in 0 s"]
-    assert out.splitlines()[-1] == "writes sent: ['CREATE']"
+    lines = out.splitlines()
+    assert lines[:2] == ["[1] new /us-east-1/sqs (AWS::SQS::Queue): valid", "[1] new /us-east-1/sqs: valid"]
+    assert re.fullmatch(r"\[1\] new /us-east-1/sqs/orders: succeeded in \d+ s", lines[2])   # real time: a slow machine takes 1 s
+    assert lines[-1] == "writes sent: ['CREATE']"
 
 
 def test_an_editor_that_cannot_run_still_leaves_the_action_planned_and_says_where(tmp_path):
