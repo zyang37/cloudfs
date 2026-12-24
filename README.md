@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="docs/assets/logo.svg" width="48" height="40" alt="" align="top"> CloudFS
+  <img src="https://raw.githubusercontent.com/zyang37/cloudfs/main/docs/assets/logo.svg" width="48" height="40" alt="" align="top"> CloudFS
 </h1>
 
 <p align="center">
@@ -9,10 +9,10 @@
   <a href="https://pypi.org/project/cloudfs-cli/"><img src="https://img.shields.io/pypi/v/cloudfs-cli?color=c8430f&logo=pypi&logoColor=white" alt="PyPI version"></a>
   <a href="https://pypi.org/project/cloudfs-cli/"><img src="https://img.shields.io/pypi/pyversions/cloudfs-cli?color=c8430f&logo=python&logoColor=white" alt="Supported Python versions"></a>
   -->
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-c8430f" alt="License: MIT"></a>
+  <a href="https://github.com/zyang37/cloudfs/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-c8430f" alt="License: MIT"></a>
   <a href="https://github.com/zyang37/cloudfs/actions/workflows/ci.yml"><img src="https://github.com/zyang37/cloudfs/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
   <a href="https://zyang37.github.io/cloudfs/"><img src="https://img.shields.io/badge/docs-latest-c8430f?logo=materialformkdocs&logoColor=white" alt="Documentation"></a>
-  <a href="docs/getting-started/quickstart.md"><img src="https://img.shields.io/badge/quick_start-uv-c8430f?logo=uv&logoColor=white" alt="Quick start"></a>
+  <a href="https://zyang37.github.io/cloudfs/getting-started/quickstart/"><img src="https://img.shields.io/badge/quick_start-uv-c8430f?logo=uv&logoColor=white" alt="Quick start"></a>
 </p>
 
 Manage your cloud infrastructure as simply as your files.
@@ -22,8 +22,8 @@ CloudFS turns an AWS account into a directory tree. `ls` lists resources, and
 CloudWatch metric.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/demo-browse-dark.gif">
-  <img src="docs/assets/demo-browse-light.gif" width="824" alt="Listing EC2 instances, SQS queues, S3 buckets and Lambda functions takes a different AWS CLI command for each: ec2 describe-instances, sqs list-queues, s3 ls and lambda list-functions. CloudFS lists the services in a region with ls, then uses ls, ll and cd for all of them.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/zyang37/cloudfs/main/docs/assets/demo-browse-dark.gif">
+  <img src="https://raw.githubusercontent.com/zyang37/cloudfs/main/docs/assets/demo-browse-light.gif" width="824" alt="Listing EC2 instances, SQS queues, S3 buckets and Lambda functions takes a different AWS CLI command for each: ec2 describe-instances, sqs list-queues, s3 ls and lambda list-functions. CloudFS lists the services in a region with ls, then uses ls, ll and cd for all of them.">
 </picture>
 
 ## Quick start
@@ -40,7 +40,7 @@ uv run cfs shell --region us-east-1
 
 To choose a named AWS profile, add `--profile NAME`. For scripts, run
 `uv run cfs exec --region us-east-1 "cd ec2/volumes" "ls -l"`.
-To keep a session open across processes, see [Socket sessions](docs/usage/socket-sessions.md).
+To keep a session open across processes, see [Socket sessions](https://zyang37.github.io/cloudfs/usage/socket-sessions/).
 
 List resources like directories. `ll` adds a line of details for each, and links
 such as `dead-letter-queue` lead to related resources:
@@ -76,10 +76,10 @@ AWS, replace `--profile` with `--aws-emu`.
 
 ## Documentation
 
-- **Getting started:** [installation](docs/getting-started/installation.md), [quick start](docs/getting-started/quickstart.md), [the AWS Emulator](docs/getting-started/aws-emulator.md)
-- **User guide:** [commands](docs/usage/commands.md), [directory layout](docs/usage/filesystem.md), [reading `ls`](docs/usage/reading-ls.md), [caching and prefetch](docs/usage/loading.md), [scripting](docs/usage/scripting.md), [socket sessions](docs/usage/socket-sessions.md), [S3 event notifications](docs/usage/s3-notifications.md), [options](docs/usage/options.md)
-- **Write mode:** [planning and pushing changes](docs/write-mode/index.md), [undo](docs/write-mode/undo.md)
-- **Developer guide:** [development](docs/developer-guide/development.md), [architecture](docs/developer-guide/architecture.md)
+- **Getting started:** [installation](https://zyang37.github.io/cloudfs/getting-started/installation/), [quick start](https://zyang37.github.io/cloudfs/getting-started/quickstart/), [the AWS Emulator](https://zyang37.github.io/cloudfs/getting-started/aws-emulator/)
+- **User guide:** [commands](https://zyang37.github.io/cloudfs/usage/commands/), [directory layout](https://zyang37.github.io/cloudfs/usage/filesystem/), [reading `ls`](https://zyang37.github.io/cloudfs/usage/reading-ls/), [caching and prefetch](https://zyang37.github.io/cloudfs/usage/loading/), [scripting](https://zyang37.github.io/cloudfs/usage/scripting/), [socket sessions](https://zyang37.github.io/cloudfs/usage/socket-sessions/), [S3 event notifications](https://zyang37.github.io/cloudfs/usage/s3-notifications/), [options](https://zyang37.github.io/cloudfs/usage/options/)
+- **Write mode:** [planning and pushing changes](https://zyang37.github.io/cloudfs/write-mode/), [undo](https://zyang37.github.io/cloudfs/write-mode/undo/)
+- **Developer guide:** [development](https://zyang37.github.io/cloudfs/developer-guide/development/), [architecture](https://zyang37.github.io/cloudfs/developer-guide/architecture/)
 
 ## Paper
 
@@ -101,4 +101,4 @@ If you use CloudFS in your research, please cite:
 
 ## Development
 
-See the [development guide](docs/developer-guide/development.md) for test commands and the [architecture guide](docs/developer-guide/architecture.md) for how reads and writes work.
+See the [development guide](https://zyang37.github.io/cloudfs/developer-guide/development/) for test commands and the [architecture guide](https://zyang37.github.io/cloudfs/developer-guide/architecture/) for how reads and writes work.
