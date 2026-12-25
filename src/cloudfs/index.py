@@ -34,7 +34,7 @@ import sqlite3
 import threading
 import time
 from collections.abc import Iterable, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -109,6 +109,19 @@ def cache_root() -> Path:
     return Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "cloudfs"
 
 
+def make_cache_dir(directory: Path) -> None:
+    """Create a directory for cached data. The cache names an account's resources,
+    so its root is its owner's alone, which covers everything below it. An
+    existing root is tightened too: earlier versions left it readable by others.
+    A directory outside the root only gets created."""
+    root = cache_root()
+    if directory == root or root in directory.parents:
+        root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with suppress(OSError):  # not ours to change: the cache still works
+            root.chmod(0o700)
+    directory.mkdir(parents=True, exist_ok=True)
+
+
 @dataclass
 class ScanRecord:
     path: str
@@ -153,7 +166,7 @@ class Index:
     def __init__(self, path: str | Path = ":memory:", doc_cap_bytes: int = 1 << 20,
                  doc_max_bytes: int = 256 << 10):
         if path != ":memory:":
-            Path(path).parent.mkdir(parents=True, exist_ok=True)
+            make_cache_dir(Path(path).parent)
         self.path = str(path)
         with _opening(self.path):
             self._db = sqlite3.connect(self.path, check_same_thread=False, isolation_level=None)

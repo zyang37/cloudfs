@@ -28,7 +28,7 @@ classifiers = [
     "Topic :: Utilities",
 ]
 dependencies = [
-    "boto3[crt]>=1.35", # the crt extra: botocore needs awscrt for `aws login` credentials
+    "boto3[crt]>=1.41", # 1.41: the first with `aws login`'s errors; the crt extra: botocore needs awscrt for its credentials
     "typer>=0.27.3",
     # Write mode (src/cloudfs/write/); imported only in a session started with --write.
     "pyyaml>=6",       # the action files are YAML

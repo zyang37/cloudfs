@@ -29,17 +29,18 @@ CloudWatch metric.
 ## Quick start
 
 CloudFS requires Python 3.11 or later on a Unix-like system such as macOS or Linux.
-From the repository root, use `uv` to install CloudFS.
+Install the `cloudfs-cli` package with [`uv`](https://docs.astral.sh/uv/) (or
+`pipx install cloudfs-cli`); the command is `cfs`.
 For a live account, configure AWS credentials with read access to the resources
 you want to browse. CloudFS uses your AWS configuration by default.
 
 ```sh
-uv sync
-uv run cfs shell --region us-east-1
+uv tool install cloudfs-cli
+cfs shell --region us-east-1
 ```
 
 To choose a named AWS profile, add `--profile NAME`. For scripts, run
-`uv run cfs exec --region us-east-1 "cd ec2/volumes" "ls -l"`.
+`cfs exec --region us-east-1 "cd ec2/volumes" "ls -l"`.
 To keep a session open across processes, see [Socket sessions](https://zyang37.github.io/cloudfs/usage/socket-sessions/).
 
 List resources like directories. `ll` adds a line of details for each, and links

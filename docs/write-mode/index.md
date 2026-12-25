@@ -14,7 +14,7 @@ caches successful responses for one day. With `--aws-emu`, it asks the emulator
 for its schema. An incomplete emulator schema can limit which writes it supports.
 
 ```sh
-uv run cfs shell --profile dev --write
+cfs shell --profile dev --write
 ```
 
 ```console

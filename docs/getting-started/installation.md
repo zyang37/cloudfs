@@ -1,21 +1,29 @@
 # Installation
 
 CloudFS requires Python 3.11 or later on a Unix-like system such as macOS or Linux.
-From the repository root, use [`uv`](https://docs.astral.sh/uv/) to install CloudFS:
+Install the `cloudfs-cli` package with [`uv`](https://docs.astral.sh/uv/):
 
 ```sh
-git clone https://github.com/zyang37/cloudfs.git
-cd cloudfs
-uv sync
+uv tool install cloudfs-cli
+```
+
+Or with [`pipx`](https://pipx.pypa.io/):
+
+```sh
+pipx install cloudfs-cli
 ```
 
 Check that it runs:
 
 ```sh
-uv run cfs --help
+cfs --version
 ```
 
-The command is `cfs`, not `cloudfs`.
+The command is `cfs`, not `cloudfs`. To upgrade later, run
+`uv tool upgrade cloudfs-cli` or `pipx upgrade cloudfs-cli`.
+
+To run CloudFS from a clone of the repository, see the
+[development guide](../developer-guide/development.md).
 
 ## AWS credentials
 
