@@ -4,11 +4,11 @@ After [installing CloudFS](installation.md), open an interactive shell in a
 region:
 
 ```sh
-uv run cfs shell --region us-east-1
+cfs shell --region us-east-1
 ```
 
 To choose a named AWS profile, add `--profile NAME`. For scripts, run
-`uv run cfs exec --region us-east-1 "cd ec2/volumes" "ls -l"`.
+`cfs exec --region us-east-1 "cd ec2/volumes" "ls -l"`.
 To keep a session open across processes, see [Socket sessions](../usage/socket-sessions.md).
 
 List resources like directories. `ll` adds a line of details for each, and links

@@ -1,7 +1,16 @@
 # Developing CloudFS
 
-From the repository root, run `uv sync` to install CloudFS and its test
-dependencies. The project pins Python 3.13 for development and supports
+Clone the repository and install CloudFS and its test dependencies with
+[`uv`](https://docs.astral.sh/uv/):
+
+```sh
+git clone https://github.com/zyang37/cloudfs.git
+cd cloudfs
+uv sync
+```
+
+Run your checkout with `uv run cfs`, for example `uv run cfs shell`. A `cfs` installed
+from PyPI runs the released version instead. The project pins Python 3.13 for development and supports
 Python 3.11 or later.
 
 ## Tests

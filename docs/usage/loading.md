@@ -7,6 +7,9 @@ than `--ttl`. Before it opens the cache, it checks the AWS caller identity.
 Profiles and role sessions share cached data only if they have the same account
 and principal. Each emulator run has its own cache.
 
+The cache is in `$XDG_CACHE_HOME/cloudfs` (default `~/.cache/cloudfs`). Only your user
+can open that directory. You can delete it when no session is running.
+
 When you enter a region, CloudFS loads the region's Resource Explorer counts and
 the global counts, if available, and caches them for five minutes regardless of
 `--ttl`. With prefetch on, `shell` and `serve` also load counts for the other

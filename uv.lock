@@ -305,7 +305,7 @@ docs = [
 
 [package.metadata]
 requires-dist = [
-    { name = "boto3", extras = ["crt"], specifier = ">=1.35" },
+    { name = "boto3", extras = ["crt"], specifier = ">=1.41" },
     { name = "jsonpatch", specifier = ">=1.33" },
     { name = "jsonschema", specifier = ">=4" },
     { name = "pyyaml", specifier = ">=6" },

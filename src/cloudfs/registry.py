@@ -9,7 +9,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from .index import cache_root
+from .index import cache_root, make_cache_dir
 from .model import NodeError
 
 CACHE_TTL = 24 * 3600.0
@@ -74,7 +74,7 @@ def load(ctx, region: str, type_name: str, *, cache: Path | None = None) -> Retr
 
     if path is not None:
         try:
-            path.parent.mkdir(parents=True, exist_ok=True)
+            make_cache_dir(path.parent)
             tmp = path.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
             tmp.write_text(json.dumps(raw))
             tmp.replace(path)

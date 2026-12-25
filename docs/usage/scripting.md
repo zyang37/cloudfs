@@ -3,7 +3,7 @@
 `exec` runs commands without an interactive shell:
 
 ```sh
-uv run cfs exec --region us-east-1 "cd ec2/volumes" "ls -l"
+cfs exec --region us-east-1 "cd ec2/volumes" "ls -l"
 ```
 
 Each argument is one command. The commands run in order in one session, so `ls -l`
@@ -19,8 +19,8 @@ Save `output.session_id` from the startup object to continue later. For example,
 with `jq` installed:
 
 ```sh
-id=$(uv run cfs exec --region us-east-1 'cd /global' | jq -r 'select(.command == "startup") | .output.session_id')
-uv run cfs exec --region us-east-1 --session "$id" --text pwd
+id=$(cfs exec --region us-east-1 'cd /global' | jq -r 'select(.command == "startup") | .output.session_id')
+cfs exec --region us-east-1 --session "$id" --text pwd
 ```
 
 The second command prints `/global`. With `--text`, a fresh session prints its
