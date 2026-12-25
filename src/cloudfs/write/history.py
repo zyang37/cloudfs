@@ -186,14 +186,15 @@ class Operation:
 
 class History:
     """The journal as it is on disk now. Build one per command: another
-    process may have added to it since."""
+    process may have added to it since. One account's operations only: the same
+    name in another account is another resource. `actions` holds every action."""
 
-    def __init__(self, store: Store, schema_of: Callable[[Action], Schema | None],
+    def __init__(self, store: Store, account: str, schema_of: Callable[[Action], Schema | None],
                  desired_of: Callable[[Action], dict[str, Any] | None] = lambda action: None):
-        self.store, self.schema_of, self.desired_of = store, schema_of, desired_of
+        self.store, self.account, self.schema_of, self.desired_of = store, account, schema_of, desired_of
         with store.lock():
             actions = store.actions()
-            done = store.completed(actions)
+            done = [a for a in store.completed(actions) if a.account == account]
         self.actions: dict[int, Action] = {a.id: a for a in actions}
         self.ops = [Operation(self, a, seq) for seq, a in enumerate(done)]
         self.by_id: dict[int, Operation] = {op.id: op for op in self.ops}
@@ -277,7 +278,7 @@ class History:
         """The actions about a resource that have not succeeded: planned,
         running, or ended badly."""
         return [a for a in self.actions.values()
-                if a.state != "succeeded" and self.identities.of(a) is resource]
+                if a.state != "succeeded" and a.account == self.account and self.identities.of(a) is resource]
 
     def making(self, resource: Resource) -> Action | None:
         """The planned action that will make a deleted resource again."""

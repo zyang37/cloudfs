@@ -42,6 +42,7 @@ cloudfs[write]:/us-east-1$ push
 
 `undo` gives the reason and plans nothing in these cases:
 
+- The action was made in a different AWS account from the one you are signed in to.
 - Something other than CloudFS has changed the value since.
 - A reference was not made by any action in the plan.
 - A create requires a setting that AWS never returns.

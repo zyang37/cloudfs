@@ -257,12 +257,12 @@ class Engine:
         return self.store.get_side(action.id, BASE)
 
     # --- the journal, for the actions undo plans ----------------------------
-    def history(self) -> History:
+    def history(self, account: str | None = None) -> History:
         """The journal as it is on disk now, read as completed operations
         (history.py): what undo plans from, and what an action it planned is
         checked against. Built afresh each time: another process may have
-        pushed since."""
-        return History(self.store, self._schema_of, self.desired)
+        pushed since. `account`: whose operations (this session's unless given)."""
+        return History(self.store, account or self.ctx.account(), self._schema_of, self.desired)
 
     def _bound(self, action: Action, desired: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         """An undo action's settings as they are sent: an id the journal
@@ -274,7 +274,7 @@ class Engine:
         error when nothing will. Any other action's settings are its own."""
         if not action.undoes:
             return desired, []
-        history, schema = self.history(), self._schema_of(action)
+        history, schema = self.history(action.account), self._schema_of(action)
         ids = history.identities
         out, pending = ids.resolve(desired, schema.tag_path() if schema is not None else None, ids.of(action))
         found = []
@@ -794,7 +794,7 @@ class Engine:
         journal shows that resource existing (another undo of the same
         delete was pushed), a second create would make a second one. Any
         other create reads nothing first."""
-        resource = self.history().identities.of(action) if action.undoes else None
+        resource = self.history(action.account).identities.of(action) if action.undoes else None
         if resource is None or resource.current is None:
             return None
         return (f"stale: what it would make again exists (action {resource.current.made_by} made "
