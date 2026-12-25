@@ -696,3 +696,76 @@ def test_a_read_only_session_says_undo_needs_write_mode():
     sh, _, _ = make_shell()
     res = sh.run("undo 1")
     assert not res.ok and res.error == "this session is read-only (start cfs with --write)"
+
+
+# --- actions made in more than one account ------------------------------------
+OTHER = "999999999999"
+LOGS = "AWS::Logs::LogGroup"   # identified by its name: the same in every account
+
+
+def elsewhere(tmp_path, resources=None, account=OTHER):
+    """Another session on the same plan, with another account's credentials and resources."""
+    sh, cloud, out = world(tmp_path, resources, catalog=True)
+    sh.ctx.account = lambda: account
+    return sh, cloud, out
+
+
+def group(kind="STANDARD") -> dict:
+    return {(R, LOGS, "app"): {"LogGroupName": "app", "LogGroupClass": kind}}
+
+
+def refusal(number: int) -> str:
+    return f"action {number} was made in account {ACCOUNT}, and these credentials are for {OTHER}"
+
+
+def test_a_create_is_not_undone_in_another_account(tmp_path):
+    sh, cloud, _ = world(tmp_path, catalog=True)
+    made(sh, "logs/log-groups", LogGroupName="app")
+    sh2, cloud2, _ = elsewhere(tmp_path, group())          # its own log group of the same name
+    res = sh2.run("undo 1")
+    assert not res.ok and refusal(1) in res.error
+    assert [a.id for a in sh2.write.store.actions()] == [1]   # nothing staged for push to send
+    sh2.run("push")
+    assert cloud2.writes() == [] and (R, LOGS, "app") in cloud2.resources
+
+
+def test_an_update_is_not_undone_in_another_account(tmp_path):
+    sh, cloud, _ = world(tmp_path, group(), catalog=True)
+    changed(sh, "logs/log-groups/app", LogGroupClass="INFREQUENT_ACCESS")
+    sh2, cloud2, _ = elsewhere(tmp_path, group("INFREQUENT_ACCESS"))
+    res = sh2.run("undo 1")
+    assert not res.ok and refusal(1) in res.error
+    assert cloud2.writes() == [] and [a.id for a in sh2.write.store.actions()] == [1]
+
+
+def test_a_delete_is_not_undone_in_another_account(tmp_path):
+    sh, cloud, _ = world(tmp_path, group(), catalog=True)
+    removed(sh, "logs/log-groups/app")
+    sh2, cloud2, _ = elsewhere(tmp_path)
+    res = sh2.run("undo 1")
+    assert not res.ok and refusal(1) in res.error
+    assert cloud2.writes() == [] and cloud2.resources == {}
+
+
+def test_another_accounts_actions_on_the_same_name_do_not_change_an_undo(tmp_path):
+    sh, cloud, _ = world(tmp_path, catalog=True)
+    made(sh, "logs/log-groups", LogGroupName="app")
+    sh2, cloud2, _ = elsewhere(tmp_path, group())
+    removed(sh2, "logs/log-groups/app")                                # 2: the other account's log group, not this one
+    sh3, cloud3, _ = restarted(tmp_path, cloud, catalog=True)
+    res = sh3.run("undo 1")
+    assert res.ok and [s["kind"] for s in res.output["steps"]] == ["delete"], (res.error, res.text)
+    pushed(sh3)
+    assert cloud3.resources == {}
+
+
+def test_another_accounts_planned_action_does_not_block_an_undo(tmp_path):
+    sh, cloud, _ = world(tmp_path, catalog=True)
+    made(sh, "logs/log-groups", LogGroupName="app")
+    sh2, _, _ = elsewhere(tmp_path, group())
+    planned(sh2, "rm logs/log-groups/app")                             # 2: left planned
+    sh3, cloud3, _ = restarted(tmp_path, cloud, catalog=True)
+    res = sh3.run("undo 1")
+    assert res.ok, res.error
+    pushed(sh3, res.output["steps"][0]["action"]["id"])
+    assert cloud3.resources == {}

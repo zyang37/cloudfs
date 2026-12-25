@@ -313,7 +313,7 @@ class Commands:
         (history.py): what it reverses and comes after, what reverses it,
         the resource it is about once that has had more than one id, and
         the earlier actions a completed one depended on."""
-        history = self.engine.history()
+        history = self.engine.history(a.account)
         rows: list[tuple[str, str]] = []
 
         def label(n: int) -> str:

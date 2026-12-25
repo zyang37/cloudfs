@@ -63,7 +63,8 @@ it stopped doing so, and made before anything refers to it. Among steps free
 to go, the newest change is reversed first. Steps that would each have to
 come first are a cycle, which is reported and not broken.
 
-**Refused, never half-planned** (`Unsupported`, `Conflict`). Whether a type
+**Refused, never half-planned** (`Unsupported`, `Conflict`). An action made
+in another account is refused before anything is read. Whether a type
 can be reversed at all is what its schema says (Schema.irreversible: the
 handler it takes, create-only and write-only properties); nothing here knows
 a type. If any step would not be a valid action, or an action about one of
@@ -448,7 +449,7 @@ class Planner:
         reversing = {i for s in steps for i in s.undoes}
 
         def busy(a: Action) -> bool:
-            r = self.ids.of(a)
+            r = self.ids.of(a) if a.account == self.history.account else None
             return a.state != "succeeded" and ((r is not None and r.key in involved) or bool(reversing & set(a.undoes)))
 
         held = sorted((a for a in self.history.actions.values() if busy(a)), key=lambda a: a.id)
@@ -492,6 +493,9 @@ class Planner:
         action = self.history.actions.get(action_id)
         if action is None:
             raise UsageError(f"no action {action_id} (status lists them)")
+        if action.account != self.history.account:   # the same path may be another resource here
+            raise Refused(f"action {action_id} was made in account {action.account}, and these credentials are for "
+                          f"{self.history.account}: undo it with credentials for {action.account}")
         op = self.history.op(action_id)
         if op is None:
             raise Unsupported(f"{action_id} is {action.state}: undo reverses a change that was made, and only a "
