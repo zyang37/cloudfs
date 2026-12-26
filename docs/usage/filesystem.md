@@ -49,4 +49,6 @@ note that says what was searched:
 ## Escaped names
 
 Names that are not valid path segments are escaped: `%2F` for `/`, `%` for an
-empty segment.
+empty segment. Control characters, and characters that reorder text, are escaped too:
+`%1B` for the escape character. In other text output, such as Name tags, they are
+written as in JSON (`\u001b`), so a name cannot change your terminal.

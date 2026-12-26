@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, Any
 
+from .. import style
 from ..guard import GuardError
 from ..model import Kind, NodeError, Status, UsageError
 from ..nodes import name_tag
@@ -56,7 +57,7 @@ def _stat_one(sh: Shell, target: str | None, res: Result) -> None:
         h = len(lst.entries) - n
         out["entries"] = f"{n}{'' if lst.complete else '+'}" + (f" (+{h} hidden: ls -a)" if h else "")
     res.output = out
-    res.text = "\n".join(f"{k}: {v if isinstance(v, (str, int, float)) else json.dumps(v, default=str)}"
+    res.text = "\n".join(f"{k}: {style.inline(str(v)) if isinstance(v, (str, int, float)) else json.dumps(v, default=str)}"
                          for k, v in out.items())
 
 

@@ -8,9 +8,12 @@ is running; callers pass what they found (Shell.color, Shell.columns).
 
 from __future__ import annotations
 
+import json
 import os
 import re
 from typing import TextIO
+
+from .paths import UNSAFE
 
 RESET = "\033[0m"
 BOLD, DIM = "\033[1m", "\033[2m"
@@ -23,6 +26,11 @@ RL_START, RL_END = "\001", "\002"
 GAP = 2  # spaces between two columns of names, as ls puts them
 
 _ESCAPE = re.compile(r"\033\[[0-9;]*m|[\001\002]")
+_OWN_CODE = r"\033\[(?:[012]|3[1-6])m"  # the color codes above
+_UNSAFE = re.compile(f"[{UNSAFE}]")
+# Text of several lines keeps its line ends and tabs; colored text, its colors too.
+_UNSAFE_TEXT = re.compile(rf"(?P<keep>\r?\n|\t)|[{UNSAFE}]")
+_UNSAFE_COLORED = re.compile(rf"(?P<keep>\r?\n|\t|{_OWN_CODE})|[{UNSAFE}]")
 
 
 def want_color(stream: TextIO) -> bool:
@@ -52,6 +60,20 @@ def paint(code: str, text: str, wrap: bool = False) -> str:
 def visible(text: str) -> str:
     """`text` without color codes or readline's markers: what a terminal shows."""
     return _ESCAPE.sub("", text)
+
+
+def inline(text: str) -> str:
+    """One value from the cloud (a Name tag, an S3 key) for a line of output:
+    a character the terminal would act on is written as JSON writes it
+    (`\\u001b`, `\\n`), so the value can neither control the terminal nor add a line."""
+    return _UNSAFE.sub(lambda m: json.dumps(m.group())[1:-1], text)
+
+
+def safe(text: str, color: bool = False) -> str:
+    """Whole output as it may be printed: as `inline`, but line ends and tabs
+    stay, and with `color` the color codes of this module."""
+    pattern = _UNSAFE_COLORED if color else _UNSAFE_TEXT
+    return pattern.sub(lambda m: m.group("keep") or inline(m.group()), text)
 
 
 def prompt(cwd: str, writable: bool, color: bool = False, wrap: bool = False) -> str:

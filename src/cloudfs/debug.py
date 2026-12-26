@@ -20,7 +20,7 @@ from collections.abc import Callable
 from typing import Any, TextIO
 
 from .guard import CallRecord
-from .style import BOLD, CYAN, DIM, GREEN, MAGENTA, RED, RESET, YELLOW, want_color
+from .style import BOLD, CYAN, DIM, GREEN, MAGENTA, RED, RESET, YELLOW, inline, safe, want_color
 
 __all__ = ["DebugLog", "OverPrompt", "brief", "want_color"]
 
@@ -43,7 +43,7 @@ def brief(params: dict[str, Any] | None) -> str:
             text = text[:8] + "…"
         elif len(text) > PARAM_MAX:
             text = text[:PARAM_MAX - 1] + "…"
-        out.append(f"{k}={text}")
+        out.append(f"{k}={inline(text)}")
     line = ""
     for part in out:  # whole parameters only: never cut one mid-value
         if len(line) + len(part) + 1 > PARAMS_MAX:
@@ -61,6 +61,7 @@ class DebugLog:
         self._lock = threading.Lock()
 
     def _c(self, code: str, text: str) -> str:
+        text = safe(text)
         return f"{code}{text}{RESET}" if self.color and text else text
 
     def redirect(self, stream: TextIO) -> TextIO:

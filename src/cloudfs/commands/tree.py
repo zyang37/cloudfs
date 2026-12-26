@@ -35,7 +35,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
-from .. import paths, walk
+from .. import paths, style, walk
 from ..model import Kind, Listing, Status, UsageError
 from ..views import DirectoryView
 from .base import Args, ArgSpec, Command, Result
@@ -157,7 +157,7 @@ def branch(sh: Shell, w: Walked, node, lp: str, dirs_only: bool, show_all: bool)
 def label(child: dict[str, Any]) -> str:
     kind = Kind(child["kind"])
     name = child["name"] + ("/" if kind in DIRECTORIES else f" -> {child['target']}" if kind == Kind.LINK else "")
-    notes = [child["detail"]] if child.get("detail") else []
+    notes = [style.inline(child["detail"])] if child.get("detail") else []
     if child.get("not_listed"):
         notes.append("[not listed]")
     if child.get("error"):

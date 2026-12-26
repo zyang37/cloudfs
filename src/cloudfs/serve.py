@@ -64,6 +64,7 @@ from contextlib import AbstractContextManager, ExitStack
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, TextIO
 
+from . import style
 from .shell import load_state, save_state
 
 if TYPE_CHECKING:
@@ -405,7 +406,7 @@ class Server:
             self._running = False
             self.out.write("interrupted\n")  # what the shell says after ^C
         except Exception as exc:  # noqa: BLE001 - the session survives
-            self.out.write(f"cloudfs: internal error: {type(exc).__name__}: {exc}\n")
+            self.out.write(f"cloudfs: internal error: {type(exc).__name__}: {style.safe(str(exc))}\n")
             code = 2
         sh.command_budget, sh.walk_budget = budgets
         self.commands += 1

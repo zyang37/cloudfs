@@ -95,7 +95,7 @@ def default_index_path(identity: str | None, emulator=None) -> Path:
 def _startup_failed(error: str, home: str, write: bool, json_mode: bool, err, cause: Exception | None = None):
     """End a session that could not start: its startup result, as JSON or a line."""
     result = Result(command="startup", ok=False, error=error, output={"home": home, "writable": write})
-    print(json.dumps(result.to_json()) if json_mode else f"cloudfs: {error}", file=err or sys.stdout)
+    print(json.dumps(result.to_json()) if json_mode else f"cloudfs: {style.safe(error)}", file=err or sys.stdout)
     raise typer.Exit(2) from cause
 
 
@@ -446,7 +446,7 @@ def _close(sh: Shell) -> None:
         sh.lookahead.close()  # its own thread and pool
     turned_away = sh.vfs.ctx.reads.report.line()
     if turned_away:  # --service-apis built records that did not fit their schema: said, never silent
-        print(turned_away, file=sys.stderr)
+        print(style.safe(turned_away), file=sys.stderr)
     if sh.ctx.explorer is not None:
         sh.ctx.explorer.close()
     sh.ctx.close()  # the thread pool: running calls finish, queued ones are dropped
