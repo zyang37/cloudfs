@@ -12,10 +12,19 @@ Read the [README](README.md), [user documentation](docs/index.md), [development 
 
 ## Checks
 
-Run `uv sync`, `uv run ruff check`, and `uv run pytest -q`. Keep behavior changes, regression tests,
-and the corresponding user documentation together. User documentation lives in `docs/`; after
-changing it, run `uv run --group docs mkdocs build`, which fails on a broken link or a page
-missing from `mkdocs.yml`'s `nav`.
+Run `uv sync`, `uv run ruff check`, and `uv run pytest -q`. Keep behavior changes and their
+regression tests together.
+
+## Documentation
+
+Leave `docs/` and `README.md` alone unless the user asks for a documentation change, or your
+change makes something they say wrong. Then:
+
+- Edit only the sentences that are now wrong. Do not reword, reorganize, or add to the rest.
+- Do not document bug fixes, edge cases, or internal details. Put those in the pull request.
+- If a new feature seems to need documentation, suggest it to the user instead of writing it.
+- Run `uv run --group docs mkdocs build`, which fails on a broken link or a page missing from
+  `mkdocs.yml`'s `nav`.
 
 ## Implementation rules
 
@@ -40,7 +49,7 @@ or `chore:`. For example, `docs: clarify path resolution and link handling`.
 
 - Use the imperative mood, lowercase after the prefix, and no trailing period.
 - Name the specific change in about 72 characters. Put the reasoning in the pull request.
-- Make one logical change per commit, including its tests and documentation.
+- Make one logical change per commit, including its tests.
 
 ## Pull requests
 
