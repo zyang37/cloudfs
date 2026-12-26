@@ -32,7 +32,7 @@ import re
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
-from .. import paths
+from .. import paths, style
 from ..model import NotFound, UsageError
 from ..nodes import GLOBAL, CustomCategory, ResourceDef
 from ..services.metrics import parse_duration, parse_time
@@ -395,13 +395,13 @@ def table(rows: list[Action], *, resource: bool, error: bool, prefer: str | None
             row.append(r.resource(prefer))
         if error:
             row.append(r.error or "")
-        cells.append([_fit(c, WIDTHS.get(name.split(" ")[0])) for c, name in zip(row, cols)])
+        cells.append([_fit(style.inline(c), WIDTHS.get(name.split(" ")[0])) for c, name in zip(row, cols)])
     widths = [max(len(c[i]) for c in [cols, *cells]) for i in range(len(cols))]
     out = []
     for n, row in enumerate([cols, *cells]):
         out.append("  ".join(c.ljust(w) if i < len(cols) - 1 else c for i, (c, w) in enumerate(zip(row, widths))).rstrip())
         if long and n > 0 and rows[n - 1].resources:
-            out.append("    " + ", ".join(f"{short_name(name)} ({rtype.rsplit('::', 1)[-1]})"
+            out.append("    " + ", ".join(f"{style.inline(short_name(name))} ({rtype.rsplit('::', 1)[-1]})"
                                           for rtype, name in rows[n - 1].resources))
     return out
 

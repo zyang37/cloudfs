@@ -389,7 +389,7 @@ class Commands:
         waiting: set[int] = set()   # actions already said to be taking a while
 
         def say(text: str, end: str = "\n") -> None:
-            sh.out.write(("\r\033[K" if redraw else "") + text + end)
+            sh.out.write(("\r\033[K" if redraw else "") + style.safe(text) + end)
             sh.out.flush()
 
         def report(action: Action, message: str) -> None:

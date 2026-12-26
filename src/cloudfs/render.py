@@ -134,7 +134,7 @@ def ls_text(view: DirectoryView, long: bool = False, show_all: bool = False,
     names = [entry_label(row.entry) for row in rows]
     details: list[str] = []
     if long:
-        details = [row.detail for row in rows]
+        details = [style.inline(row.detail) for row in rows]
         # The column is as wide as the longest detail that fits DETAIL_WIDTH; a longer one
         # pushes only its own name along, not every other row's.
         width = max([len(d) for d in details if len(d) <= DETAIL_WIDTH] + [0])
@@ -219,7 +219,7 @@ def ls_file_line(view: FileView, long: bool = False) -> str:
     if not view.known:
         return view.shown if not long else f"{'':2}{view.shown}"
     label = f"{view.shown} -> {view.target}" if view.target is not None else view.shown
-    return f"{view.detail}  {label}" if long else label
+    return f"{style.inline(view.detail)}  {label}" if long else label
 
 
 # --- rel: known relationships -------------------------------------------------
@@ -243,7 +243,7 @@ def rel_text(view: RelView, show_all: bool = False) -> str:
     if not view.rows:
         return f"no known relationships\n{rel_note(view)}"
     rows = view.rows if show_all else view.rows[:REL_ROWS]
-    cells = [REL_HEAD] + [(r.frm, r.to, r.source) for r in rows]
+    cells = [REL_HEAD] + [tuple(map(style.inline, (r.frm, r.to, r.source))) for r in rows]
     w0, w1 = (max(len(c[i]) for c in cells) + 3 for i in (0, 1))
     lines = [f"{a.ljust(w0)}{b.ljust(w1)}{c}" for a, b, c in cells]
     more = len(view.rows) - len(rows)

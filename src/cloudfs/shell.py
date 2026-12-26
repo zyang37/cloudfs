@@ -444,10 +444,11 @@ class Shell:
                     self.out.write("\033[H\033[2J\033[3J")  # home, clear screen, clear scrollback
                 else:  # no screen to clear: say what happened
                     parts.append("cache cleared: the next command reads the cloud afresh")
-            if res.text and (parts or not self.page(res.text)):  # paged: already shown
-                parts.append(res.text)
+            text = style.safe(res.text, self.color) if res.text else None  # names and values come from the cloud
+            if text and (parts or not self.page(text)):  # paged: already shown
+                parts.append(text)
             if res.error:
-                parts.extend(f"{res.name or 'cloudfs'}: {line}" for line in res.error.splitlines())
+                parts.extend(f"{res.name or 'cloudfs'}: {line}" for line in style.safe(res.error).splitlines())
             if parts:
                 self.out.write("\n".join(parts) + "\n")
         self.out.flush()

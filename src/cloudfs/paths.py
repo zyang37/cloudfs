@@ -9,7 +9,7 @@ Escaping rules for one segment:
 - ""            -> "%"          (empty segment, e.g. the middle of S3 key "a//b")
 - "%"           -> "%25"
 - "/"           -> "%2F"
-- control chars -> "%XX"
+- control chars -> "%XX", one for each UTF-8 byte (see UNSAFE)
 - "." / ".."    -> "%2E" / "%2E%2E"  (so they are never navigation)
 Everything else is kept as is. `unescape` reverses this exactly.
 """
@@ -19,7 +19,10 @@ from __future__ import annotations
 import re
 from urllib.parse import unquote
 
-_NEEDS_QUOTE = re.compile(r"[%/\x00-\x1f\x7f]")
+# What a terminal acts on instead of showing: C0 and C1 control characters, the line
+# and paragraph separators, and the marks that reorder the text around them.
+UNSAFE = r"\x00-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069"
+_NEEDS_QUOTE = re.compile(f"[%/{UNSAFE}]")
 
 
 def escape(name: str) -> str:
@@ -27,7 +30,7 @@ def escape(name: str) -> str:
         return "%"
     if name in (".", ".."):
         return "%2E" * len(name)
-    return _NEEDS_QUOTE.sub(lambda m: f"%{ord(m.group()):02X}", name)
+    return _NEEDS_QUOTE.sub(lambda m: "".join(f"%{b:02X}" for b in m.group().encode()), name)
 
 
 def unescape(segment: str) -> str:
