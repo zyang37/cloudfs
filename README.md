@@ -6,7 +6,7 @@
   <a href="https://arxiv.org/abs/2612.23711"><img src="https://img.shields.io/badge/arXiv-2612.23711-b31b1b?logo=arxiv&logoColor=white" alt="Paper on arXiv: 2612.23711"></a>
   <a href="https://github.com/zyang37/cloudfs"><img src="https://img.shields.io/github/stars/zyang37/cloudfs?style=flat&color=c8430f&logo=github&logoColor=white&label=stars" alt="GitHub stars"></a>
   <a href="https://pypi.org/project/cloudfs-cli/"><img src="https://img.shields.io/pypi/v/cloudfs-cli?color=c8430f&logo=pypi&logoColor=white" alt="PyPI version"></a>
-  <a href="https://pypi.org/project/cloudfs-cli/"><img src="https://img.shields.io/pypi/pyversions/cloudfs-cli?color=c8430f&logo=python&logoColor=white" alt="Supported Python versions"></a>
+  <a href="https://pypi.org/project/cloudfs-cli/"><img src="https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fzyang37%2Fcloudfs%2Fmain%2Fpyproject.toml&color=c8430f&logo=python&logoColor=white&label=python" alt="Supported Python versions"></a>
   <a href="https://github.com/zyang37/cloudfs/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-c8430f" alt="License: MIT"></a>
   <a href="https://github.com/zyang37/cloudfs/actions/workflows/ci.yml"><img src="https://github.com/zyang37/cloudfs/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
   <a href="https://zyang37.github.io/cloudfs/"><img src="https://img.shields.io/badge/docs-latest-c8430f?logo=materialformkdocs&logoColor=white" alt="Documentation"></a>
