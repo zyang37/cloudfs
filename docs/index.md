@@ -14,6 +14,8 @@ hide:
 Manage your cloud infrastructure as simply as your files.
 { .cfs-lead }
 
+<div class="cfs-actions" markdown>
+
 [:material-rocket-launch-outline: Get started](getting-started/quickstart.md){ .md-button .md-button--primary }
 [:simple-arxiv: Paper](https://arxiv.org/abs/2612.23711){ .md-button }
 [:fontawesome-brands-github: GitHub](https://github.com/zyang37/cloudfs){ .md-button }
@@ -23,6 +25,12 @@ Manage your cloud infrastructure as simply as your files.
 ```sh
 uv tool install cloudfs-cli
 ```
+
+```sh
+cfs shell
+```
+
+</div>
 
 </div>
 
