@@ -9,60 +9,90 @@ edit. `push` sends the changes to AWS.
     [AWS Emulator](../getting-started/aws-emulator.md) or in a disposable
     account first.
 
-CloudFS retrieves write schemas from CloudFormation in the selected region and
-caches successful responses for one day. With `--aws-emu`, it asks the emulator
-for its schema. An incomplete emulator schema can limit which writes it supports.
+## How it works
 
-```sh
-cfs shell --profile dev --write
-```
+**1. Plan.** `new`, `update`, `cp` and `rm` save each change as a file in
+`./action-state/`. Nothing is sent to AWS.
+
+**2. Check.** `status` lists the planned changes and says whether each is valid.
+
+**3. Push.** `push` sends the valid changes in order, waits for each and reads the
+resource back.
 
 ```console
-cloudfs: account 123456789012, home /us-east-1. Write mode: new, update, cp and rm plan changes; push sends them. Planned actions are YAML files in /home/me/work/action-state. Type help for commands.
-cloudfs[write]:/us-east-1$ new sqs/orders                  # opens $EDITOR on a template of a queue's settings
-[1] new /us-east-1/sqs/orders (AWS::SQS::Queue): valid
-cloudfs[write]:/us-east-1$ update logs/log-groups/app      # opens the log group's current settings
-[2] update /us-east-1/logs/log-groups/app: valid (1 change, in place)
+$ cfs shell --write
 cloudfs[write]:/us-east-1$ rm sqs/old
-[3] rm /us-east-1/sqs/old: valid
+[1] rm /us-east-1/sqs/old: valid
 cloudfs[write]:/us-east-1$ status
-  #  ACTION  PATH                            STATE  TIME
-  1  new     /us-east-1/sqs/orders           valid  14:02:11
-  2  update  /us-east-1/logs/log-groups/app  valid  14:02:40
-  3  rm      /us-east-1/sqs/old              valid  14:03:05
-3 valid (push sends them)
+  #  ACTION  PATH                STATE  TIME
+  1  rm      /us-east-1/sqs/old  valid  14:03:05
+1 valid (push sends it)
 cloudfs[write]:/us-east-1$ push
-[1] new /us-east-1/sqs/orders: succeeded in 61 s
-  identifier  https://sqs.us-east-1.amazonaws.com/123456789012/orders
-  read back   {"QueueName": "orders", "VisibilityTimeout": 30, ...}
-[2] update /us-east-1/logs/log-groups/app: succeeded in 1 s
-  read back  {"LogGroupName": "app", "RetentionInDays": 90, ...}
-[3] rm /us-east-1/sqs/old: succeeded in 60 s
+[1] rm /us-east-1/sqs/old: succeeded in 60 s
 ```
 
-`new`, `update`, `cp` and `rm` read the information needed to plan a change.
-Each action has an editable YAML file under `./action-state/` on your
-machine. Use `--action-state DIR` to choose another directory. A later
-`--write` session using the same directory can continue the plan.
-`push` sends valid actions through Cloud Control
-(`CreateResource`, `UpdateResource`, `DeleteResource`), in order, waits for
-each and reads the resource back. To reverse a pushed change, use
-[`undo N`](undo.md).
+To reverse a pushed change, use [`undo`](undo.md).
 
 ## Write commands
 
-| Command | Notes |
+For examples, see [`new`](../examples/new.md), [`update`](../examples/update.md),
+[`cp`](../examples/cp.md), [`rm`](../examples/rm.md) and [`undo`](undo.md).
+
+| Command | What it does |
 |---|---|
-| `new [PATH]` | Plans a create. `PATH` is a type directory (`sqs`, `logs/log-groups`) or the path of the new resource (`sqs/orders` also names it). With no `PATH`, `new` uses the type of the directory you are in. The file is a form with one line for each setting the type takes. A value left as its `"<...>"` placeholder is not set. |
-| `update [PATH]` | Plans an update of a resource, or of the one you are in. The file holds its current settings. `push` changes only what you changed, and deleting a line removes that setting. |
-| `cp [SRC]` | Plans a create that starts from `SRC`'s settings. `cp` takes no destination. The copy is created beside `SRC`, and you name it in the file. |
-| `rm [-f] [PATH...]` | Plans a delete of each resource. With `-f`, a missing resource is not an error. Each path must name one resource; directories and globs are not accepted. |
-| `edit N` | Reopens action N's file and checks it. A rejected or failed action becomes a new attempt. |
-| `status [N]` | Lists every action and its state. `status N` shows one action in full: what is wrong with it, each change, the exact request, the IAM actions it needs, the result, and the resource as read back. If a request ended since the last `status` (after `^C` or a timeout in `push`), it is reported above the table with what AWS returned. |
-| `push [N...] [--timeout S] [--no-wait] [-k]` | Sends the valid actions, or only the ones you name. It waits up to 300 s for each, prints what AWS returned (a new resource's identifier and the resource as read back), and stops at the first action that does not succeed unless you add `-k`. `--no-wait` returns once a request is accepted. It is available in the interactive shell only; `exec` always waits. |
-| `push --retry N...` | Sends failed actions again unchanged, each as a new request with its own number. It takes failed actions only. To change one first, edit its file and run `push N`. `status N` still shows how the earlier attempts ended. A failed create may have left a resource behind. Its line says so, and a retry can then create a second one. |
-| `drop N...` | Takes actions out of the plan. Deleting an action's file does not do this: the action stays as a draft until the file is back or the action is dropped. |
-| `undo N` | Plans the reverse of succeeded action N, with anything else that must be reversed for that to work, in order. It plans ordinary actions and sends nothing. `status` lists them and `push` sends them. See [Undo](undo.md). |
+| `new [PATH]` | [Plan a create](#planning-a-change) |
+| `update [PATH]` | [Plan an update](#planning-a-change) of a resource, or of the one you are in |
+| `cp [SRC]` | [Plan a create](#planning-a-change) that starts from `SRC`'s settings |
+| `rm [-f] [PATH...]` | [Plan a delete](#planning-a-change) of each resource |
+| `edit N` | Reopen action N's file and check it. A rejected or failed action becomes a new attempt |
+| `status [N]` | [List every action](#checking-the-plan), or show one in full |
+| `push [N...] [--timeout S] [--no-wait] [-k]` | [Send the valid actions](#pushing), or only the ones you name |
+| `push --retry N...` | [Send failed actions again](#retrying-a-failed-action) unchanged |
+| `drop N...` | Take actions out of the plan |
+| `undo N` | [Plan the reverse](undo.md) of succeeded action N |
+
+### Planning a change
+
+- **`new`** takes a type directory (`sqs`, `logs/log-groups`) or the path of the new
+  resource (`sqs/orders` also names it). With no path, it uses the type of the directory
+  you are in. The file has one line for each setting the type takes.
+- **`update`** opens the resource's current settings. `push` changes only what you
+  changed, and deleting a line removes that setting.
+- **`cp`** takes no destination. The copy is created beside `SRC`, and you name it in the
+  file.
+- **`rm`** takes one resource per path, not directories or globs. With `-f`, a missing
+  resource is not an error.
+
+To take an action out of the plan, use `drop`. If you only delete its file, the action
+stays as a draft.
+
+### Checking the plan
+
+`status N` shows one action in full: what is wrong with it, each change, the exact
+request, the IAM actions it needs, the result, and the resource as read back.
+
+If a request ended since the last `status` (after `^C` or a timeout in `push`), `status`
+reports it above the table with what AWS returned.
+
+### Pushing
+
+`push` prints what AWS returned for each action and stops at the first one that does not
+succeed.
+
+| Option | Effect |
+|---|---|
+| `--timeout S` | Wait up to S seconds for each action (default 300) |
+| `--no-wait` | Return once a request is accepted. Interactive shell only; `exec` always waits |
+| `-k` | Keep going after an action fails |
+
+### Retrying a failed action
+
+`push --retry N` sends a failed action again as a new request with its own number. To
+change the action first, edit its file and run `push N` instead. `status N` still shows
+how the earlier attempts ended.
+
+A failed create may have left a resource behind. Its line says so, and a retry can then
+create a second one.
 
 ## Action states
 
@@ -92,3 +122,13 @@ each and reads the resource back. To reverse a pushed change, use
 - A setting that AWS never returns, such as a password, is typed into the file in
   plain text. The directory is private to you, and such a value is masked in
   `status`, the logs and the engine's records.
+
+## Plans and schemas
+
+- A later `--write` session that uses the same directory can continue the plan. Use
+  `--action-state DIR` to choose another directory.
+- `push` sends changes through Cloud Control (`CreateResource`, `UpdateResource` and
+  `DeleteResource`).
+- CloudFS gets each type's settings from CloudFormation in the selected region and caches
+  them for one day. With `--aws-emu`, it asks the emulator. An incomplete emulator schema
+  can limit which writes it supports.

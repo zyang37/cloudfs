@@ -76,8 +76,10 @@ AWS, replace `--profile` with `--aws-emu`.
 ## Documentation
 
 - **Getting started:** [installation](https://zyang37.github.io/cloudfs/getting-started/installation/), [quick start](https://zyang37.github.io/cloudfs/getting-started/quickstart/), [the AWS Emulator](https://zyang37.github.io/cloudfs/getting-started/aws-emulator/)
-- **User guide:** [commands](https://zyang37.github.io/cloudfs/usage/commands/), [directory layout](https://zyang37.github.io/cloudfs/usage/filesystem/), [reading `ls`](https://zyang37.github.io/cloudfs/usage/reading-ls/), [caching and prefetch](https://zyang37.github.io/cloudfs/usage/loading/), [scripting](https://zyang37.github.io/cloudfs/usage/scripting/), [socket sessions](https://zyang37.github.io/cloudfs/usage/socket-sessions/), [S3 event notifications](https://zyang37.github.io/cloudfs/usage/s3-notifications/), [options](https://zyang37.github.io/cloudfs/usage/options/)
+- **Examples:** [short examples for each command](https://zyang37.github.io/cloudfs/examples/)
+- **User guide:** [commands](https://zyang37.github.io/cloudfs/usage/commands/), [directory layout](https://zyang37.github.io/cloudfs/usage/filesystem/), [reading `ls`](https://zyang37.github.io/cloudfs/usage/reading-ls/), [caching and prefetch](https://zyang37.github.io/cloudfs/usage/loading/), [S3 event notifications](https://zyang37.github.io/cloudfs/usage/s3-notifications/), [options](https://zyang37.github.io/cloudfs/usage/options/)
 - **Write mode:** [planning and pushing changes](https://zyang37.github.io/cloudfs/write-mode/), [undo](https://zyang37.github.io/cloudfs/write-mode/undo/)
+- **Agents and scripts:** [overview](https://zyang37.github.io/cloudfs/agent-native/), [`cfs exec`](https://zyang37.github.io/cloudfs/examples/exec/), [socket sessions](https://zyang37.github.io/cloudfs/usage/socket-sessions/)
 - **Developer guide:** [development](https://zyang37.github.io/cloudfs/developer-guide/development/), [architecture](https://zyang37.github.io/cloudfs/developer-guide/architecture/)
 
 ## Paper

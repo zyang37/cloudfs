@@ -45,7 +45,8 @@ in every region.
 
 ## Next steps
 
+- [Examples](../examples/index.md): short examples for each command.
 - [Commands](../usage/commands.md): every command and its options.
 - [Directory layout](../usage/filesystem.md): the path of each service and resource type.
-- [Scripting](../usage/scripting.md): run commands from scripts with `exec`.
+- [Agent Native](../agent-native/index.md): run commands from agents and scripts.
 - [Write mode](../write-mode/index.md): create, update and delete resources.

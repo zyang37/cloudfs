@@ -58,7 +58,7 @@ cfs shell
     `ls`, `cd`, `cat`, `find` and `grep` work the same on every service,
     where the AWS CLI has a different command for each.
 
-    [:octicons-arrow-right-24: Commands](usage/commands.md)
+    [:octicons-arrow-right-24: Examples](examples/index.md)
 
 -   :material-lightning-bolt-outline:{ .lg .middle } **Adaptive prefetching**
 
@@ -117,8 +117,9 @@ lists the path of each service.
 ## Start here
 
 - Browse an AWS account: [Quick start](getting-started/quickstart.md)
+- Learn the commands: [Examples](examples/index.md)
 - Try CloudFS without an AWS account: [AWS Emulator](getting-started/aws-emulator.md)
-- CloudFS for AI agents: [Scripting](usage/scripting.md) and [Socket sessions](usage/socket-sessions.md)
+- CloudFS for AI agents: [Agent Native](agent-native/index.md)
 
 ## Paper
 

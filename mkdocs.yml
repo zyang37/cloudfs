@@ -19,22 +19,50 @@ validation:
 
 nav:
   - Home: index.md
-  - Getting Started:
-      - getting-started/installation.md
-      - getting-started/quickstart.md
-      - getting-started/aws-emulator.md
   - User Guide:
-      - usage/commands.md
-      - usage/filesystem.md
-      - usage/reading-ls.md
-      - usage/loading.md
-      - usage/scripting.md
-      - usage/socket-sessions.md
-      - usage/s3-notifications.md
-      - usage/options.md
-  - Write Mode:
-      - write-mode/index.md
-      - write-mode/undo.md
+      - Quick Start:
+          - getting-started/installation.md
+          - First session: getting-started/quickstart.md
+          - getting-started/aws-emulator.md
+      - Read Mode:
+          - examples/index.md
+          - Browse:
+              - ls: examples/ls.md
+              - cd and pwd: examples/cd.md
+              - tree: examples/tree.md
+          - Inspect:
+              - cat: examples/cat.md
+              - Metrics: examples/metrics.md
+              - stat: examples/stat.md
+          - Search:
+              - find: examples/find.md
+              - grep: examples/grep.md
+              - Patterns: examples/patterns.md
+          - Trace:
+              - Links: examples/links.md
+              - rel: examples/rel.md
+              - history: examples/history.md
+      - Write Mode:
+          - write-mode/index.md
+          - new: examples/new.md
+          - update: examples/update.md
+          - cp: examples/cp.md
+          - rm: examples/rm.md
+          - undo: write-mode/undo.md
+      - Agent Native:
+          - agent-native/index.md
+          - cfs exec: examples/exec.md
+          - Saved sessions: examples/sessions.md
+          - usage/socket-sessions.md
+          - JSON output: examples/json.md
+      - Reference:
+          - usage/index.md
+          - usage/commands.md
+          - usage/options.md
+          - usage/filesystem.md
+          - usage/reading-ls.md
+          - usage/loading.md
+          - usage/s3-notifications.md
   - Developer Guide:
       - developer-guide/index.md
       - developer-guide/development.md
