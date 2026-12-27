@@ -7,16 +7,20 @@ hide:
 
 <div class="cfs-hero" markdown>
 
-<img class="cfs-logo" src="assets/logo.svg" alt="" width="92" height="77">
+<div class="cfs-title" markdown>
 
-# Cloud as Filesystem
+<img class="cfs-logo" src="assets/logo.svg" alt="" width="48" height="40">
+
+# <span>Cloud</span> as <span>F</span>ile<span>s</span>ystem
+
+</div>
 
 Manage your cloud infrastructure as simply as your files.
 { .cfs-lead }
 
 <div class="cfs-actions" markdown>
 
-[:material-rocket-launch-outline: Get started](getting-started/quickstart.md){ .md-button .md-button--primary }
+[:material-rocket-launch-outline: Get started](getting-started/installation.md){ .md-button .md-button--primary }
 [:simple-arxiv: Paper](https://arxiv.org/abs/2612.23711){ .md-button }
 [:fontawesome-brands-github: GitHub](https://github.com/zyang37/cloudfs){ .md-button }
 
@@ -60,9 +64,8 @@ cfs shell
 
     ---
 
-    CloudFS reads ahead between commands, starting with what is near your
-    current directory and what you visited recently. Moving around feels
-    almost like a local filesystem.
+    CloudFS loads nearby and recently visited directories ahead of time
+    to provide a smooth browsing experience.
 
     [:octicons-arrow-right-24: Caching and prefetch](usage/loading.md#prefetch)
 
@@ -71,8 +74,8 @@ cfs shell
     ---
 
     `new`, `update` and `rm` resolve the resource type from the path and
-    generate a template for the operation. `push` sends it, and `status`
-    tracks every operation, including those still in progress.
+    generate an operation template. `push` sends it, and `status` tracks its
+    progress.
 
     [:octicons-arrow-right-24: Write mode](write-mode/index.md)
 

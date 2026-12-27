@@ -1,6 +1,8 @@
-/* The site's colors, and the home page (docs/index.md). */
+/* The site's colors, the header (docs/overrides/partials/header.html), and the home page
+   (docs/index.md). */
 
 [data-md-color-scheme="default"] {
+  --cfs-header: #fffc;
   --cfs-hero: #f1f4f9;
   --cfs-line: #cfd6e0;
   --cfs-text: #3a4454;
@@ -9,6 +11,7 @@
 }
 
 [data-md-color-scheme="slate"] {
+  --cfs-header: #0d1017d9;
   --cfs-hero: #0d1017;
   --cfs-line: #343f50;
   --cfs-text: #c9d1dc;
@@ -18,6 +21,187 @@
 
 [data-md-color-scheme][data-md-color-primary] {
   --md-typeset-a-color: var(--cfs-accent);
+}
+
+/* The logo comes in both color schemes; show the one that matches. */
+[data-md-color-scheme="default"] .cfs-dark,
+[data-md-color-scheme="slate"] .cfs-light {
+  display: none;
+}
+
+/* The header: one row, translucent over the page as it scrolls. The blur is on a
+   pseudo-element because on the header itself it would confine the full-screen search. */
+.md-header {
+  border-bottom: 1px solid var(--cfs-line);
+  background: none;
+  box-shadow: none;
+  color: var(--cfs-text);
+}
+
+.md-header::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--cfs-header);
+  backdrop-filter: blur(12px);
+  content: "";
+}
+
+.md-header__inner {
+  height: 3rem;
+}
+
+.md-header__button.md-icon {
+  margin: 0;
+}
+
+.cfs-brand {
+  display: block;
+  flex-shrink: 0;
+  margin: 0 auto 0 0.4rem;
+}
+
+.cfs-brand img {
+  width: auto;
+  height: 1.35rem;
+}
+
+.md-header .md-tabs {
+  z-index: auto;
+  width: auto;
+  overflow: visible;
+  border: 0;
+  background: none;
+  color: var(--cfs-strong);
+}
+
+.md-header .md-tabs .md-grid {
+  margin: 0;
+}
+
+.md-header .md-tabs__item {
+  height: auto;
+}
+
+.md-header .md-tabs__link {
+  margin: 0;
+  color: var(--cfs-text);
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.md-header .md-tabs__item--active .md-tabs__link,
+.md-header .md-tabs__link:is(:hover, :focus) {
+  color: var(--cfs-strong);
+  opacity: 1;
+}
+
+.md-header .md-tabs__item--active .md-tabs__link {
+  color: var(--cfs-accent);
+}
+
+/* GitHub: the icon, then the version, stars and forks on one line. */
+.md-header .cfs-source {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem;
+  line-height: 1;
+}
+
+.cfs-source__icon svg {
+  display: block;
+  height: 1.2rem;
+  fill: currentcolor;
+}
+
+.md-header .cfs-source .md-source__repository {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.md-header .cfs-source .md-source__facts {
+  margin: 0;
+}
+
+.md-header .cfs-source :is(.cfs-version, .md-source__facts) {
+  font-size: 0.6rem;
+  opacity: 0.85;
+}
+
+/* The version comes from javascripts/version.js, not the theme. */
+.md-header .cfs-source .md-source__facts .md-source__fact--version,
+.cfs-version[hidden] {
+  display: none;
+}
+
+/* A phone has room only for the icon. */
+@media screen and (max-width: 59.984375em) {
+  .md-header .cfs-source :is(.cfs-version, .md-source__repository) {
+    display: none;
+  }
+}
+
+/* Keep the color scheme button while searching, so the row does not shift. */
+[data-md-toggle="search"]:checked ~ .md-header .md-header__option {
+  max-width: 100%;
+  opacity: 1;
+}
+
+/* The search box is a small pill that opens leftward, over the tabs. */
+@media screen and (min-width: 60em) {
+  .md-header .md-search {
+    width: 7.4rem;
+    height: 1.8rem;
+    margin: 0 0.4rem 0 0.8rem;
+    padding: 0;
+  }
+
+  .md-header .md-search__inner {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 2;
+    float: none;
+    width: 100%;
+    padding: 0;
+  }
+
+  .md-header .md-search__form {
+    border-radius: 0.4rem;
+    background: var(--cfs-hero);
+  }
+
+  .md-header :is(.md-search__input, .md-search__suggest) {
+    font-size: 0.7rem;
+  }
+
+  .md-header .md-search__input::placeholder,
+  .md-header .md-search__input + .md-search__icon {
+    color: var(--cfs-text);
+  }
+
+  /* The key that opens search. */
+  .md-header .md-search__form::after {
+    position: absolute;
+    top: 0.4rem;
+    right: 0.4rem;
+    width: 1rem;
+    border: 1px solid var(--cfs-line);
+    border-radius: 0.2rem;
+    background: var(--md-default-bg-color);
+    font-size: 0.55rem;
+    line-height: 0.9rem;
+    text-align: center;
+    pointer-events: none;
+    content: "/";
+  }
+
+  [data-md-toggle="search"]:checked ~ .md-header .md-search__form::after {
+    display: none;
+  }
 }
 
 /* The hero is as wide as the window; clip what a scrollbar makes it overhang. */
@@ -36,6 +220,12 @@
   display: none;
 }
 
+/* One column for everything below the hero, so the cards, tree and citation line up. */
+.md-content__inner:has(.cfs-hero) {
+  width: min(50rem, 100% - 1.6rem);
+  margin-inline: auto;
+}
+
 .cfs-hero {
   margin: 0 calc(50% - 50vw) 2rem;
   padding: 1.6rem 1rem 0.8rem;
@@ -45,20 +235,40 @@
   text-align: center;
 }
 
-.cfs-hero .cfs-logo {
+/* The icon and the title, side by side, sized together to stay on one line. */
+.md-typeset .cfs-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  margin: 1.4rem 0 0.9rem;
+  font-size: clamp(1.2rem, 7.6vw, 2.7rem);
+}
+
+.cfs-title > p {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.cfs-title .cfs-logo {
   display: block;
-  width: 4.6rem;
-  margin: 0 auto 1rem;
+  width: 1.4em;
+  height: auto;
 }
 
 .md-typeset .cfs-hero h1 {
-  margin: 0 0 0.8rem;
+  margin: 0;
   color: var(--cfs-strong);
-  font-size: clamp(1.7rem, 5vw, 2.7rem);
+  font-size: 1em;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.1;
   text-wrap: balance;
+}
+
+/* The letters of "CloudFS" in the title, in the orange of the icon beside it. */
+.cfs-title h1 span {
+  color: #ff7a45;
 }
 
 .cfs-hero .headerlink {
@@ -67,8 +277,10 @@
 
 .md-typeset .cfs-hero .cfs-lead {
   max-width: 32rem;
-  margin: 0 auto 1.4rem;
-  font-size: 0.95rem;
+  margin: 0 auto 1.6rem;
+  color: var(--cfs-strong);
+  font-size: clamp(0.9rem, 3vw, 1.1rem);
+  line-height: 1.4;
   text-wrap: balance;
 }
 
@@ -106,10 +318,21 @@
   color: var(--cfs-hero);
 }
 
-/* As wide as the row of buttons, so the box of commands below it lines up with them. */
+/* The buttons fill the row, so the box of commands below lines up with them. */
 .cfs-actions {
   width: fit-content;
+  max-width: 100%;
   margin: 0 auto;
+}
+
+.cfs-actions > p {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.md-typeset .cfs-actions .md-button {
+  flex-grow: 1;
+  justify-content: center;
 }
 
 /* The install and start commands, in a box outlined like the buttons above. */
@@ -179,14 +402,25 @@
   border-radius: 0.4rem;
 }
 
+.md-typeset .cfs-features.grid.cards > ul > li {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* The links line up at the bottom, however long the text above them. */
+.md-typeset .cfs-features.grid.cards > ul > li > p:last-child {
+  margin-top: auto;
+}
+
 .md-typeset .cfs-features .twemoji {
   color: var(--cfs-accent);
 }
 
 /* The annotated tree: <b> a directory or link, <s> the branches, <i> a note. */
 .md-typeset .cfs-tree {
-  max-width: 46rem;
-  margin: 1.2rem auto;
+  margin: 1.2rem 0;
   padding: 0.9rem 1.1rem;
   overflow-x: auto;
   border: 1px solid var(--cfs-line);

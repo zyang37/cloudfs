@@ -1,0 +1,28 @@
+{#-
+  Replaces the theme's header with a single row: logo, tabs, search, color scheme, GitHub.
+  Based on partials/header.html in mkdocs-material 9.8.
+-#}
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="{{ lang.t('header') }}">
+    <label class="md-header__button md-icon" for="__drawer">
+      {% include ".icons/material/menu.svg" %}
+    </label>
+    <a href="{{ nav.homepage.url | url }}" title="{{ config.site_name | e }}" class="cfs-brand" aria-label="{{ config.site_name }}" data-md-component="logo">
+      <img class="cfs-light" src="{{ 'assets/wordmark-light.svg' | url }}" alt="" width="190" height="40">
+      <img class="cfs-dark" src="{{ 'assets/wordmark-dark.svg' | url }}" alt="" width="190" height="40">
+    </a>
+    {% include "partials/tabs.html" %}
+    <label class="md-header__button md-icon" for="__search">
+      {% include ".icons/material/magnify.svg" %}
+    </label>
+    {% include "partials/search.html" %}
+    {% include "partials/palette.html" %}
+    {% include "partials/javascripts/palette.html" %}
+    <a href="{{ config.repo_url }}" title="GitHub" class="md-source cfs-source" aria-label="GitHub" data-md-component="source">
+      <span class="cfs-source__icon">{% include ".icons/" ~ config.theme.icon.repo ~ ".svg" %}</span>
+      <span class="md-source__fact md-source__fact--version cfs-version" hidden></span>
+      {# The theme adds the stars and forks to the last element. #}
+      <div class="md-source__repository"></div>
+    </a>
+  </nav>
+</header>

@@ -7,6 +7,7 @@ edit_uri: edit/main/docs/
 docs_dir: docs
 exclude_docs: |
   /assets/make_demo.py
+  /overrides/
 strict: true
 
 # Every link between pages, and every #anchor, must resolve.
@@ -41,6 +42,7 @@ nav:
 
 theme:
   name: material
+  custom_dir: docs/overrides
   language: en
   logo: assets/logo.svg
   favicon: assets/logo.svg
@@ -52,14 +54,14 @@ theme:
       primary: white
       accent: deep orange
       toggle:
-        icon: material/brightness-7
+        icon: material/weather-night
         name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
       primary: black
       accent: deep orange
       toggle:
-        icon: material/brightness-4
+        icon: material/weather-sunny
         name: Switch to light mode
   features:
     - content.action.edit
@@ -71,6 +73,7 @@ theme:
     - navigation.instant.progress
     - navigation.sections
     - navigation.tabs
+    - navigation.tabs.sticky
     - navigation.top
     - navigation.tracking
     - search.highlight
@@ -83,6 +86,10 @@ plugins:
 
 extra_css:
   - stylesheets/extra.css
+
+extra_javascript:
+  - path: javascripts/version.js
+    defer: true
 
 markdown_extensions:
   - abbr
