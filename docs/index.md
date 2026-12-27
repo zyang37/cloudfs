@@ -18,6 +18,14 @@ Manage your cloud infrastructure as simply as your files.
 [:simple-arxiv: Paper](https://arxiv.org/abs/2612.23711){ .md-button }
 [:fontawesome-brands-github: GitHub](https://github.com/zyang37/cloudfs){ .md-button }
 
+<div class="cfs-install" markdown>
+
+```sh
+uv tool install cloudfs-cli
+```
+
+</div>
+
 <picture class="cfs-demo cfs-demo--light">
   <source srcset="assets/demo-browse-light.png" media="(prefers-reduced-motion: reduce)">
   <img src="assets/demo-browse-light.gif" loading="lazy" width="1648" height="724" alt="Listing EC2 instances, SQS queues, S3 buckets and Lambda functions takes a different AWS CLI command for each: ec2 describe-instances, sqs list-queues, s3 ls and lambda list-functions. CloudFS lists the services in a region with ls, then uses ls, ll and cd for all of them.">
