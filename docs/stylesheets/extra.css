@@ -106,6 +106,43 @@
   color: var(--cfs-hero);
 }
 
+/* The install command: an outlined pill like the buttons above it. */
+.md-typeset .cfs-install {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.6rem auto 0;
+  text-align: left;
+}
+
+.md-typeset .cfs-install .highlight,
+.md-typeset .cfs-install pre {
+  margin: 0;
+}
+
+.md-typeset .cfs-install pre > code {
+  padding: 0.55rem 2.6rem 0.55rem 1rem;
+  border: 1px solid var(--cfs-line);
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--cfs-strong);
+  font-size: 0.8rem;
+}
+
+/* The prompt is drawn, so the copy button leaves it out. */
+.md-typeset .cfs-install pre > code > span::before {
+  content: "$ ";
+  color: var(--cfs-accent);
+  user-select: none;
+}
+
+.md-typeset .cfs-install .md-code__nav,
+.md-typeset .cfs-install :hover > .md-code__nav {
+  top: 50%;
+  right: 0.4rem;
+  transform: translateY(-50%);
+  background: transparent;
+}
+
 /* Each demo comes in both color schemes; show the one that matches. */
 .cfs-demo {
   display: block;
