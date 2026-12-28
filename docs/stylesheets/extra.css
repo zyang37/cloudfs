@@ -8,6 +8,8 @@
   --cfs-text: #3a4454;
   --cfs-strong: #0d1017;
   --cfs-accent: #c8430f;
+  --cfs-edge: #0d101714;
+  --cfs-shadow: #0d101738;
 }
 
 [data-md-color-scheme="slate"] {
@@ -17,6 +19,8 @@
   --cfs-text: #c9d1dc;
   --cfs-strong: #fff;
   --cfs-accent: #ff7a45;
+  --cfs-edge: #ffffff1f;
+  --cfs-shadow: #000c;
 }
 
 [data-md-color-scheme][data-md-color-primary] {
@@ -381,8 +385,8 @@
 /* Each demo comes in both color schemes; show the one that matches. */
 .cfs-demo {
   display: block;
-  max-width: 36rem;
-  margin: 1.4rem auto;
+  max-width: 28rem;
+  margin: 1.6rem auto;
 }
 
 [data-md-color-scheme="default"] .cfs-demo--dark,
@@ -394,8 +398,8 @@
   display: block;
   width: 100%;
   height: auto;
-  border: 1px solid var(--cfs-line);
-  border-radius: 0.4rem;
+  border-radius: 0.6rem;
+  box-shadow: 0 0 0 1px var(--cfs-edge), 0 0.2rem 0.5rem #0d10170d, 0 1rem 2.4rem -0.6rem var(--cfs-shadow);
 }
 
 .md-typeset .grid.cards > ul > li {
@@ -420,7 +424,9 @@
 
 /* The annotated tree: <b> a directory or link, <s> the branches, <i> a note. */
 .md-typeset .cfs-tree {
-  margin: 1.2rem 0;
+  width: fit-content;
+  max-width: 100%;
+  margin: 1.2rem auto;
   padding: 0.9rem 1.1rem;
   overflow-x: auto;
   border: 1px solid var(--cfs-line);

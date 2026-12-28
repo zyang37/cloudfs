@@ -126,6 +126,7 @@ def cloudfs(setup: Callable[[FakeFactory], None], *commands: str, **options) -> 
 # --- drawing ----------------------------------------------------------------------
 SCALE = 2  # every size below is in points; the GIF has twice as many pixels
 W, PAD, ROW, ROWS = 824, 24, 20, 14
+NARROW = 640  # the width without a task
 TITLED, PLAIN = 74, 52  # the header's height, with a task and note above the terminal or only the tabs
 THEMES = {
     "light": {"window": "#ffffff", "panel": "#f1f3f6", "pill": "#ffffff", "line": "#e4e7ec", "faint": "#b9c0cc",
@@ -209,8 +210,18 @@ def spans(text: str, rules: list[tuple[str, str, bool]], tone: str) -> list[tupl
     return [*found, (at, text[at:], tone, False)]
 
 
-def draw_line(d: ImageDraw.ImageDraw, x: float, y: float, text: str, prompt: int) -> None:
-    """One row of the terminal, `y` being its middle."""
+def wrap_command(line: tuple[str, int], cols: int) -> list[tuple[str, int, int, int]]:
+    """The rows a line takes, as (text, prompt, first column, end column), broken between words."""
+    text, prompt = line
+    rows, at = [], 0
+    while prompt and len(text) - at > cols and (cut := text.rfind(" ", at + prompt, at + cols + 1) + 1):
+        rows.append((text, prompt, at, cut))
+        at = cut
+    return [*rows, (text, prompt, at, len(text))]
+
+
+def draw_line(d: ImageDraw.ImageDraw, x: float, y: float, text: str, prompt: int, first: int, end: int) -> None:
+    """One row of the terminal, `y` being its middle: `text` from column `first` to `end`."""
     if prompt:
         path = re.match(r"(cloudfs:)(.*)(\$ )$", text[:prompt])
         parts = [(0, path[1], "muted", False), (len(path[1]), path[2], "orange", False),
@@ -226,6 +237,8 @@ def draw_line(d: ImageDraw.ImageDraw, x: float, y: float, text: str, prompt: int
                 d.line(xy(left if char == "─" else middle, y, left + CELL, y), color["faint"], SCALE)
         parts = [(branches + column, *rest) for column, *rest in spans(text[branches:], OUTPUT, "text")]
     for column, part, tone, bold in parts:
+        part = part[max(first - column, 0):max(end - column, 0)]
+        column = max(column, first) - first
         d.text(xy(x + column * CELL, y), part, color[tone], MONO_BOLD if bold else MONO, anchor="lm")
 
 
@@ -290,29 +303,34 @@ def to_palette(frames: list[Image.Image]) -> list[Image.Image]:
     return drawn
 
 
-def draw(task: str, pane: Pane) -> Image.Image:
+def draw(task: str, pane: Pane, slide: float = 0) -> Image.Image:
     """The task and a note on top, beside the two interfaces as tabs, and the terminal under them.
-    Without a task, the header is only the tabs."""
-    header = TITLED if task else PLAIN
-    img = Image.new("RGB", (W * SCALE, (header + 14 + ROWS * ROW + 16) * SCALE), color["window"])
+    Without a task, the window is narrower and the header is only the tabs. `slide` is how many
+    tabs left of its place the highlight still is."""
+    header, width = (TITLED, W) if task else (PLAIN, NARROW)
+    img = Image.new("RGB", (width * SCALE, (header + 14 + ROWS * ROW + 16) * SCALE), color["window"])
     d = ImageDraw.Draw(img)
     tab, top = 78, (header - 32) / 2
-    left = W - PAD - 2 * tab - 6 if task else PAD
+    left = W - PAD - 2 * tab - 6 if task else (width - 2 * tab - 6) / 2
     if task:
         d.text(xy(PAD, 27), task, color["bright"], TITLE, anchor="lm")
         d.text(xy(PAD, 49), pane.note, color["muted"], NOTE, anchor="lm")
+    else:
+        for n in range(3):  # window buttons
+            box(img, PAD + n * 17, header / 2 - 5, 10, 10, 5, "line")
     box(img, left, top, 2 * tab + 6, 32, 9, "panel")
+    place = [name for name, _ in TABS].index(pane.name) - slide
+    box(img, left + 3 + place * tab, top + 3, tab, 26, 6.5, "pill")
     for n, (name, accent) in enumerate(TABS):
         x, shown = left + 3 + n * tab, name == pane.name
-        if shown:
-            box(img, x, top + 3, tab, 26, 6.5, "pill")
         d.text(xy(x + tab / 2, top + 16), name, color[accent if shown else "muted"], TAB, anchor="mm")
-    d.line(xy(0, header, W, header), color["line"], SCALE)
-    rows = pane.lines[-ROWS:]
-    for row, (text, prompt) in enumerate(rows):
-        draw_line(d, PAD, header + 14 + (row + 0.5) * ROW, text, prompt)
+    if task:
+        d.line(xy(0, header, W, header), color["line"], SCALE)
+    rows = [row for line in pane.lines for row in wrap_command(line, pane.cols)][-ROWS:]
+    for n, row in enumerate(rows):
+        draw_line(d, PAD, header + 14 + (n + 0.5) * ROW, *row)
     if pane.typing and rows:
-        box(img, PAD + len(rows[-1][0]) * CELL + 1, header + 14 + (len(rows) - 1) * ROW + 2, CELL, ROW - 4, 1.5, "muted")
+        box(img, PAD + (rows[-1][3] - rows[-1][2]) * CELL + 1, header + 14 + (len(rows) - 1) * ROW + 2, CELL, ROW - 4, 1.5, "muted")
     if pane.bucket:
         draw_bucket(img, W - PAD - 94, header + 22, pane)
     return img
@@ -326,13 +344,16 @@ class Film:
         self.times: list[int] = []
         self.pane: Pane
 
-    def shot(self, ms: int) -> None:
-        self.frames.append(draw(self.task, self.pane))
+    def shot(self, ms: int, slide: float = 0) -> None:
+        self.frames.append(draw(self.task, self.pane, slide))
         self.times.append(ms)
 
     def start(self, pane: Pane) -> None:
         self.pane = pane
-        self.shot(900)
+        if self.frames and not self.task:
+            for slide in (0.85, 0.55, 0.3, 0.12, 0.03):
+                self.shot(40, slide)
+        self.shot(500 if not self.task else 900)
 
     def run(self, command: str, output: str = "", *, prompt: str = "$ ",
             at_once: int = 100) -> None:
@@ -369,13 +390,13 @@ class Film:
 
 def browse() -> Film:
     film = Film("")
-    film.start(Pane("AWS CLI", 96))
+    film.start(Pane("AWS CLI", 76))
     for command, output in AWS_LISTS:
         film.run(command, output)
         film.shot(700)
     film.shot(2200)
 
-    film.start(Pane("CloudFS", 96))
+    film.start(Pane("CloudFS", 76))
     for prompt, command, output in cloudfs(
             account.setup, "ls", "ll ec2/instances", "ls sqs", "ls s3", "cd lambda/functions", "ls",
             catalog=True, explorer=True, budget=200, service_apis="all"):
