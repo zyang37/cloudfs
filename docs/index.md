@@ -51,43 +51,41 @@ cfs shell
 
 <div class="grid cards cfs-features" markdown>
 
--   :material-console:{ .lg .middle } **Commands you already know**
+-   :material-console:{ .lg .middle } **Familiar shell commands**
 
     ---
 
-    `ls`, `cd`, `cat`, `find` and `grep` work the same on every service,
-    where the AWS CLI has a different command for each.
+    Browse cloud resources with familiar commands (`ls`, `cd`, `cat`, `find`,
+    `grep`) instead of service-specific commands in native cloud CLIs.
 
     [:octicons-arrow-right-24: Examples](examples/index.md)
 
--   :material-lightning-bolt-outline:{ .lg .middle } **Adaptive prefetching**
+-   :material-lightning-bolt-outline:{ .lg .middle } **Live infrastructure view**
 
     ---
 
-    CloudFS loads nearby and recently visited directories ahead of time
-    to provide a smooth browsing experience.
+    On-demand discovery via cloud read APIs, automatic refresh of active
+    directories, and background prefetching for smooth browsing.
 
     [:octicons-arrow-right-24: Caching and prefetch](usage/loading.md#prefetch)
 
--   :material-file-edit-outline:{ .lg .middle } **Writes from a template**
+-   :material-file-edit-outline:{ .lg .middle } **Structured write workflow**
 
     ---
 
-    `new`, `update` and `rm` resolve the resource type from the path and
-    generate an operation template. `push` sends it, and `status` tracks its
-    progress.
+    Auto-generated operation templates (`new`, `update`, `rm`), staged apply
+    (`push`), and built-in progress tracking (`status`).
 
     [:octicons-arrow-right-24: Write mode](write-mode/index.md)
 
 </div>
 
-## Your account as a directory tree
+## Your cloud infrastructure as a directory tree
 
 Regions, services and resources are directories. Configuration is a JSON file, and
-a relationship between two resources is a link. This is part of a sample account:
+a relationship between two resources is a link.
 
 <pre class="cfs-tree" tabindex="0">
-<b>/</b>
 <s>├── </s><b>global/</b>                                                      <i># services without a region</i>
 <s>│   └── </s><b>iam/roles/</b>
 <s>│       └── </s><b>process-orders-role/</b>
@@ -110,9 +108,6 @@ a relationship between two resources is a link. This is part of a sample account
 <s>            ├── </s>metadata.json
 <s>            └── </s><b class="cfs-link">role</b> -&gt; /global/iam/roles/process-orders-role    <i># link to its IAM role</i>
 </pre>
-
-Run `tree` in any directory to see your own. [Directory layout](usage/filesystem.md)
-lists the path of each service.
 
 ## Start here
 
