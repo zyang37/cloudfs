@@ -499,3 +499,74 @@
   color: var(--md-default-fg-color--lighter);
   font-style: italic;
 }
+
+/* The blog's list of posts: one column of cards, each a link to its post. */
+.md-content__inner:has(.cfs-blog-lead) {
+  width: min(38rem, 100% - 1.6rem);
+  margin-inline: auto;
+  padding-top: 1.6rem;
+}
+
+.md-typeset:has(.cfs-blog-lead) h1 {
+  margin-bottom: 0.4rem;
+  color: var(--cfs-strong);
+  font-size: 2.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.md-typeset .cfs-blog-lead {
+  margin: 0 0 2rem;
+  color: var(--cfs-text);
+  font-size: 0.95rem;
+}
+
+.md-post--excerpt {
+  position: relative;
+  margin-bottom: 1rem;
+  padding: 1.2rem 1.4rem;
+  border: 1px solid var(--cfs-line);
+  border-radius: 0.6rem;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.md-post--excerpt:is(:hover, :focus-within) {
+  border-color: var(--cfs-accent);
+  box-shadow: 0 1rem 2rem -1rem var(--cfs-shadow);
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-post--excerpt {
+    transition: none;
+  }
+
+  .md-post--excerpt:is(:hover, :focus-within) {
+    transform: none;
+  }
+}
+
+.md-post--excerpt .md-post__header {
+  min-height: 0;
+}
+
+.md-post--excerpt .md-post__content h2 {
+  margin: 0.3rem 0 0.4rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.md-post--excerpt .md-post__content h2 a {
+  color: var(--cfs-strong);
+}
+
+/* The title's link covers the card. */
+.md-post--excerpt .md-post__content h2 a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.md-post--excerpt .md-post__content > :last-child {
+  margin-bottom: 0;
+}
