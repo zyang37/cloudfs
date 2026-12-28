@@ -67,6 +67,7 @@ nav:
       - developer-guide/index.md
       - developer-guide/development.md
       - developer-guide/architecture.md
+  - Blog: blog/index.md
 
 theme:
   name: material
@@ -111,6 +112,10 @@ theme:
 
 plugins:
   - search
+  - blog:
+      archive: false
+      categories: false
+      post_url_format: "{slug}"
 
 extra_css:
   - stylesheets/extra.css

@@ -21,7 +21,7 @@ CloudWatch metric.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/zyang37/cloudfs/main/docs/assets/demo-browse-dark.gif">
-  <img src="https://raw.githubusercontent.com/zyang37/cloudfs/main/docs/assets/demo-browse-light.gif" width="824" alt="Listing EC2 instances, SQS queues, S3 buckets and Lambda functions takes a different AWS CLI command for each: ec2 describe-instances, sqs list-queues, s3 ls and lambda list-functions. CloudFS lists the services in a region with ls, then uses ls, ll and cd for all of them.">
+  <img src="https://raw.githubusercontent.com/zyang37/cloudfs/main/docs/assets/demo-browse-light.gif" width="640" alt="Listing EC2 instances, SQS queues, S3 buckets and Lambda functions takes a different AWS CLI command for each: ec2 describe-instances, sqs list-queues, s3 ls and lambda list-functions. CloudFS lists the services in a region with ls, then uses ls, ll and cd for all of them.">
 </picture>
 
 ## Quick start
