@@ -19,9 +19,12 @@ from prompt_toolkit import PromptSession
 from prompt_toolkit.application import get_app_session
 from prompt_toolkit.completion import CompleteEvent, Completer, Completion
 from prompt_toolkit.document import Document
+from prompt_toolkit.enums import DEFAULT_BUFFER
+from prompt_toolkit.filters import has_focus
 from prompt_toolkit.formatted_text import ANSI
 from prompt_toolkit.history import History
 from prompt_toolkit.key_binding import KeyBindings, KeyPressEvent
+from prompt_toolkit.keys import Keys
 from prompt_toolkit.patch_stdout import patch_stdout
 from prompt_toolkit.shortcuts import CompleteStyle
 
@@ -125,20 +128,6 @@ class ShellCompleter(Completer):
         return out
 
 
-def _key_bindings() -> KeyBindings:
-    keys = KeyBindings()
-
-    @keys.add("c-c")
-    @keys.add("<sigint>")
-    def interrupt(event: KeyPressEvent) -> None:  # ^C after what was typed, as a shell shows it
-        buffer = event.current_buffer
-        buffer.cursor_position = len(buffer.text)
-        buffer.insert_text("^C")
-        event.app.exit(exception=KeyboardInterrupt)
-
-    return keys
-
-
 class LineEditor:
     """Reads the interactive shell's lines on a terminal, with the history in
     `history_path`."""
@@ -148,6 +137,7 @@ class LineEditor:
         saved = load_history(history_path)
         self._path = None if saved is None else history_path
         self._history = _Lines(saved or [])
+        self._pasted = ""  # what a paste of several lines has still to give
         output = get_app_session().output
         # Nothing drawn here needs the cursor's position, and asking a terminal
         # that does not answer prints a warning.
@@ -155,7 +145,35 @@ class LineEditor:
             output.enable_cpr = False
         self._session: PromptSession[str] = PromptSession(
             history=self._history, completer=ShellCompleter(sh), complete_style=CompleteStyle.READLINE_LIKE,
-            complete_while_typing=False, enable_suspend=True, key_bindings=_key_bindings())
+            complete_while_typing=False, enable_suspend=True, key_bindings=self._key_bindings())
+
+    def _key_bindings(self) -> KeyBindings:
+        keys = KeyBindings()
+
+        @keys.add("c-c")
+        @keys.add("<sigint>")
+        def interrupt(event: KeyPressEvent) -> None:  # ^C after what was typed, as a shell shows it
+            buffer = event.current_buffer
+            buffer.cursor_position = len(buffer.text)
+            buffer.insert_text("^C")
+            event.app.exit(exception=KeyboardInterrupt)
+
+        @keys.add(Keys.BracketedPaste, filter=has_focus(DEFAULT_BUFFER))
+        def paste(event: KeyPressEvent) -> None:  # each pasted line is a command, not one long one
+            buffer = event.current_buffer
+            first, newline, rest = event.data.replace("\r\n", "\n").replace("\r", "\n").partition("\n")
+            if not newline:
+                buffer.insert_text(first)
+                return
+            self._pasted = rest + buffer.document.text_after_cursor
+            buffer.document = Document(buffer.document.text_before_cursor + first)
+            buffer.validate_and_handle()
+
+        return keys
+
+    def discard(self) -> None:
+        """Drop the pasted lines not run yet (^C while a command ran)."""
+        self._pasted = ""
 
     def read(self) -> str:
         """One line at the prompt, in color when the shell colors (Shell.color).
@@ -163,14 +181,16 @@ class LineEditor:
         above the prompt, which is redrawn with what was typed. Raises EOFError
         (^D) and KeyboardInterrupt (^C)."""
         message = ANSI(self.sh.styled_prompt())
+        # The next pasted line runs as it is; an unfinished last one can still be edited.
+        line, newline, self._pasted = self._pasted.partition("\n")
         # A log sent to a file or a pipe stays where it goes.
         logs = [x for x in self.sh.guard.listeners if isinstance(x, DebugLog) and style.isatty(x.stream)]
         if not logs:
-            return self._session.prompt(message)
+            return self._session.prompt(message, default=line, accept_default=bool(newline))
         with patch_stdout(raw=True):  # sys.stdout now writes above the prompt; raw: colors pass through
             streams = [log.redirect(sys.stdout) for log in logs]
             try:
-                return self._session.prompt(message)
+                return self._session.prompt(message, default=line, accept_default=bool(newline))
             finally:
                 for log, stream in zip(logs, streams):
                     log.redirect(stream)

@@ -78,6 +78,42 @@ def test_control_c_and_control_d_end_a_read_as_input_does(tmp_path):
     assert "^C" in screen.getvalue()
 
 
+def paste(text):
+    return f"\x1b[200~{text}\x1b[201~"  # as a terminal marks pasted text
+
+
+def test_each_pasted_line_is_read_on_its_own_and_an_unfinished_one_can_be_edited(tmp_path):
+    with terminal() as (keys, _):
+        editor = LineEditor(shell(), tmp_path / "history")
+        keys.send_text(paste("pwd\r\ncd sqs\n\nls"))
+        assert [editor.read(), editor.read(), editor.read()] == ["pwd", "cd sqs", ""]
+        keys.send_text(" -l\r")  # the last line had no line end: it waits for Enter
+        assert editor.read() == "ls -l"
+        editor.close()
+    assert (tmp_path / "history").read_text() == "pwd\ncd sqs\nls -l\n"
+
+
+def test_lines_pasted_inside_a_line_split_it(tmp_path):
+    with terminal() as (keys, _):
+        editor = LineEditor(shell(), tmp_path / "history")
+        keys.send_text("abcd\x02\x02" + paste("1\n2"))  # pasted between b and c
+        assert editor.read() == "ab1"
+        keys.send_text("\r")
+        assert editor.read() == "2cd"
+        keys.send_text("ls " + paste("sqs") + "\r")  # one line: inserted, not run
+        assert editor.read() == "ls sqs"
+
+
+def test_discard_drops_the_pasted_lines_not_read_yet(tmp_path):
+    with terminal() as (keys, _):
+        editor = LineEditor(shell(), tmp_path / "history")
+        keys.send_text(paste("pwd\nls\n"))
+        assert editor.read() == "pwd"
+        editor.discard()
+        keys.send_text("cd sqs\r")
+        assert editor.read() == "cd sqs"
+
+
 def test_history_is_kept_between_sessions_readable_by_its_owner_only(tmp_path):
     path = tmp_path / "state" / "cloudfs" / "history"
     with terminal() as (keys, _):
@@ -148,10 +184,10 @@ def test_a_debug_line_that_arrives_at_the_prompt_is_printed_above_it(tmp_path, m
         editor = LineEditor(sh, tmp_path / "history")
         prompt = editor._session.prompt
 
-        def prompt_with_a_background_line(message):
+        def prompt_with_a_background_line(message, **kwargs):
             log.say("look-ahead line")
             keys.send_text("pwd\r")
-            return prompt(message)
+            return prompt(message, **kwargs)
 
         monkeypatch.setattr(editor._session, "prompt", prompt_with_a_background_line)
         assert editor.read() == "pwd"

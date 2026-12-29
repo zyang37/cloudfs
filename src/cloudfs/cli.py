@@ -467,6 +467,8 @@ def _loop(sh: Shell, editor) -> None:
             res = sh.run(line)
         except KeyboardInterrupt:
             sys.stdout.write("interrupted\n")
+            if editor is not None:
+                editor.discard()
             continue
         sh.emit(res)
         if res.exit:
