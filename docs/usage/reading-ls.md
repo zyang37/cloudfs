@@ -7,6 +7,9 @@ one, instead of listing each resource type. CloudFS checks for indexes with
 request fails, CloudFS checks directories directly. On the emulator,
 CloudFS always checks directories directly.
 
+See [AWS Resource Explorer setup](../getting-started/installation.md#aws-resource-explorer)
+to enable indexing across Regions.
+
 ## Hidden directories
 
 Use `ls -la` to see hidden directories and why they were hidden. An

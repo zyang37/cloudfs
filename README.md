@@ -19,10 +19,12 @@ CloudFS turns an AWS account into a directory tree. `ls` lists resources, and
 `cat` prints a resource's configuration, an S3 object's metadata, or a
 CloudWatch metric.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/zyang37/cloudfs/main/docs/assets/demo-browse-dark.gif">
-  <img src="https://raw.githubusercontent.com/zyang37/cloudfs/main/docs/assets/demo-browse-light.gif" width="640" alt="Listing EC2 instances, SQS queues, S3 buckets and Lambda functions takes a different AWS CLI command for each: ec2 describe-instances, sqs list-queues, s3 ls and lambda list-functions. CloudFS lists the services in a region with ls, then uses ls, ll and cd for all of them. Listing an EC2 instance shows its subnet and VPC as links.">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/zyang37/cloudfs/main/docs/assets/demo-browse-dark.gif">
+    <img src="https://raw.githubusercontent.com/zyang37/cloudfs/main/docs/assets/demo-browse-light.gif" width="640" alt="Listing EC2 instances, SQS queues, S3 buckets and Lambda functions takes a different AWS CLI command for each: ec2 describe-instances, sqs list-queues, s3 ls and lambda list-functions. CloudFS lists the services in a region with ls, then uses ls, ll and cd for all of them. Listing an EC2 instance shows its subnet and VPC as links.">
+  </picture>
+</p>
 
 ## Quick start
 
@@ -32,6 +34,11 @@ Install the `cloudfs-cli` package with [`uv`](https://docs.astral.sh/uv/) (or
 For a live account, configure AWS credentials with read access to the resources
 you want to browse. CloudFS uses your AWS configuration by default.
 
+Enable AWS Resource Explorer
+```sh
+uv run python scripts/enable_resource_explorer.py --profile NAME --apply
+```
+
 ```sh
 uv tool install cloudfs-cli
 cfs shell --region us-east-1
@@ -40,6 +47,19 @@ cfs shell --region us-east-1
 To choose a named AWS profile, add `--profile NAME`. For scripts, run
 `cfs exec --region us-east-1 "cd ec2/volumes" "ls -l"`.
 To keep a session open across processes, see [Socket sessions](https://zyang37.github.io/cloudfs/usage/socket-sessions/).
+
+## Run from source
+
+Clone the repository and run CloudFS from the checkout with `uv`. On the first
+run, `uv` sets up the project environment and installs its dependencies.
+
+```sh
+git clone https://github.com/zyang37/cloudfs.git
+cd cloudfs
+uv run cfs shell --region us-east-1
+```
+
+## Examples
 
 List resources like directories. `ll` adds a line of details for each, and links
 such as `dead-letter-queue` lead to related resources:

@@ -37,6 +37,23 @@ CloudFS sends only read requests unless you start it with `--write`. See
 
 To run CloudFS without an AWS account, use the [AWS Emulator](aws-emulator.md).
 
+## AWS Resource Explorer
+
+Resource Explorer can speed up browsing. From a CloudFS checkout, use your AWS
+profile to check for missing indexes.
+
+```sh
+uv run python scripts/enable_resource_explorer.py --profile NAME
+```
+
+To enable Resource Explorer in the remaining supported Regions, add `--apply`.
+
+```sh
+uv run python scripts/enable_resource_explorer.py --profile NAME --apply
+```
+
+If setup fails, see the [AWS Resource Explorer setup guide](https://docs.aws.amazon.com/resource-explorer/latest/userguide/getting-started-setting-up.html).
+
 ## Next steps
 
 - [Quick start](quickstart.md): open a shell and list resources.
