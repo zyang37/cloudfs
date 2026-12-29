@@ -586,7 +586,10 @@ class Engine:
         """Take a planned action out of the plan. One that Cloud Control is
         working on cannot be taken back, and one that succeeded stays listed."""
         with self.store.lock():
-            action = self.store.get(action.id) or action   # as it is now: another process may have sent it
+            current = self.store.get(action.id)
+            if current is None:
+                return   # already dropped
+            action = current   # another process may have sent it
             if action.state == "accepted":
                 action, event = self._asked(action)
                 if event is not None:
@@ -596,7 +599,10 @@ class Engine:
             if action.state == "succeeded":
                 raise Refused(f"{action.id} has succeeded: there is nothing left to drop (it stays listed for the "
                               "session)")
-            self.store.drop(action)
+            try:
+                self.store.drop(action)
+            except OSError as exc:
+                raise Refused(f"could not drop action {action.id}: {exc}") from exc
 
     # --- push -------------------------------------------------------------
     def push(self, ids: list[int] | None = None, *, timeout: float = 300.0, wait: bool = True,
