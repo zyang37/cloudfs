@@ -1,8 +1,9 @@
 """Draw the home page demos, each a GIF and a still of its last frame, in the
 site's light and dark colors: demo-browse (listing an account) and demo-bucket
-(a bucket that only looks empty).
+(a bucket that only looks empty). The home page plays demo-browse as an MP4; the
+README needs the GIF, because GitHub does not play a video from the repository.
 
-    uv run --with pillow python docs/assets/make_demo.py
+    uv run --with pillow --with imageio-ffmpeg python docs/assets/make_demo.py
 
 The CloudFS panes run the real shell on fake AWS answers (tests/fakes.py and
 tests/regression/account.py). The AWS CLI panes are what aws-cli 2.25.5 printed
@@ -15,12 +16,14 @@ from __future__ import annotations
 import datetime as dt
 import functools
 import re
+import subprocess
 import sys
 import textwrap
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import imageio_ffmpeg
 from PIL import Image, ImageColor, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
@@ -124,13 +127,15 @@ def cloudfs(setup: Callable[[FakeFactory], None], *commands: str, **options) -> 
 
 
 # --- drawing ----------------------------------------------------------------------
-SCALE = 2  # every size below is in points; the GIF has twice as many pixels
+SCALE = 2  # pixels to a point, which every size below is in; use_scale changes it
+VIDEO_SCALE = 3  # H.264 keeps color at half the resolution, which at 2 muddies the colored text
 W, PAD, ROW, ROWS = 824, 24, 20, 14
 NARROW = 640  # the width without a task
 TITLED, PLAIN = 74, 52  # the header's height, with a task and note above the terminal or only the tabs
 THEMES = {
-    "light": {"window": "#ffffff", "panel": "#f1f3f6", "pill": "#ffffff", "line": "#e4e7ec", "faint": "#b9c0cc",
-              "text": "#3f4856", "muted": "#687182", "bright": "#0d1017", "orange": "#c8430f", "blue": "#1f5fd0",
+    # The window is a small step from the page behind it (--cfs-hero in extra.css), in both themes.
+    "light": {"window": "#f7f9fc", "panel": "#e8ecf3", "pill": "#ffffff", "line": "#d8dee8", "faint": "#b3bbc8",
+              "text": "#3f4856", "muted": "#5f6878", "bright": "#0d1017", "orange": "#c8430f", "blue": "#1f5fd0",
               "green": "#16744a", "gold": "#8a5b00", "teal": "#0b7570"},
     "dark": {"window": "#141922", "panel": "#1e2530", "pill": "#333d4d", "line": "#28303d", "faint": "#4a5568",
              "text": "#bcc5d1", "muted": "#8793a5", "bright": "#f5f7fa", "orange": "#ff7a45", "blue": "#82b4ff",
@@ -145,6 +150,7 @@ OUTPUT = [(f'"?{re.escape(name)}["/]?', accent, True) for name, (_, accent) in F
     (r'"[^"]*"(?=:)', "blue", False),  # a JSON key
     (r'"(?:\\.|[^"\\])*"', "green", False),  # a JSON string
     (r"[\w.-]+/(?=\s|$)", "blue", False),  # a directory
+    (r"[\w.-]+(?= -> /)", "teal", True),  # a link
 ]
 COMMAND = [(r"^\S+( (ec2|sqs|s3|s3api|lambda) [a-z-]+(?= |$))?", "bright", True),
            (r'"[^"]*"?', "green", False), (r"(?<= )--?[a-z-]+", "muted", False)]
@@ -156,11 +162,17 @@ def font(file: str, size: float, weight: str) -> ImageFont.FreeTypeFont:
     return face
 
 
-MONO, MONO_BOLD = font("SFNSMono", 12.5, "Regular"), font("SFNSMono", 12.5, "Semibold")
-CHIP = font("SFNSMono", 11.5, "Semibold")
-TITLE, NOTE, TAB, SMALL = (font("SFNS", 16, "Semibold"), font("SFNS", 13, "Regular"), font("SFNS", 12.5, "Medium"),
-                           font("SFNS", 11, "Regular"))
-CELL = MONO.getlength("M") / SCALE  # the width of one character
+def use_scale(scale: int) -> None:
+    """Draw from now on with `scale` pixels to a point."""
+    global SCALE, MONO, MONO_BOLD, CHIP, TITLE, NOTE, TAB, SMALL, CELL
+    SCALE = scale
+    MONO, MONO_BOLD = font("SFNSMono", 12.5, "Regular"), font("SFNSMono", 12.5, "Semibold")
+    CHIP = font("SFNSMono", 11.5, "Semibold")
+    TITLE, NOTE, TAB, SMALL = (font("SFNS", 16, "Semibold"), font("SFNS", 13, "Regular"),
+                               font("SFNS", 12.5, "Medium"), font("SFNS", 11, "Regular"))
+    CELL = MONO.getlength("M") / SCALE  # the width of one character
+    for shape in (rounded, bucket_shape, rim):
+        shape.cache_clear()
 
 
 @dataclass
@@ -387,6 +399,32 @@ class Film:
         frames[0].save(path, save_all=True, append_images=frames[1:], duration=self.times, loop=0, optimize=True)
         print(f"{path.name}: {len(frames)} frames, {sum(self.times) / 1000:.1f} s, {path.stat().st_size / 1024:.0f} KB")
 
+    def save_video(self, name: str) -> None:
+        """Write name.mp4, in the H.264 that every browser plays."""
+        path, fps = HERE / f"{name}.mp4", 50
+        width, height = self.frames[0].size
+        # Leave out repeated frames, but keep one a second so the last one is held as long as it should be.
+        filters = (f"mpdecimate=hi=1:lo=1:frac=0:max={fps},"
+                   "scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p")
+        ffmpeg = subprocess.Popen(
+            [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-v", "error",
+             "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{height}", "-r", str(fps), "-i", "-",
+             "-vf", filters, "-fps_mode", "vfr", "-c:v", "libx264", "-preset", "veryslow", "-tune", "animation",
+             "-crf", "25", "-bf", "0", "-g", "9999", "-colorspace", "bt709", "-color_primaries", "bt709",
+             "-color_trc", "bt709", "-movflags", "+faststart",
+             "-threads", "1",  # more of them limit how far x264 follows scrolling text, for a bigger file
+             str(path)], stdin=subprocess.PIPE)
+        at = 0
+        for frame, ms in zip(self.frames, self.times, strict=True):
+            pixels, repeats = frame.tobytes(), round((at + ms) * fps / 1000) - round(at * fps / 1000)
+            at += ms
+            for _ in range(repeats):
+                ffmpeg.stdin.write(pixels)
+        ffmpeg.stdin.close()
+        if ffmpeg.wait():
+            raise SystemExit(f"ffmpeg could not write {path.name}")
+        print(f"{path.name}: {at / 1000:.1f} s, {path.stat().st_size / 1024:.0f} KB")
+
 
 def browse() -> Film:
     film = Film("")
@@ -398,10 +436,10 @@ def browse() -> Film:
 
     film.start(Pane("CloudFS", 76))
     for prompt, command, output in cloudfs(
-            account.setup, "ls", "ll ec2/instances", "ls sqs", "ls s3", "cd lambda/functions", "ls",
+            account.setup, "ls", "ll ec2/instances", "ls ec2/instances/i-0a1b2c3d", "ls sqs", "ls s3", "cd lambda/functions", "ls",
             catalog=True, explorer=True, budget=200, service_apis="all"):
         film.run(command, output, prompt=prompt)
-        film.shot(1100 if output else 200)
+        film.shot(2600 if " -> " in output else 1100 if output else 200)
     film.shot(4000)
     return film
 
@@ -437,5 +475,8 @@ def bucket() -> Film:
 if __name__ == "__main__":
     for theme, colors in THEMES.items():
         color.update(colors)
+        use_scale(2)
         browse().save(f"demo-browse-{theme}")
         bucket().save(f"demo-bucket-{theme}")
+        use_scale(VIDEO_SCALE)
+        browse().save_video(f"demo-browse-{theme}")

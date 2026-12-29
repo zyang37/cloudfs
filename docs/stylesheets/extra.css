@@ -9,7 +9,7 @@
   --cfs-strong: #0d1017;
   --cfs-accent: #c8430f;
   --cfs-edge: #0d101714;
-  --cfs-shadow: #0d101738;
+  --cfs-shadow: #0d10171f;
 }
 
 [data-md-color-scheme="slate"] {
@@ -383,23 +383,19 @@
 }
 
 /* Each demo comes in both color schemes; show the one that matches. */
-.cfs-demo {
-  display: block;
-  max-width: 28rem;
-  margin: 1.6rem auto;
-}
-
-[data-md-color-scheme="default"] .cfs-demo--dark,
-[data-md-color-scheme="slate"] .cfs-demo--light {
-  display: none;
-}
-
-.md-typeset .cfs-demo img {
+.md-typeset .cfs-demo {
   display: block;
   width: 100%;
+  max-width: 28rem;
   height: auto;
+  margin: 1.6rem auto;
   border-radius: 0.6rem;
   box-shadow: 0 0 0 1px var(--cfs-edge), 0 0.2rem 0.5rem #0d10170d, 0 1rem 2.4rem -0.6rem var(--cfs-shadow);
+}
+
+[data-md-color-scheme="default"] .md-typeset .cfs-demo--dark,
+[data-md-color-scheme="slate"] .md-typeset .cfs-demo--light {
+  display: none;
 }
 
 .md-typeset .grid.cards > ul > li {

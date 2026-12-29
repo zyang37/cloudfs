@@ -38,14 +38,12 @@ cfs shell
 
 </div>
 
-<picture class="cfs-demo cfs-demo--light">
-  <source srcset="assets/demo-browse-light.png" media="(prefers-reduced-motion: reduce)">
-  <img src="assets/demo-browse-light.gif" loading="lazy" width="1280" height="724" alt="Listing EC2 instances, SQS queues, S3 buckets and Lambda functions takes a different AWS CLI command for each: ec2 describe-instances, sqs list-queues, s3 ls and lambda list-functions. CloudFS lists the services in a region with ls, then uses ls, ll and cd for all of them.">
-</picture>
-<picture class="cfs-demo cfs-demo--dark">
-  <source srcset="assets/demo-browse-dark.png" media="(prefers-reduced-motion: reduce)">
-  <img src="assets/demo-browse-dark.gif" loading="lazy" width="1280" height="724" alt="Listing EC2 instances, SQS queues, S3 buckets and Lambda functions takes a different AWS CLI command for each: ec2 describe-instances, sqs list-queues, s3 ls and lambda list-functions. CloudFS lists the services in a region with ls, then uses ls, ll and cd for all of them.">
-</picture>
+<video class="cfs-demo cfs-demo--light" width="1280" height="724" poster="assets/demo-browse-light.png" autoplay loop muted playsinline aria-label="Listing EC2 instances, SQS queues, S3 buckets and Lambda functions takes a different AWS CLI command for each: ec2 describe-instances, sqs list-queues, s3 ls and lambda list-functions. CloudFS lists the services in a region with ls, then uses ls, ll and cd for all of them. Listing an EC2 instance shows its subnet and VPC as links.">
+  <source src="assets/demo-browse-light.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)">
+</video>
+<video class="cfs-demo cfs-demo--dark" width="1280" height="724" poster="assets/demo-browse-dark.png" autoplay loop muted playsinline aria-label="Listing EC2 instances, SQS queues, S3 buckets and Lambda functions takes a different AWS CLI command for each: ec2 describe-instances, sqs list-queues, s3 ls and lambda list-functions. CloudFS lists the services in a region with ls, then uses ls, ll and cd for all of them. Listing an EC2 instance shows its subnet and VPC as links.">
+  <source src="assets/demo-browse-dark.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)">
+</video>
 
 </div>
 

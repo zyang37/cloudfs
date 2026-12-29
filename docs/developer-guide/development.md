@@ -90,7 +90,7 @@ answers. After changing what `ls`, `cd` or `tree` print, draw them again (on
 macOS, for its fonts) and look at the result:
 
 ```sh
-uv run --with pillow python docs/assets/make_demo.py
+uv run --with pillow --with imageio-ffmpeg python docs/assets/make_demo.py
 ```
 
 ## Releasing
