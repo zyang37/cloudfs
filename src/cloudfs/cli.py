@@ -53,36 +53,6 @@ def state_root() -> Path:
     return Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "cloudfs"
 
 
-HISTORY_LENGTH = 1000  # lines of the interactive shell's history kept between sessions
-
-
-def load_history(readline) -> Path | None:
-    """Give the interactive shell the history of earlier sessions; the file to
-    save it to at the end, or None when there is nowhere to keep it."""
-    path = state_root() / "history"
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        if path.exists():
-            readline.read_history_file(str(path))
-    except OSError:
-        return None
-    readline.set_history_length(HISTORY_LENGTH)
-    return path
-
-
-def save_history(readline, path: Path | None) -> None:
-    """Keep the history for the next session, readable by its owner only
-    (commands name accounts and resources). Best effort: a shell that cannot
-    save still ends normally."""
-    if path is None:
-        return
-    try:
-        readline.write_history_file(str(path))
-        path.chmod(0o600)
-    except OSError:
-        pass
-
-
 def default_index_path(identity: str | None, emulator=None) -> Path:
     if emulator is not None:
         from .emulator import index_path
@@ -462,24 +432,19 @@ def _close(sh: Shell) -> None:
 
 def repl(sh: Shell) -> None:
     sh.interactive = True  # on a terminal: a colored prompt, ls in columns
-    editing, readline, history = False, None, None
-    try:
-        import readline  # line editing and history
+    editor = None
+    if style.isatty(sys.stdin) and style.isatty(sys.stdout):  # else the lines are read as they come
+        from .lineedit import LineEditor  # line editing, completion and history
 
-        _setup_completion(sh)
-        editing = True
-        if sys.stdin.isatty():  # typed commands: keep them for the next session
-            history = load_history(readline)
-    except ImportError:
-        pass
+        editor = LineEditor(sh, state_root() / "history")
     try:
-        _loop(sh, editing)
+        _loop(sh, editor)
     finally:
-        if readline is not None:
-            save_history(readline, history)
+        if editor is not None:
+            editor.close()
 
 
-def _loop(sh: Shell, editing: bool) -> None:
+def _loop(sh: Shell, editor) -> None:
     res = sh.startup()
     if res.ok:
         account = _account(sh, res.output or {}, show_profile=True)
@@ -489,12 +454,14 @@ def _loop(sh: Shell, editing: bool) -> None:
         sh.emit(res)
     while True:
         try:
-            line = prompt(sh, editing)
+            line = editor.read() if editor is not None else input(sh.styled_prompt())
         except EOFError:
-            sys.stdout.write("\n")
+            if editor is None:  # the editor leaves the cursor on a new line
+                sys.stdout.write("\n")
             break
         except KeyboardInterrupt:
-            sys.stdout.write("^C\n")
+            if editor is None:  # the editor has shown the ^C
+                sys.stdout.write("^C\n")
             continue
         try:
             res = sh.run(line)
@@ -504,67 +471,6 @@ def _loop(sh: Shell, editing: bool) -> None:
         sh.emit(res)
         if res.exit:
             break
-
-
-def prompt(sh: Shell, editing: bool = False) -> str:
-    """Read one line at the prompt, in color when the shell colors
-    (Shell.color). `editing`: readline is loaded; input() uses it when
-    stdin and stdout are terminals, and it must be told which characters of
-    the prompt take no room. A --debug line that arrives meanwhile from a
-    background read is printed above the prompt, which is then redrawn with
-    what was typed (debug.OverPrompt)."""
-    from .debug import DebugLog, OverPrompt
-
-    shown = sh.styled_prompt()  # what the terminal shows, for the redraw
-    wrap = editing and style.isatty(sys.stdin) and style.isatty(sys.stdout)
-    text = sh.styled_prompt(wrap=True) if wrap and sh.color else shown
-    logs = [x for x in sh.guard.listeners if isinstance(x, DebugLog)]
-    streams = [log.redirect(OverPrompt(log.stream, shown)) for log in logs]
-    try:
-        return input(text)
-    finally:
-        for log, stream in zip(logs, streams):
-            log.redirect(stream)
-
-
-def _setup_completion(sh: Shell) -> None:
-    import readline
-
-    def candidates(text: str) -> list[str]:
-        words = [*sh.commands, *(a for a in sh.aliases if a.isidentifier())]  # quit, ll, dir
-        if " " not in readline.get_line_buffer().lstrip():
-            return [w + " " for w in words if w.startswith(text)]
-        head, _, part = text.rpartition("/")
-        base = paths.normalize(head or ".", sh.cwd) if head or text.startswith("/") else sh.cwd
-        if text.startswith("/") and not head:
-            base = "/"
-        try:
-            node = sh.cwd_node if base == sh.cwd else None
-            dir_path = node.path if node is not None else base
-            entries = sh.ctx.index.get_entries(dir_path)
-            if not entries and node is not None and node.static:
-                entries = sh.vfs.listing(node, "cached").entries  # index only: no requests
-        except Exception:  # noqa: BLE001 - completion is best effort
-            return []
-        prefix = (head + "/") if head or text.startswith("/") else ""
-        out = []
-        for e in entries:
-            if e.name.startswith(part):
-                suffix = "/" if e.kind.value in ("dir", "resource") else ""
-                out.append(prefix + e.name + suffix)
-        return out
-
-    state: dict[str, list[str]] = {}
-
-    def complete(text: str, i: int):
-        if i == 0:
-            state["c"] = candidates(text)
-        c = state.get("c", [])
-        return c[i] if i < len(c) else None
-
-    readline.set_completer_delims(" \t\n")
-    readline.set_completer(complete)
-    readline.parse_and_bind("bind ^I rl_complete" if "libedit" in (readline.__doc__ or "") else "tab: complete")
 
 
 def main() -> None:

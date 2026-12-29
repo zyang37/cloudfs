@@ -80,44 +80,6 @@ def test_force_color_colors_the_prompt_off_a_terminal(monkeypatch):
     assert DIM in shell(io.StringIO()).styled_prompt()
 
 
-def test_the_repl_reads_at_the_colored_prompt_only_where_readline_draws_it(monkeypatch):
-    from cloudfs import cli
-
-    sh = shell(Tty())
-    seen = []
-    monkeypatch.setattr("builtins.input", lambda text: seen.append(text) or "pwd")
-    monkeypatch.setattr(cli.sys, "stdin", Tty())
-    monkeypatch.setattr(cli.sys, "stdout", Tty())
-    cli.prompt(sh, editing=True)
-    cli.prompt(sh, editing=False)  # no readline: input() prints the prompt as it is
-    assert seen == [sh.styled_prompt(wrap=True), sh.styled_prompt()]
-    assert "\001" in seen[0] and "\001" not in seen[1] and DIM in seen[1]
-    monkeypatch.setattr(cli.sys, "stdin", io.StringIO())  # input() does not use readline with stdin piped
-    cli.prompt(sh, editing=True)
-    assert seen[-1] == sh.styled_prompt()
-
-
-def test_a_debug_line_redraws_the_colored_prompt_without_readline_markers(monkeypatch):
-    from cloudfs import cli
-    from cloudfs.debug import DebugLog, OverPrompt
-
-    sh = shell(Tty())
-    log = DebugLog(Tty(), color=False)
-    sh.guard.listeners.append(log)
-    monkeypatch.setattr(cli.sys, "stdin", Tty())
-    monkeypatch.setattr(cli.sys, "stdout", Tty())
-    seen = {}
-
-    def fake_input(text):
-        assert isinstance(log.stream, OverPrompt)
-        seen["redraw"] = log.stream.prompt
-        return "pwd"
-
-    monkeypatch.setattr("builtins.input", fake_input)
-    cli.prompt(sh, editing=True)
-    assert seen["redraw"] == sh.styled_prompt() and "\001" not in seen["redraw"]
-
-
 # --- columns --------------------------------------------------------------------
 NAMES = ["alpha/", "b/", "charlie/", "d", "echo-echo/", "f", "golf/"]
 

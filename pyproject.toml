@@ -35,6 +35,7 @@ dependencies = [
     "jsonschema>=4",   # the CloudFormation type schemas are JSON Schema
     "jsonpatch>=1.33", # Cloud Control's UpdateResource takes an RFC 6902 patch
     "regex",           # AWS writes Java-style patterns (\p{L}) that `re` rejects
+    "prompt-toolkit>=3.0.52", # the interactive shell's line editor (lineedit.py)
 ]
 
 [project.scripts]
