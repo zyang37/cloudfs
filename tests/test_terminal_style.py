@@ -44,35 +44,25 @@ def shell(out, *, interactive=True, write=False, setup=None, **kw):
 
 
 # --- the prompt ---------------------------------------------------------------
-def test_on_a_terminal_the_prompt_is_colored_and_wrapped_for_readline():
+def test_on_a_terminal_the_prompt_is_colored():
     sh = shell(Tty())
     assert sh.prompt == "cloudfs:/us-east-1$ "  # unchanged: serve echoes it, tests read it
-    wrapped = sh.styled_prompt(wrap=True)
-    assert wrapped == (f"\001{DIM}\002cloudfs\001{RESET}\002:"
-                       f"\001{BOLD_BLUE}\002/us-east-1\001{RESET}\002$ ")
-    assert style.visible(wrapped) == sh.prompt
-    # Every escape sequence sits between \001 and \002, and nothing else does.
-    assert "\033" not in wrapped.split("\001")[0]
-    for chunk in wrapped.split("\001")[1:]:
-        code, _, rest = chunk.partition("\002")
-        assert code.startswith("\033[") and "\033" not in rest
-    plain_colored = sh.styled_prompt()
-    assert plain_colored == f"{DIM}cloudfs{RESET}:{BOLD_BLUE}/us-east-1{RESET}$ "
+    assert sh.styled_prompt() == f"{DIM}cloudfs{RESET}:{BOLD_BLUE}/us-east-1{RESET}$ "
+    assert style.visible(sh.styled_prompt()) == sh.prompt
 
 
 def test_write_mode_shows_write_in_its_own_color(tmp_path):
     sh = shell(Tty(), write=True, action_state=tmp_path / "actions")
     assert sh.prompt == "cloudfs[write]:/us-east-1$ "
     assert f"{BOLD_YELLOW}[write]{RESET}" in sh.styled_prompt()
-    assert f"\001{BOLD_YELLOW}\002[write]\001{RESET}\002" in sh.styled_prompt(wrap=True)
-    assert style.visible(sh.styled_prompt(wrap=True)) == "cloudfs[write]:/us-east-1$ "
+    assert style.visible(sh.styled_prompt()) == "cloudfs[write]:/us-east-1$ "
 
 
 def test_the_prompt_is_plain_with_no_color_off_a_terminal_and_outside_the_interactive_shell(monkeypatch):
-    assert shell(io.StringIO()).styled_prompt(wrap=True) == "cloudfs:/us-east-1$ "      # not a terminal
-    assert shell(Tty(), interactive=False).styled_prompt(wrap=True) == "cloudfs:/us-east-1$ "  # exec, serve
+    assert shell(io.StringIO()).styled_prompt() == "cloudfs:/us-east-1$ "      # not a terminal
+    assert shell(Tty(), interactive=False).styled_prompt() == "cloudfs:/us-east-1$ "  # exec, serve
     monkeypatch.setenv("NO_COLOR", "1")
-    assert shell(Tty()).styled_prompt(wrap=True) == "cloudfs:/us-east-1$ "
+    assert shell(Tty()).styled_prompt() == "cloudfs:/us-east-1$ "
 
 
 def test_force_color_colors_the_prompt_off_a_terminal(monkeypatch):
@@ -123,7 +113,6 @@ def test_column_widths_are_measured_on_the_visible_text():
         assert [style.visible(line) for line in colored] == plain
         assert all(len(style.visible(line)) <= width or len(plain) == len(entries) for line in colored)
     assert style.visible(f"{BOLD_BLUE}ab/{RESET}") == "ab/"
-    assert len(style.visible("\001\033[2m\002cloudfs\001\033[0m\002")) == len("cloudfs")
 
 
 def test_directories_are_bold_blue_links_cyan_and_files_plain():

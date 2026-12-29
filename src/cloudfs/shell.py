@@ -119,14 +119,13 @@ class Shell:
     def prompt(self) -> str:
         """The prompt of this session where it stands: `cloudfs:/us-east-1$ `,
         `cloudfs[write]:...` in write mode. The interactive shell reads at
-        it (cli.prompt, in color through styled_prompt); a served session
+        it (lineedit.py, in color through styled_prompt); a served session
         echoes it before a command's output (serve.py)."""
         return style.prompt(self.cwd, self.writable)
 
-    def styled_prompt(self, wrap: bool = False) -> str:
-        """The prompt, colored when `color` says so (the text is the same).
-        `wrap`: readline reads at it (style.paint)."""
-        return style.prompt(self.cwd, self.writable, color=self.color, wrap=wrap)
+    def styled_prompt(self) -> str:
+        """The prompt, colored when `color` says so (the text is the same)."""
+        return style.prompt(self.cwd, self.writable, color=self.color)
 
     @property
     def color(self) -> bool:

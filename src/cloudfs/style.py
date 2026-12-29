@@ -19,13 +19,9 @@ RESET = "\033[0m"
 BOLD, DIM = "\033[1m", "\033[2m"
 RED, GREEN, YELLOW, BLUE, MAGENTA, CYAN = "\033[31m", "\033[32m", "\033[33m", "\033[34m", "\033[35m", "\033[36m"
 
-# readline counts every character of a prompt as one column unless it sits
-# between these two: without them line editing puts the cursor in the wrong place.
-RL_START, RL_END = "\001", "\002"
-
 GAP = 2  # spaces between two columns of names, as ls puts them
 
-_ESCAPE = re.compile(r"\033\[[0-9;]*m|[\001\002]")
+_ESCAPE = re.compile(r"\033\[[0-9;]*m")
 _OWN_CODE = r"\033\[(?:[012]|3[1-6])m"  # the color codes above
 _UNSAFE = re.compile(f"[{UNSAFE}]")
 # Text of several lines keeps its line ends and tabs; colored text, its colors too.
@@ -47,18 +43,13 @@ def isatty(stream: TextIO) -> bool:
     return bool(fn and fn())
 
 
-def paint(code: str, text: str, wrap: bool = False) -> str:
-    """`text` in `code`'s style. `wrap`: for a readline prompt, each escape
-    sequence between RL_START and RL_END."""
-    if not text:
-        return text
-    if wrap:
-        return f"{RL_START}{code}{RL_END}{text}{RL_START}{RESET}{RL_END}"
-    return f"{code}{text}{RESET}"
+def paint(code: str, text: str) -> str:
+    """`text` in `code`'s style."""
+    return f"{code}{text}{RESET}" if text else text
 
 
 def visible(text: str) -> str:
-    """`text` without color codes or readline's markers: what a terminal shows."""
+    """`text` without color codes: what a terminal shows."""
     return _ESCAPE.sub("", text)
 
 
@@ -76,14 +67,14 @@ def safe(text: str, color: bool = False) -> str:
     return pattern.sub(lambda m: m.group("keep") or inline(m.group()), text)
 
 
-def prompt(cwd: str, writable: bool, color: bool = False, wrap: bool = False) -> str:
+def prompt(cwd: str, writable: bool, color: bool = False) -> str:
     """`cloudfs:/us-east-1$ `, or `cloudfs[write]:...` in write mode. With
     `color`: `cloudfs` dim, `[write]` bold yellow and the path bold blue;
-    the text is the same. `wrap`: for readline (see paint)."""
+    the text is the same."""
     if not color:
         return f"cloudfs{'[write]' if writable else ''}:{cwd}$ "
-    mode = paint(BOLD + YELLOW, "[write]", wrap) if writable else ""
-    return f"{paint(DIM, 'cloudfs', wrap)}{mode}:{paint(BOLD + BLUE, cwd, wrap)}$ "
+    mode = paint(BOLD + YELLOW, "[write]") if writable else ""
+    return f"{paint(DIM, 'cloudfs')}{mode}:{paint(BOLD + BLUE, cwd)}$ "
 
 
 def columns(cells: list[str], width: int) -> list[str]:

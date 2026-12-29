@@ -136,23 +136,6 @@ def test_index_only_probes_are_not_printed():
     assert "skipped" not in out.getvalue() and "no requests allowed" not in out.getvalue()
 
 
-def test_at_the_prompt_a_debug_line_prints_above_it_and_the_prompt_is_redrawn():
-    from cloudfs.debug import OverPrompt
-
-    class Tty(io.StringIO):
-        def isatty(self):
-            return True
-
-    out = Tty()
-    over = OverPrompt(out, "cloudfs:/us-east-1$ ", typed=lambda: "ls ec")
-    line = "aws us-east-1 cloudcontrol ListResources TypeName=AWS::EC2::Volume  ok 288ms  look-ahead\n"
-    over.write(line)
-    assert out.getvalue() == "\r\033[K" + line + "cloudfs:/us-east-1$ ls ec"  # clear, print, redraw with the input
-    pipe = io.StringIO()  # not a terminal: nothing to redraw
-    OverPrompt(pipe, "cloudfs:/$ ", typed=lambda: "x").write(line)
-    assert pipe.getvalue() == line
-
-
 def test_debug_on_one_command_inside_the_shell(capsys):
     sh, f, _ = make_shell(queues_setup(), start="/us-east-1")
     listeners_before = sh.guard.listeners.copy()

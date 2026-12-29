@@ -16,13 +16,12 @@ from __future__ import annotations
 
 import sys
 import threading
-from collections.abc import Callable
 from typing import Any, TextIO
 
 from .guard import CallRecord
 from .style import BOLD, CYAN, DIM, GREEN, MAGENTA, RED, RESET, YELLOW, inline, safe, want_color
 
-__all__ = ["DebugLog", "OverPrompt", "brief", "want_color"]
+__all__ = ["DebugLog", "brief", "want_color"]
 
 PARAM_MAX = 48     # characters per parameter value
 PARAMS_MAX = 120   # characters for all parameters
@@ -131,37 +130,3 @@ class DebugLog:
         with self._lock:
             self.stream.write(line + "\n")
             self.stream.flush()
-
-
-class OverPrompt:
-    """The debug stream while the shell waits at its prompt: a line that
-    arrives during a background read is printed above the prompt, and
-    the prompt is redrawn with what was typed so far, so no call lands in
-    the middle of your input. When the stream is not a terminal, lines are
-    written as they are. `typed` gives the input so far (readline's buffer)."""
-
-    def __init__(self, stream: TextIO, prompt: str, typed: Callable[[], str] | None = None):
-        self.stream = stream
-        self.prompt = prompt
-        self._typed = typed if typed is not None else _line_buffer
-        self._tty = bool(getattr(stream, "isatty", lambda: False)())
-
-    def write(self, text: str) -> None:
-        if self._tty and text.endswith("\n"):
-            text = "\r\033[K" + text + self.prompt + self._typed()  # clear the prompt line, print, redraw
-        self.stream.write(text)
-
-    def flush(self) -> None:
-        self.stream.flush()
-
-    def isatty(self) -> bool:
-        return self._tty
-
-
-def _line_buffer() -> str:
-    try:
-        import readline
-
-        return readline.get_line_buffer()
-    except Exception:  # noqa: BLE001 - no readline: nothing to redraw
-        return ""
