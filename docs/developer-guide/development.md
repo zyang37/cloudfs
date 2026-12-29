@@ -4,6 +4,18 @@ From the repository root, run `uv sync` to install CloudFS and its test
 dependencies. The project pins Python 3.13 for development and supports
 Python 3.11 or later.
 
+## Run the CLI locally
+
+From the repository root, use `uv run cfs` to try changes in your checkout.
+
+```sh
+uv run cfs shell --region us-east-1
+uv run cfs exec --region us-east-1 --text "pwd" "ls"
+```
+
+These commands use your configured AWS credentials. Use `uv run cfs shell --aws-emu`
+to test against a running [AWS Emulator](../getting-started/aws-emulator.md).
+
 ## Tests
 
 Run `uv run pytest -q` for the offline suite. Unit tests use fake AWS clients.
