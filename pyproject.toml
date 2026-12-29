@@ -38,7 +38,7 @@ dependencies = [
 ]
 
 [project.scripts]
-cfs = "cloudfs.cli:app"
+cfs = "cloudfs.cli:main"
 
 [project.urls]
 Repository = "https://github.com/zyang37/cloudfs"

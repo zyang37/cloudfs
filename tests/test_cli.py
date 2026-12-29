@@ -1,6 +1,7 @@
 """The public startup options, including options the parser accepts but help could hide."""
 
 import json
+import resource
 
 import pytest
 from typer.main import get_command
@@ -158,7 +159,52 @@ def test_exec_cache_follows_aws_identity_across_profile_switches(monkeypatch, tm
 def test_the_package_installs_the_command_as_cfs_only():
     from importlib.metadata import distribution
     scripts = {ep.name: ep.value for ep in distribution("cloudfs-cli").entry_points if ep.group == "console_scripts"}
-    assert scripts == {"cfs": "cloudfs.cli:app"}
+    assert scripts == {"cfs": "cloudfs.cli:main"}
+
+
+@pytest.mark.parametrize(("soft", "hard", "target"), [
+    (256, 131_072, 65_536),
+    (256, 4096, 4096),
+    (256, resource.RLIM_INFINITY, 65_536),
+    (4096, 4096, None),
+    (131_072, 131_072, None),
+    (resource.RLIM_INFINITY, resource.RLIM_INFINITY, None),
+])
+def test_cfs_raises_a_low_soft_limit_before_starting_app(monkeypatch, soft, hard, target):
+    from cloudfs import cli
+
+    def get_limit(kind):
+        assert kind == resource.RLIMIT_NOFILE
+        return soft, hard
+
+    changes = []
+
+    def set_limit(kind, limits):
+        assert kind == resource.RLIMIT_NOFILE
+        changes.append(limits)
+
+    def run_app():
+        assert changes == ([(target, hard)] if target is not None else [])
+
+    monkeypatch.setattr(resource, "getrlimit", get_limit)
+    monkeypatch.setattr(resource, "setrlimit", set_limit)
+    monkeypatch.setattr(cli, "app", run_app)
+    cli.main()
+
+
+@pytest.mark.parametrize("error", [OSError, ValueError])
+def test_cfs_starts_when_the_os_rejects_the_limit_change(monkeypatch, error):
+    from cloudfs import cli
+
+    def reject(kind, limits):
+        raise error("cannot raise the limit")
+
+    started = []
+    monkeypatch.setattr(resource, "getrlimit", lambda _: (256, 65_536))
+    monkeypatch.setattr(resource, "setrlimit", reject)
+    monkeypatch.setattr(cli, "app", lambda: started.append(True))
+    cli.main()
+    assert started == [True]
 
 
 def test_the_package_brings_awscrt_for_aws_login_credentials():
