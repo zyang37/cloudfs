@@ -326,12 +326,18 @@ class Store:
         """Take an action out of the plan: its file and its record go; the
         journal keeps a line."""
         with self.lock():
-            self.journal("dropped", action)
+            record = self._record_dir(action.id)
+            removed = record.with_name(f".{record.name}-dropped")
+            # Hide the record in one step before removing the editable file.
+            # Cleaning up side files must not leave an active action behind.
+            record.rename(removed)
             try:
-                (self.dir / action.file).unlink()
+                (self.dir / action.file).unlink(missing_ok=True)
             except OSError:
-                pass
-            shutil.rmtree(self._record_dir(action.id), ignore_errors=True)
+                removed.rename(record)
+                raise
+            self.journal("dropped", action)
+            shutil.rmtree(removed, ignore_errors=True)
 
     def finish(self, action: Action) -> None:
         """A succeeded action's file moves to done/, so the top level is what

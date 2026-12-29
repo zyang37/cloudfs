@@ -437,6 +437,44 @@ def test_drop_takes_an_action_out_of_the_plan(tmp_path):
     assert say(sh, out, "drop 2").startswith("drop: 2 has succeeded")   # what was sent stays on the list
 
 
+@pytest.mark.parametrize("blocked", ["record", "file"])
+def test_drop_preserves_the_draft_when_removal_fails(tmp_path, monkeypatch, blocked):
+    sh, cloud, _ = make_write_shell(tmp_path)
+    assert sh.run("new sqs").ok
+    draft, = sh.run("status").output["actions"]
+    assert draft["state"] == "draft"
+    store = sh.write.store
+    editable = store.dir / draft["file"]
+    record = store.state / "001"
+    text = editable.read_text()
+    original_rename, original_unlink = Path.rename, Path.unlink
+
+    def rename(path, target):
+        if blocked == "record" and path == record:
+            raise PermissionError("cannot move action record")
+        return original_rename(path, target)
+
+    def unlink(path, *args, **kwargs):
+        if blocked == "file" and path == editable:
+            raise PermissionError("cannot remove action file")
+        return original_unlink(path, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "rename", rename)
+        patch.setattr(Path, "unlink", unlink)
+        result = sh.run("drop 1")
+
+    assert not result.ok and "could not drop action 1" in result.error
+    assert editable.read_text() == text
+    assert sh.run("status").output["actions"] == [draft]
+    assert all(line["what"] != "dropped" for line in store.journal_lines())
+
+    assert sh.run("drop 1").ok
+    assert sh.run("status").output["actions"] == []
+    assert not editable.exists() and not record.exists()
+    assert cloud.writes() == []
+
+
 # --- the session ----------------------------------------------------------------
 def test_the_banner_names_the_directory_and_leaving_with_work_left_says_how_to_resume(tmp_path):
     sh, cloud, out = make_write_shell(tmp_path, queues("a", "b"))
