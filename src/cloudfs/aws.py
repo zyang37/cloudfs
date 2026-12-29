@@ -72,7 +72,7 @@ class Boto3Factory:
             self.config = self.config.merge(Config(s3={"addressing_style": "path"}))  # no <bucket>.<host>
             self._extra = {"endpoint_url": emulator.endpoint_url, "verify": emulator.ca_bundle or True}
             self._address = urlsplit(emulator.endpoint_url)[:2]  # scheme, host:port
-        self.profile = profile
+        self.profile = self.session.profile_name if emulator is None else None
         self._lock = threading.Lock()  # a boto3 Session is not thread-safe; its clients are
 
     def client(self, service: str, region: str) -> Any:

@@ -187,6 +187,15 @@ def test_write_schema_uses_emulator_response_and_leaves_live_cache_alone(tmp_pat
 
 
 # --- the command line -----------------------------------------------------
+def test_the_shell_banner_names_the_emulator(stub, an_aws_setup_of_ones_own):
+    r = CliRunner().invoke(app, ["shell", "--aws-emu", "--prefetch", "off"], input="exit\n")
+    assert r.exit_code == 0, r.exception
+    assert r.stdout.splitlines()[0] == (
+        f"cloudfs: AWS Emulator at {stub.url}, account 000000000000, home /eu-west-1. "
+        "Read-only. Type help for commands."
+    )
+
+
 def test_the_cli_opens_a_session_on_the_emulator_without_a_profile(stub, an_aws_setup_of_ones_own, tmp_path):
     run = CliRunner().invoke
     r = run(app, ["exec", "--aws-emu", "pwd"])

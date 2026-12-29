@@ -9,7 +9,7 @@ The examples use a made-up account, starting in its home region:
 
 ```console
 $ cfs shell --region us-east-1
-cloudfs: account 123456789012, home /us-east-1. Read-only. Type help for commands.
+cloudfs: account 123456789012 (default), home /us-east-1. Read-only. Type help for commands.
 cloudfs:/us-east-1$ ls
 ec2/  s3/  sqs/  sns/  cloudwatch/  lambda/  logs/
 ```
