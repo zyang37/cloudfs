@@ -2,7 +2,7 @@
 
     aws us-east-1 sqs ListQueues  ok 132ms
     aws us-east-1 cloudcontrol ListResources TypeName=AWS::EC2::Volume  ok 288ms  look-ahead
-    aws us-east-1 s3 HeadBucket Bucket=sample-lake  NoSuchBucket 95ms
+    aws us-east-1 s3 HeadBucket Bucket=sample-lake  NoSuchBucket 95ms  An error occurred (NoSuchBucket) …
     aws us-east-1 s3 GetObject Bucket=b Key=k  refused: s3:GetObject is not allowed: …
     aws us-east-1 ec2 DescribeVpcs  skipped: request budget of 200 used up (command)
 
@@ -92,6 +92,8 @@ class DebugLog:
         result = self._c(GREEN if ok else RED, rec.outcome or "?")
         if rec.ms is not None:
             result += " " + self._c(DIM, f"{rec.ms:.0f}ms")
+        if rec.error:
+            result += "  " + self._c(RED, inline(rec.error))
         self._write(rec, result)
 
     def command_done(self, calls: int, seconds: float, why: str | None = None) -> None:
