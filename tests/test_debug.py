@@ -136,48 +136,6 @@ def test_index_only_probes_are_not_printed():
     assert "skipped" not in out.getvalue() and "no requests allowed" not in out.getvalue()
 
 
-def test_at_the_prompt_a_debug_line_prints_above_it_and_the_prompt_is_redrawn():
-    from cloudfs.debug import OverPrompt
-
-    class Tty(io.StringIO):
-        def isatty(self):
-            return True
-
-    out = Tty()
-    over = OverPrompt(out, "cloudfs:/us-east-1$ ", typed=lambda: "ls ec")
-    line = "aws us-east-1 cloudcontrol ListResources TypeName=AWS::EC2::Volume  ok 288ms  look-ahead\n"
-    over.write(line)
-    assert out.getvalue() == "\r\033[K" + line + "cloudfs:/us-east-1$ ls ec"  # clear, print, redraw with the input
-    pipe = io.StringIO()  # not a terminal: nothing to redraw
-    OverPrompt(pipe, "cloudfs:/$ ", typed=lambda: "x").write(line)
-    assert pipe.getvalue() == line
-
-
-def test_the_shell_prompt_redirects_debug_lines_while_it_waits(monkeypatch):
-    from cloudfs.cli import prompt
-    from cloudfs.debug import OverPrompt
-
-    sh, f, _ = make_shell(queues_setup(), start="/us-east-1")
-    out = io.StringIO()
-    log = DebugLog(out, color=False)
-    sh.guard.listeners.append(log)
-    sh.startup()
-    out.truncate(0)
-    out.seek(0)
-    seen = {}
-
-    def fake_input(text):
-        seen["prompt"], seen["over"] = text, isinstance(log.stream, OverPrompt)
-        log.stream.write("aws us-east-1 sqs ListQueues  look-ahead\n")  # a background call while we type
-        return "pwd"
-
-    monkeypatch.setattr("builtins.input", fake_input)
-    assert prompt(sh) == "pwd"
-    assert seen == {"prompt": "cloudfs:/us-east-1$ ", "over": True}
-    assert out.getvalue() == "aws us-east-1 sqs ListQueues  look-ahead\n"  # reached the real stream (not a tty: as is)
-    assert log.stream is out  # restored once the line is read
-
-
 def test_debug_on_one_command_inside_the_shell(capsys):
     sh, f, _ = make_shell(queues_setup(), start="/us-east-1")
     listeners_before = sh.guard.listeners.copy()

@@ -44,78 +44,30 @@ def shell(out, *, interactive=True, write=False, setup=None, **kw):
 
 
 # --- the prompt ---------------------------------------------------------------
-def test_on_a_terminal_the_prompt_is_colored_and_wrapped_for_readline():
+def test_on_a_terminal_the_prompt_is_colored():
     sh = shell(Tty())
     assert sh.prompt == "cloudfs:/us-east-1$ "  # unchanged: serve echoes it, tests read it
-    wrapped = sh.styled_prompt(wrap=True)
-    assert wrapped == (f"\001{DIM}\002cloudfs\001{RESET}\002:"
-                       f"\001{BOLD_BLUE}\002/us-east-1\001{RESET}\002$ ")
-    assert style.visible(wrapped) == sh.prompt
-    # Every escape sequence sits between \001 and \002, and nothing else does.
-    assert "\033" not in wrapped.split("\001")[0]
-    for chunk in wrapped.split("\001")[1:]:
-        code, _, rest = chunk.partition("\002")
-        assert code.startswith("\033[") and "\033" not in rest
-    plain_colored = sh.styled_prompt()
-    assert plain_colored == f"{DIM}cloudfs{RESET}:{BOLD_BLUE}/us-east-1{RESET}$ "
+    assert sh.styled_prompt() == f"{DIM}cloudfs{RESET}:{BOLD_BLUE}/us-east-1{RESET}$ "
+    assert style.visible(sh.styled_prompt()) == sh.prompt
 
 
 def test_write_mode_shows_write_in_its_own_color(tmp_path):
     sh = shell(Tty(), write=True, action_state=tmp_path / "actions")
     assert sh.prompt == "cloudfs[write]:/us-east-1$ "
     assert f"{BOLD_YELLOW}[write]{RESET}" in sh.styled_prompt()
-    assert f"\001{BOLD_YELLOW}\002[write]\001{RESET}\002" in sh.styled_prompt(wrap=True)
-    assert style.visible(sh.styled_prompt(wrap=True)) == "cloudfs[write]:/us-east-1$ "
+    assert style.visible(sh.styled_prompt()) == "cloudfs[write]:/us-east-1$ "
 
 
 def test_the_prompt_is_plain_with_no_color_off_a_terminal_and_outside_the_interactive_shell(monkeypatch):
-    assert shell(io.StringIO()).styled_prompt(wrap=True) == "cloudfs:/us-east-1$ "      # not a terminal
-    assert shell(Tty(), interactive=False).styled_prompt(wrap=True) == "cloudfs:/us-east-1$ "  # exec, serve
+    assert shell(io.StringIO()).styled_prompt() == "cloudfs:/us-east-1$ "      # not a terminal
+    assert shell(Tty(), interactive=False).styled_prompt() == "cloudfs:/us-east-1$ "  # exec, serve
     monkeypatch.setenv("NO_COLOR", "1")
-    assert shell(Tty()).styled_prompt(wrap=True) == "cloudfs:/us-east-1$ "
+    assert shell(Tty()).styled_prompt() == "cloudfs:/us-east-1$ "
 
 
 def test_force_color_colors_the_prompt_off_a_terminal(monkeypatch):
     monkeypatch.setenv("FORCE_COLOR", "1")
     assert DIM in shell(io.StringIO()).styled_prompt()
-
-
-def test_the_repl_reads_at_the_colored_prompt_only_where_readline_draws_it(monkeypatch):
-    from cloudfs import cli
-
-    sh = shell(Tty())
-    seen = []
-    monkeypatch.setattr("builtins.input", lambda text: seen.append(text) or "pwd")
-    monkeypatch.setattr(cli.sys, "stdin", Tty())
-    monkeypatch.setattr(cli.sys, "stdout", Tty())
-    cli.prompt(sh, editing=True)
-    cli.prompt(sh, editing=False)  # no readline: input() prints the prompt as it is
-    assert seen == [sh.styled_prompt(wrap=True), sh.styled_prompt()]
-    assert "\001" in seen[0] and "\001" not in seen[1] and DIM in seen[1]
-    monkeypatch.setattr(cli.sys, "stdin", io.StringIO())  # input() does not use readline with stdin piped
-    cli.prompt(sh, editing=True)
-    assert seen[-1] == sh.styled_prompt()
-
-
-def test_a_debug_line_redraws_the_colored_prompt_without_readline_markers(monkeypatch):
-    from cloudfs import cli
-    from cloudfs.debug import DebugLog, OverPrompt
-
-    sh = shell(Tty())
-    log = DebugLog(Tty(), color=False)
-    sh.guard.listeners.append(log)
-    monkeypatch.setattr(cli.sys, "stdin", Tty())
-    monkeypatch.setattr(cli.sys, "stdout", Tty())
-    seen = {}
-
-    def fake_input(text):
-        assert isinstance(log.stream, OverPrompt)
-        seen["redraw"] = log.stream.prompt
-        return "pwd"
-
-    monkeypatch.setattr("builtins.input", fake_input)
-    cli.prompt(sh, editing=True)
-    assert seen["redraw"] == sh.styled_prompt() and "\001" not in seen["redraw"]
 
 
 # --- columns --------------------------------------------------------------------
@@ -161,7 +113,6 @@ def test_column_widths_are_measured_on_the_visible_text():
         assert [style.visible(line) for line in colored] == plain
         assert all(len(style.visible(line)) <= width or len(plain) == len(entries) for line in colored)
     assert style.visible(f"{BOLD_BLUE}ab/{RESET}") == "ab/"
-    assert len(style.visible("\001\033[2m\002cloudfs\001\033[0m\002")) == len("cloudfs")
 
 
 def test_directories_are_bold_blue_links_cyan_and_files_plain():
