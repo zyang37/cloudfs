@@ -8,7 +8,7 @@ import re
 
 import boto3
 import pytest
-from botocore.exceptions import ClientError
+from botocore.exceptions import ClientError, EndpointConnectionError
 from botocore.stub import Stubber
 from fakes import make_shell
 from test_core import queues_setup
@@ -37,16 +37,37 @@ def test_a_real_call_prints_its_result_and_time():
     assert re.fullmatch(r"aws us-east-1 sqs ListQueues QueueNamePrefix=orders  ok \d+ms", line), line
 
 
-def test_an_api_error_prints_its_code():
+def test_an_api_error_prints_the_botocore_message_on_one_line():
     g = Guard()
     out = io.StringIO()
     g.listeners.append(DebugLog(out, color=False))
     c = real_client(g)
     with Stubber(c) as stub:
-        stub.add_client_error("list_queues", "AccessDenied", "no", 403)
-        with pytest.raises(ClientError):
+        stub.add_client_error("list_queues", "AccessDenied", "no\nreason", 403)
+        with pytest.raises(ClientError) as exc:
             c.list_queues()
-    assert re.fullmatch(r"aws us-east-1 sqs ListQueues  AccessDenied \d+ms", out.getvalue().strip())
+    message = str(exc.value).replace("\n", r"\n")
+    assert re.fullmatch(r"aws us-east-1 sqs ListQueues  AccessDenied \d+ms  " + re.escape(message),
+                        out.getvalue().strip())
+
+
+def test_a_connection_error_prints_the_botocore_message_and_transport_error(monkeypatch):
+    g = Guard()
+    out = io.StringIO()
+    g.listeners.append(DebugLog(out, color=False))
+    c = real_client(g)
+    exc = EndpointConnectionError(endpoint_url="https://sqs.us-east-1.amazonaws.com/",
+                                  error=OSError("Too many open files"))
+
+    def fail(*args):
+        raise exc
+
+    monkeypatch.setattr(c._endpoint, "make_request", fail)
+    with pytest.raises(EndpointConnectionError):
+        c.list_queues()
+    line = out.getvalue().strip()
+    assert re.fullmatch(r"aws us-east-1 sqs ListQueues  EndpointConnectionError \d+ms  "
+                        + re.escape(f"{exc} (Too many open files)"), line)
 
 
 def test_refused_and_skipped_calls_say_why():

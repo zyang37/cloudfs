@@ -25,6 +25,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
+from botocore.exceptions import BotoCoreError, ClientError
+
 if TYPE_CHECKING:
     from .nodes import ServiceDef
 
@@ -292,8 +294,9 @@ class Guard:
         self._notify(rec, pending)
         return rec
 
-    def finished(self, rec: CallRecord, outcome: str, seconds: float) -> None:
+    def finished(self, rec: CallRecord, outcome: str, seconds: float, error: str | None = None) -> None:
         rec.outcome, rec.ms = outcome, round(seconds * 1000, 1)
+        rec.error = error
         for listener in list(self.listeners):
             try:
                 listener.finished(rec)
@@ -338,12 +341,19 @@ class Guard:
             err = (parsed.get("Error") or {}) if isinstance(parsed, dict) else {}
             status = getattr(http_response, "status_code", None)
             outcome = err.get("Code") or ("ok" if status is None or status < 300 else f"HTTP {status}")
-            self.finished(call[0], str(outcome), time.monotonic() - call[1])
+            detail = str(ClientError(parsed, call[0].operation)) if err else None
+            self.finished(call[0], str(outcome), time.monotonic() - call[1], error=detail)
 
         def failed(exception=None, context=None, **_):
             call = (context or {}).pop("cloudfs_call", None)
             if call is not None:
-                self.finished(call[0], type(exception).__name__, time.monotonic() - call[1])
+                detail = str(exception)
+                if isinstance(exception, BotoCoreError) and exception.kwargs.get("error") is not None:
+                    # Some botocore messages name the endpoint but omit the transport error.
+                    cause = str(exception.kwargs["error"])
+                    if cause not in detail:
+                        detail += f" ({cause})"
+                self.finished(call[0], type(exception).__name__, time.monotonic() - call[1], error=detail)
 
         client.meta.events.register("before-parameter-build.*.*", stash, unique_id="cloudfs-guard-stash")
         client.meta.events.register("before-call.*.*", check, unique_id="cloudfs-guard-check")
