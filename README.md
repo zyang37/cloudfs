@@ -34,6 +34,11 @@ Install the `cloudfs-cli` package with [`uv`](https://docs.astral.sh/uv/) (or
 For a live account, configure AWS credentials with read access to the resources
 you want to browse. CloudFS uses your AWS configuration by default.
 
+Enable AWS Resource Explorer
+```sh
+uv run python scripts/enable_resource_explorer.py --profile NAME --apply
+```
+
 ```sh
 uv tool install cloudfs-cli
 cfs shell --region us-east-1
