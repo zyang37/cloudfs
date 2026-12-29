@@ -412,10 +412,16 @@ def _emulator(aws_emu: bool, profile: str | None):
     return emu
 
 
-def _account(sh: Shell, info: dict) -> str:
+def _account(sh: Shell, info: dict, *, show_profile: bool = False) -> str:
     """The banner's words on whose resources these are."""
+    account = f"account {info.get('account')}"
     emu = getattr(sh, "emulator", None)
-    return f"{emu.name}, account {info.get('account')}" if emu is not None else f"account {info.get('account')}"
+    if emu is not None:
+        return f"{emu.name}, {account}"
+    if show_profile:
+        profile = getattr(sh.ctx.aws.factory, "profile", None) or info.get("profile") or "default"
+        return f"{account} ({style.inline(profile)})"
+    return account
 
 
 def _greeting(sh: Shell, res) -> str:
@@ -476,8 +482,8 @@ def repl(sh: Shell) -> None:
 def _loop(sh: Shell, editing: bool) -> None:
     res = sh.startup()
     if res.ok:
-        out = res.output or {}
-        print(f"cloudfs: {_account(sh, out)}, home {sh.start}. {_mode(sh)} Type help for commands.")
+        account = _account(sh, res.output or {}, show_profile=True)
+        print(f"cloudfs: {account}, home {sh.start}. {_mode(sh)} Type help for commands.")
         sh.warm_explorer()
     else:
         sh.emit(res)

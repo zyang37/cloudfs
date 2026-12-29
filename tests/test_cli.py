@@ -28,6 +28,35 @@ def test_public_options(command, specific):
         assert option in help_result.stdout
 
 
+@pytest.mark.parametrize(("env", "args", "expected"), [
+    ({}, [], "default"),
+    ({"AWS_PROFILE": "dev"}, [], "dev"),
+    ({"AWS_DEFAULT_PROFILE": "legacy", "AWS_PROFILE": "dev"}, [], "legacy"),
+    ({"AWS_DEFAULT_PROFILE": "legacy", "AWS_PROFILE": "dev"}, ["--profile", "audit"], "audit"),
+])
+def test_shell_banner_shows_the_selected_profile(env, args, expected, tmp_path, monkeypatch):
+    from fakes import ACCOUNT, FakeFactory
+
+    from cloudfs.aws import Boto3Factory
+
+    config = tmp_path / "config"
+    config.write_text("[profile dev]\n[profile legacy]\n[profile audit]\n")
+    monkeypatch.setenv("AWS_CONFIG_FILE", str(config))
+    monkeypatch.setenv("AWS_SHARED_CREDENTIALS_FILE", str(tmp_path / "credentials"))
+    monkeypatch.delenv("AWS_PROFILE", raising=False)
+    monkeypatch.delenv("AWS_DEFAULT_PROFILE", raising=False)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.setattr(Boto3Factory, "client", lambda self, service, region: FakeFactory(self.guard).client(service, region))
+
+    result = CliRunner().invoke(app, ["shell", "--region", "us-east-1", "--prefetch", "off", *args], input="exit\n")
+
+    assert result.exit_code == 0, result.exception
+    assert result.stdout.splitlines()[0] == (
+        f"cloudfs: account {ACCOUNT} ({expected}), home /us-east-1. Read-only. Type help for commands."
+    )
+
+
 @pytest.mark.parametrize("command", ["shell", "serve"])
 @pytest.mark.parametrize("policy", [None, "near", "learned", "off", "heat"])
 def test_prefetch_selection(command, policy, tmp_path, monkeypatch):
