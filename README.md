@@ -19,10 +19,12 @@ CloudFS turns an AWS account into a directory tree. `ls` lists resources, and
 `cat` prints a resource's configuration, an S3 object's metadata, or a
 CloudWatch metric.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/zyang37/cloudfs/main/docs/assets/demo-browse-dark.gif">
-  <img src="https://raw.githubusercontent.com/zyang37/cloudfs/main/docs/assets/demo-browse-light.gif" width="640" alt="Listing EC2 instances, SQS queues, S3 buckets and Lambda functions takes a different AWS CLI command for each: ec2 describe-instances, sqs list-queues, s3 ls and lambda list-functions. CloudFS lists the services in a region with ls, then uses ls, ll and cd for all of them. Listing an EC2 instance shows its subnet and VPC as links.">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/zyang37/cloudfs/main/docs/assets/demo-browse-dark.gif">
+    <img src="https://raw.githubusercontent.com/zyang37/cloudfs/main/docs/assets/demo-browse-light.gif" width="640" alt="Listing EC2 instances, SQS queues, S3 buckets and Lambda functions takes a different AWS CLI command for each: ec2 describe-instances, sqs list-queues, s3 ls and lambda list-functions. CloudFS lists the services in a region with ls, then uses ls, ll and cd for all of them. Listing an EC2 instance shows its subnet and VPC as links.">
+  </picture>
+</p>
 
 ## Quick start
 
