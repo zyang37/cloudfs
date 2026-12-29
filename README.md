@@ -75,6 +75,17 @@ Add `--json` to any command for JSON, or `--debug` to see its AWS calls. To
 browse a local [AWS Emulator](https://github.com/aws/aws-emulator) instead of
 AWS, replace `--profile` with `--aws-emu`.
 
+## Run from source
+
+Clone the repository and run CloudFS from the checkout with `uv`. On the first
+run, `uv` sets up the project environment and installs its dependencies.
+
+```sh
+git clone https://github.com/zyang37/cloudfs.git
+cd cloudfs
+uv run cfs shell --region us-east-1
+```
+
 ## Documentation
 
 - **Getting started:** [installation](https://zyang37.github.io/cloudfs/getting-started/installation/), [quick start](https://zyang37.github.io/cloudfs/getting-started/quickstart/), [the AWS Emulator](https://zyang37.github.io/cloudfs/getting-started/aws-emulator/)
