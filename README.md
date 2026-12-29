@@ -43,6 +43,19 @@ To choose a named AWS profile, add `--profile NAME`. For scripts, run
 `cfs exec --region us-east-1 "cd ec2/volumes" "ls -l"`.
 To keep a session open across processes, see [Socket sessions](https://zyang37.github.io/cloudfs/usage/socket-sessions/).
 
+## Run from source
+
+Clone the repository and run CloudFS from the checkout with `uv`. On the first
+run, `uv` sets up the project environment and installs its dependencies.
+
+```sh
+git clone https://github.com/zyang37/cloudfs.git
+cd cloudfs
+uv run cfs shell --region us-east-1
+```
+
+## Examples
+
 List resources like directories. `ll` adds a line of details for each, and links
 such as `dead-letter-queue` lead to related resources:
 
@@ -74,17 +87,6 @@ cat: /us-east-1/sqs/nope: No such file or directory
 Add `--json` to any command for JSON, or `--debug` to see its AWS calls. To
 browse a local [AWS Emulator](https://github.com/aws/aws-emulator) instead of
 AWS, replace `--profile` with `--aws-emu`.
-
-## Run from source
-
-Clone the repository and run CloudFS from the checkout with `uv`. On the first
-run, `uv` sets up the project environment and installs its dependencies.
-
-```sh
-git clone https://github.com/zyang37/cloudfs.git
-cd cloudfs
-uv run cfs shell --region us-east-1
-```
 
 ## Documentation
 
