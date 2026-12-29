@@ -8,6 +8,7 @@ import fcntl
 import json
 import math
 import os
+import resource
 import sys
 from contextlib import contextmanager
 from pathlib import Path
@@ -560,7 +561,15 @@ def _setup_completion(sh: Shell) -> None:
     readline.parse_and_bind("bind ^I rl_complete" if "libedit" in (readline.__doc__ or "") else "tab: complete")
 
 
-def main() -> None:  # pragma: no cover
+def main() -> None:
+    # Parallel AWS requests can exhaust a low inherited limit on open files and sockets.
+    try:
+        soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+        target = 65_536 if hard == resource.RLIM_INFINITY else min(65_536, hard)
+        if soft != resource.RLIM_INFINITY and soft < target:
+            resource.setrlimit(resource.RLIMIT_NOFILE, (target, hard))
+    except (OSError, ValueError):
+        pass  # Startup can still proceed if the OS refuses to change the limit.
     app()
 
 
